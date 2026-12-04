@@ -1,6 +1,6 @@
 # HydroWitness
 
-*When the screen lies, the pipes still tell the truth.* (Static Head Labs, Conrad Challenge, Cyber-Security and Technology)
+*When the screen lies, the pipes still tell the truth.* (Static Head Labs)
 
 HydroWitness is a read-only safety net for small water systems. It does two things when SCADA can't be trusted:
 
