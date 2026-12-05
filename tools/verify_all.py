@@ -51,7 +51,7 @@ def main(argv=None) -> int:
     if not a.quick:
         cmd = [PY, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"]
         if have("xdist"):
-            cmd += ["-n", "4"]
+            cmd += ["-n", str(max(1, min(4, os.cpu_count() or 1)))]      # never more workers than cores: a small runner then stays fast enough for the timing checks
         else:
             notes.append("pytest-xdist is not installed, so the tests run on one process and are slower (pip install pytest-xdist).")
         if not have("wntr") or not have("six"):

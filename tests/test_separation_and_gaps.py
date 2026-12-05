@@ -71,13 +71,23 @@ def test_a_message_from_one_node_makes_only_its_pump_independent():
     assert by_pump["P2"] in ("independent", "agree") and by_pump["P1"] == "screen_only"
 
 
+def _without_ages(x):
+    """Drop every 'age_s' (seconds since a reading) at any depth. It ticks forward on a slow machine and is not what a
+    'nothing changed' comparison is about; every status, value and sentence is still compared."""
+    if isinstance(x, dict):
+        return {k: _without_ages(v) for k, v in x.items() if k != "age_s"}
+    if isinstance(x, list):
+        return [_without_ages(v) for v in x]
+    return x
+
+
 def test_a_message_that_is_unsigned_or_unknown_changes_nothing():
     c, _ = client()
     c.post("/api/scada", json=scada())
-    before = c.get("/api/state").json()["quantities"]["pumps"]
+    before = _without_ages(c.get("/api/state").json()["quantities"]["pumps"])
     bad = node_wire(b"not-the-secret", st="R")
     assert c.post("/api/node", json=bad).status_code in (400, 401, 403, 422)
-    assert c.get("/api/state").json()["quantities"]["pumps"] == before
+    assert _without_ages(c.get("/api/state").json()["quantities"]["pumps"]) == before
 
 
 def test_a_reading_for_a_pump_that_does_not_exist_is_refused_not_stored_and_cannot_break_the_view():
