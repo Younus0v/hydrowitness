@@ -4,8 +4,9 @@
 // This file is only the hardware glue (I2S microphone, I2C accelerometer, Wi-Fi, flash, LEDs). All of the
 // signal processing, classification, calibration and operator-button logic is in hw_dsp.h, hw_model.h and
 // hw_node.h, which are compiled and tested on a normal computer (tests/test_firmware_core.py and
-// tests/test_firmware_node.py). THIS FILE HAS BOOTED ON ONE ESP32-S BOARD (25 Oct 2026) BUT HAS NOT BEEN RUN ON A PUMP,
-// AND ITS ACCELEROMETER SET-UP HAS NOT YET BEEN SEEN WORKING ON THE CLONE CHIP THAT BOARD CARRIES. See README.md.
+// tests/test_firmware_node.py). THIS FILE HAS BOOTED ON ONE ESP32-S BOARD (25 Oct 2026) BUT HAS NOT BEEN RUN ON A PUMP.
+// ON THAT BOARD (A CLONE ACCELEROMETER ANSWERING WHO_AM_I 0x72) IT SAMPLED AT ABOUT 999 Hz WITH 0 OVERFLOWS (28 Oct).
+// WI-FI TO THE SERVER AND THE MICROPHONE ON A REAL SOUND SOURCE ARE NOT YET VERIFIED. See README.md.
 //
 // Needs the Arduino-ESP32 core 3.x. Read-only by design: the node only listens and reports. It has no
 // output to any pump, valve or control system, and raw audio never leaves the device.

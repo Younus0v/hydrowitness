@@ -19,13 +19,19 @@
 
   // Size the frame to the dashboard inside it, so the dashboard never scrolls on its own: the page just scrolls,
   // and the mouse wheel is never caught by the frame. (Same origin, so the page may measure it.)
-  var watching = null;
-  function fit() {
+  var watching = null, queued = 0, lastH = 0;
+  function measure() {
+    queued = 0;
     try {
       var body = frame.contentDocument && frame.contentDocument.body;
-      if (body) frame.style.height = Math.max(640, Math.ceil(body.scrollHeight) + 1) + "px";
+      if (!body) return;
+      var h = Math.max(640, Math.ceil(body.scrollHeight) + 1);
+      if (Math.abs(h - lastH) > 1) { lastH = h; frame.style.height = h + "px"; }
     } catch (e) { /* if it cannot be measured, the stylesheet's height stays */ }
   }
+  // Measure on the next frame, outside the observer's own callback. Resizing the frame from inside the callback is what makes
+  // a browser report "ResizeObserver loop completed with undelivered notifications".
+  function fit() { if (!queued) queued = window.requestAnimationFrame(measure); }
   frame.addEventListener("load", function () {
     fit();
     try {

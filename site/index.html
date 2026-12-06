@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HydroWitness: when the screen lies, the pipes still tell the truth</title>
-<meta name="description" content="A read-only safety net for small water systems. It shows how long pressure will hold if SCADA goes dark, and warns you when SCADA&#x27;s story disagrees with what the pumps are doing.">
+<meta name="description" content="A read-only second opinion for small water systems. A small box on the pump tells the operator when the screen and the pump disagree, and a clock shows how many minutes of pressure are left.">
 <meta name="theme-color" content="#F2F7F6">
 <link rel="icon" href="assets/img/favicon-64.png" type="image/png" sizes="64x64">
 <link rel="preload" href="assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -12,7 +12,7 @@
 <link rel="preload" href="assets/fonts/manrope-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
-<script>document.documentElement.className += " js";addEventListener("pagereveal",function(e){if(e.viewTransition)document.documentElement.classList.add("vt")});</script>
+<script>document.documentElement.className += " js";(function(){function quiet(e){var t=e.viewTransition;if(!t)return;["ready","finished","updateCallbackDone"].forEach(function(k){if(t[k]&&t[k].catch)t[k].catch(function(){})})}addEventListener("pagereveal",function(e){if(e.viewTransition)document.documentElement.classList.add("vt");quiet(e)});addEventListener("pageswap",quiet)})();</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -41,11 +41,12 @@
   <div class="wrap">
     <div class="seq">
       <h1>When the screen lies, the pipes still tell the truth.</h1>
-      <p class="lede">HydroWitness is a read-only safety net for small water systems. It tells you how long your pressure will hold if SCADA goes dark, and warns you when SCADA's story disagrees with what the pumps are doing.</p>
+      <p class="lede">HydroWitness is a read-only second opinion for small water systems: a small box on the pump tells the operator when the screen and the pump disagree, and a clock shows how many minutes of pressure are left.</p>
       <div class="cta">
         <a class="btn primary" href="#demo">Watch a drill</a>
         <a class="btn ghost" href="demo.html">Try the real dashboard</a>
       </div>
+      <p class="fine">Status: the software is built and tested on a simulated plant. The first hardware prototype has booted on a real board, and the real-pump test is next. <a href="technology.html#how-sure">See exactly what we have and have not shown.</a></p>
     </div>
 
     <div class="demo" id="demo">
@@ -124,7 +125,7 @@
     <p class="strip-label">From our saved results</p>
     <div class="marquee">
       <div class="track">
-        <span>0 false alarms in 10 simulated site-days</span>
+        <span>0 false alarms in 434 simulated healthy site-days</span>
         <span>Frozen screen: red in 95 seconds</span>
         <span>Never sends a command to the plant</span>
         <span>Clock checked on 310 randomized EPANET systems</span>
@@ -144,14 +145,15 @@
     </div>
     <div class="stats">
       <div class="stat rv">
-        <b>11,100</b>
-        <p>parts per million. In February 2021 someone got into the computer system of a water plant in Oldsmar, Florida, and raised the sodium hydroxide level from 100 to 11,100 ppm. An operator watched the cursor move on screen and brought it back down (<a href="https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply">WaterWorld</a>).</p>
+        <b>3 real cases</b>
+        <p>In three real cases the control system was reached and pumps, a tank or alarms were affected. <strong>Aliquippa, Pennsylvania (November 2023):</strong> a controller at a pump station was disabled, and the authority went to manual operation and reported no known risk to drinking water (<a href="https://waterworld.com/water-utility-management/article/14302077/aliquippa-pennsylvania-suffers-cyberattack-on-booster-station-plc">WaterWorld</a>). <strong>Muleshoe, Texas (January 2024):</strong> a tank overflowed after what the city manager called "a software hack" (<a href="https://govtech.com/security/overflowing-water-tank-linked-to-russian-cyber-attack">GovTech</a>). <strong>Two small Colorado utilities (August 2026):</strong> attackers "changed equipment settings, disabled remote access and alarms, and altered pumping cycles", with brief disruptions and no effect on water service (<a href="https://www.securityweek.com/colorado-water-utilities-hit-by-cyberattacks-targeting-ot-systems/">SecurityWeek</a>).</p>
       </div>
       <div class="stat rv">
         <b>Over 70%</b>
         <p>of the water systems the EPA had surveyed since September 2023 failed to meet certain security standards, it said in May 2024. Many rural operators lack the money and staff to harden their systems (<a href="https://nextgov.com/cybersecurity/2024/05/more-70-surveyed-water-systems-failed-meet-epa-cyber-standards/396727">Nextgov</a>).</p>
       </div>
     </div>
+    <p class="fine rv" style="margin-top:20px">What HydroWitness watches: pumps and tank levels. It does not watch water chemistry. The 2021 attack on the water plant in Oldsmar, Florida changed a chemical dose, which is outside what we monitor (<a href="https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply">WaterWorld</a>).</p>
   </div>
 </section>
 
@@ -225,10 +227,25 @@
           </ul>
         </div>
         <div>
+          <h3>Open source and evidence</h3>
+          <ul>
+            <li><a href="https://github.com/Younus0v/hydrowitness">Code on GitHub (Apache 2.0)</a></li>
+            <li><a href="https://github.com/Younus0v/hydrowitness/archive/refs/heads/main.zip">Download the software (zip)</a></li>
+            <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/LIMITATIONS.md">What we have not shown</a></li>
+            <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/VALIDATION_MATRIX.md">Claim-by-claim evidence</a></li>
+            <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/results/evaluation.md">Evaluation results</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="cols2">
+        <div>
           <h3>Sources</h3>
           <ul>
-            <li><a href="https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply">WaterWorld: Hacker Altered Chemicals in Oldsmar, Florida, Water Supply</a></li>
+            <li><a href="https://waterworld.com/water-utility-management/article/14302077/aliquippa-pennsylvania-suffers-cyberattack-on-booster-station-plc">WaterWorld: Aliquippa, Pennsylvania suffers cyberattack on booster station PLC</a></li>
+            <li><a href="https://govtech.com/security/overflowing-water-tank-linked-to-russian-cyber-attack">GovTech: Overflowing water tank linked to Russian cyber attack</a></li>
+            <li><a href="https://www.securityweek.com/colorado-water-utilities-hit-by-cyberattacks-targeting-ot-systems/">SecurityWeek: Colorado water utilities hit by cyberattacks targeting OT systems</a></li>
             <li><a href="https://nextgov.com/cybersecurity/2024/05/more-70-surveyed-water-systems-failed-meet-epa-cyber-standards/396727">Nextgov: More than 70% of surveyed water systems failed to meet EPA cyber standards</a></li>
+            <li><a href="https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply">WaterWorld: Hacker Altered Chemicals in Oldsmar, Florida, Water Supply (a chemical-dosing attack, outside our scope)</a></li>
           </ul>
         </div>
       </div>

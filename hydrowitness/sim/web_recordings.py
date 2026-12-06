@@ -39,7 +39,7 @@ NOTICE = (
     '<div id="webdemo-note" style="padding:.55rem 1rem;font:500 .9rem/1.4 system-ui,sans-serif;'
     'background:Canvas;color:CanvasText;border-bottom:1px solid GrayText">'
     "<b>Web demo.</b> This page replays recorded runs of the real HydroWitness engines on a simulated plant. "
-    "Pick a drill on the right, and tick the box first if you want a scripted operator to check the pump. "
+    "Pick a drill with the buttons above this frame on the Demo page, and tick the box under them first if you want a scripted operator to check the pump. "
     "Breaking things yourself and entering your own readings need the downloadable version."
     "</div>"
 )

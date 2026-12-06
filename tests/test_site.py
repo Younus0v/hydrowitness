@@ -62,11 +62,26 @@ def test_pages_load_nothing_from_other_sites():
     assert not re.search(r'<(?:script|img|link|iframe)[^>]+(?:src|href)="https?://', app)
 
 
-def test_the_only_outside_links_are_the_two_cited_sources():
+REPO = "https://github.com/Younus0v/hydrowitness"
+
+
+def test_the_only_outside_links_are_cited_sources_and_our_own_repository():
+    """Every outside link is a source we cite, a page we took a price from, or our own public repository. Nothing else."""
     urls = set(re.findall(r'href="(https?://[^"]+)"', ALL))
-    assert urls == {
+    ours = {u for u in urls if u == REPO or u.startswith(REPO + "/") or u.startswith(REPO + "#")}
+    assert {u.split("/blob/main/")[1] for u in ours if "/blob/main/" in u} <= {
+        "docs/LIMITATIONS.md", "docs/VALIDATION_MATRIX.md", "docs/WIRING.md", "results/evaluation.md"}
+    assert f"{REPO}/archive/refs/heads/main.zip" in ours and REPO in ours
+    assert urls - ours == {
         "https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply",
+        "https://waterworld.com/water-utility-management/article/14302077/aliquippa-pennsylvania-suffers-cyberattack-on-booster-station-plc",
+        "https://govtech.com/security/overflowing-water-tank-linked-to-russian-cyber-attack",
+        "https://www.securityweek.com/colorado-water-utilities-hit-by-cyberattacks-targeting-ot-systems/",
         "https://nextgov.com/cybersecurity/2024/05/more-70-surveyed-water-systems-failed-meet-epa-cyber-standards/396727",
+        "https://www.usabluebook.com/theme/sensaphone-monitoring-system",
+        "https://usabluebook.com/annual-subscription-for-sensaphone-sentinel-pro-pr-300369",
+        "https://www.sensaphone.com/pdf/subscriptions/Sentinel2.pdf",
+        "https://www.python.org/downloads/",
     }
 
 
@@ -74,7 +89,7 @@ TEAM_EMAIL = "hydrowitness@gmail.com"      # the team's public address, chosen b
 
 
 def test_no_personal_details_on_any_page():
-    low = ALL.lower().replace(TEAM_EMAIL, "")
+    low = ALL.lower().replace(TEAM_EMAIL, "").replace(REPO.lower(), "")     # the public repository's address is the one allowed trace
     assert "gmail" not in low and "dagoo" not in low       # no other address, no computer or account names
     assert "younus" not in low                             # no names at all: the Team page lists roles only
     assert HTML["team"].count('<li class="rv"><b>') == 3 and "Three jobs" in HTML["team"]
@@ -160,8 +175,11 @@ def test_results_table_matches_the_saved_drills():
 def test_other_claims_match_the_saved_results():
     n = V2["normal_operation"]
     assert (n["false_amber"], n["false_red"], n["pump_state_changes"], n["site_days"]) == (0, 0, 33, 10.0)
-    assert "0 false amber and 0 false red over 10 site-days" in HTML["technology"] and "33 times" in HTML["technology"]
-    assert "0 false alarms in 10 simulated site-days" in HTML["index"]
+    fa = json.loads((ROOT / "results" / "statistics.json").read_text())["false_alarms"]
+    headline = f"{fa['false_amber'] + fa['false_red']} false alarms in {fa['site_days']:g} simulated healthy site-days"
+    assert headline in HTML["index"] and f"{fa['site_days']:g} simulated healthy site-days" in HTML["technology"]
+    # one basis everywhere: the old, smaller site-day counts must not reappear on any page
+    assert "10 site-days" not in ALL and "10 simulated site-days" not in ALL and "1 in 108" not in ALL
     assert "310 randomized systems" in V1_MD and "310 randomized systems" in HTML["technology"]
     assert "310 randomized EPANET systems" in HTML["index"]
     m = re.search(r"\| stress_demand \| (\d+) \| (\d+) \(", V1_MD)
@@ -357,3 +375,16 @@ def test_the_setup_sentence_follows_the_sensitivity_file(tmp_path, monkeypatch):
     monkeypatch.setattr(b, "SENSITIVITY", p)
     page = _text(b.build()["technology.html"])
     assert "cuts that to 12.3%" in page and "our assumptions, not measurements" in page
+
+
+def test_the_homepage_leads_with_incidents_we_address_and_pages_agree_with_each_other():
+    low = ALL.lower()
+    assert "conrad" not in low                                     # the site is not tied to one competition
+    idx = HTML["index"]
+    for incident in ("Aliquippa", "Muleshoe", "Colorado"):
+        assert incident in idx
+    assert "11,100" not in idx and "outside what we monitor" in idx   # the dosing attack is named only as out of scope
+    assert "335.95" not in ALL and "$299.40 a year" in HTML["how-it-works"]     # one verified Sensaphone plan price
+    assert "read-only adapter" not in low                           # no adapter for a SCADA product exists yet
+    assert "has not been tested on a real pump" not in HTML["how-it-works"]      # one wording for the pump trial on every page
+    assert "IP54" not in ALL and "industrial ESP32" not in ALL      # nothing unbuilt is described as built

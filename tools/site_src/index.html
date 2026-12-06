@@ -1,16 +1,17 @@
 title: HydroWitness: when the screen lies, the pipes still tell the truth
-description: A read-only safety net for small water systems. It shows how long pressure will hold if SCADA goes dark, and warns you when SCADA's story disagrees with what the pumps are doing.
+description: A read-only second opinion for small water systems. A small box on the pump tells the operator when the screen and the pump disagree, and a clock shows how many minutes of pressure are left.
 scripts: assets/replay-logic.js, assets/replay.js
 ---
 <section class="hero">
   <div class="wrap">
     <div class="seq">
       <h1>When the screen lies, the pipes still tell the truth.</h1>
-      <p class="lede">HydroWitness is a read-only safety net for small water systems. It tells you how long your pressure will hold if SCADA goes dark, and warns you when SCADA's story disagrees with what the pumps are doing.</p>
+      <p class="lede">HydroWitness is a read-only second opinion for small water systems: a small box on the pump tells the operator when the screen and the pump disagree, and a clock shows how many minutes of pressure are left.</p>
       <div class="cta">
         <a class="btn primary" href="#demo">Watch a drill</a>
         <a class="btn ghost" href="demo.html">Try the real dashboard</a>
       </div>
+      <p class="fine">Status: the software is built and tested on a simulated plant. The first hardware prototype has booted on a real board, and the real-pump test is next. <a href="technology.html#how-sure">See exactly what we have and have not shown.</a></p>
     </div>
 
     <div class="demo" id="demo">
@@ -89,7 +90,7 @@ scripts: assets/replay-logic.js, assets/replay.js
     <p class="strip-label">From our saved results</p>
     <div class="marquee">
       <div class="track">
-        <span>0 false alarms in 10 simulated site-days</span>
+        <span>{{RIGOR_FALSE_SHORT}}</span>
         <span>Frozen screen: red in 95 seconds</span>
         <span>Never sends a command to the plant</span>
         <span>Clock checked on 310 randomized EPANET systems</span>
@@ -109,14 +110,15 @@ scripts: assets/replay-logic.js, assets/replay.js
     </div>
     <div class="stats">
       <div class="stat rv">
-        <b>11,100</b>
-        <p>parts per million. In February 2021 someone got into the computer system of a water plant in Oldsmar, Florida, and raised the sodium hydroxide level from 100 to 11,100 ppm. An operator watched the cursor move on screen and brought it back down (<a href="https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply">WaterWorld</a>).</p>
+        <b>3 real cases</b>
+        <p>In three real cases the control system was reached and pumps, a tank or alarms were affected. <strong>Aliquippa, Pennsylvania (November 2023):</strong> a controller at a pump station was disabled, and the authority went to manual operation and reported no known risk to drinking water (<a href="https://waterworld.com/water-utility-management/article/14302077/aliquippa-pennsylvania-suffers-cyberattack-on-booster-station-plc">WaterWorld</a>). <strong>Muleshoe, Texas (January 2024):</strong> a tank overflowed after what the city manager called "a software hack" (<a href="https://govtech.com/security/overflowing-water-tank-linked-to-russian-cyber-attack">GovTech</a>). <strong>Two small Colorado utilities (August 2026):</strong> attackers "changed equipment settings, disabled remote access and alarms, and altered pumping cycles", with brief disruptions and no effect on water service (<a href="https://www.securityweek.com/colorado-water-utilities-hit-by-cyberattacks-targeting-ot-systems/">SecurityWeek</a>).</p>
       </div>
       <div class="stat rv">
         <b>Over 70%</b>
         <p>of the water systems the EPA had surveyed since September 2023 failed to meet certain security standards, it said in May 2024. Many rural operators lack the money and staff to harden their systems (<a href="https://nextgov.com/cybersecurity/2024/05/more-70-surveyed-water-systems-failed-meet-epa-cyber-standards/396727">Nextgov</a>).</p>
       </div>
     </div>
+    <p class="fine rv" style="margin-top:20px">What HydroWitness watches: pumps and tank levels. It does not watch water chemistry. The 2021 attack on the water plant in Oldsmar, Florida changed a chemical dose, which is outside what we monitor (<a href="https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply">WaterWorld</a>).</p>
   </div>
 </section>
 

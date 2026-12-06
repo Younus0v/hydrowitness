@@ -273,7 +273,7 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
 </style>
 </head>
 <body data-state="none">
-<div id="webdemo-note" style="padding:.55rem 1rem;font:500 .9rem/1.4 system-ui,sans-serif;background:Canvas;color:CanvasText;border-bottom:1px solid GrayText"><b>Web demo.</b> This page replays recorded runs of the real HydroWitness engines on a simulated plant. Pick a drill on the right, and tick the box first if you want a scripted operator to check the pump. Breaking things yourself and entering your own readings need the downloadable version.</div>
+<div id="webdemo-note" style="padding:.55rem 1rem;font:500 .9rem/1.4 system-ui,sans-serif;background:Canvas;color:CanvasText;border-bottom:1px solid GrayText"><b>Web demo.</b> This page replays recorded runs of the real HydroWitness engines on a simulated plant. Pick a drill with the buttons above this frame on the Demo page, and tick the box under them first if you want a scripted operator to check the pump. Breaking things yourself and entering your own readings need the downloadable version.</div>
 <a class="skip" href="#main">Skip to the trust state</a>
 <a class="skip" href="#nextcheck" style="top:2.4rem">Skip to the next useful check</a>
 
@@ -763,7 +763,8 @@ function describe(r) {
 function renderTimeline(s) {
   const el = $("#timeline");
   const items = s.timeline.filter(r => r.type !== "digest").slice(0, 14);
-  const open = el.querySelector("[data-verify-out]")?.innerHTML || "";
+  // The "log verified" sentence belongs to one log state. When the log changes or a drill ends, it must not linger.
+  const open = (S.verified && S.verified.key === s.source + ":" + s.log.head_hash) ? S.verified.html : "";
   const list = items.length ? `<ul class="log">${items.map(r => `<li><time>${esc(r.time)}</time><div>${esc(describe(r))}<div class="src">${esc(r.source)}</div></div></li>`).join("")}</ul>` : `<p class="empty">No events yet.</p>`;
   setHTML(el, `<details class="more" data-det="timeline"${isOpen("timeline", false)}><summary>What happened: ${s.log.count} saved records</summary>${list}
     <div class="row" style="margin-top:.9rem;align-items:center">
@@ -870,7 +871,7 @@ function renderEmergency(s) {
     <h3>Saved evidence</h3>
     <p class="small muted">${s.log.count} records are saved on this computer. Latest fingerprint: <span class="hash">${esc((s.log.head_hash || "").slice(0, 16))}</span></p>
     ${recs ? `<ul class="log">${recs}</ul>` : `<p class="empty">No events yet.</p>`}
-    <p class="small" data-em-verify-out role="status">${el.querySelector("[data-em-verify-out]")?.innerHTML || ""}</p>
+    <p class="small" data-em-verify-out role="status">${(S.emVerified && S.emVerified.key === s.source + ":" + s.log.head_hash) ? S.emVerified.html : ""}</p>
     <div class="em-acts em-noprint">
       <button class="btn" type="button" data-act="backup" data-focus="em-backup">Back up the evidence</button>
       <button class="btn quiet" type="button" data-act="save-state" data-focus="em-save">Save the last readings</button>
@@ -985,6 +986,7 @@ document.addEventListener("click", ev => {
   } else if (a === "verify") {
     api("/api/log/verify").then(r => r.json()).then(v => {
       const out = $("[data-verify-out]"); out.innerHTML = v.ok ? `Log verified: ${v.records} records, no gaps or edits.` : `<b style="color:var(--alarm)">Log check failed:</b> ${esc(v.message)}`;
+      if (S.s) S.verified = { key: S.s.source + ":" + S.s.log.head_hash, html: out.innerHTML };
       $("#timeline")._h = null;
     }).catch(e => e.message !== "auth" && toast(e.message, true));
   } else if (a === "export") {
@@ -997,6 +999,7 @@ document.addEventListener("click", ev => {
   } else if (a === "em-verify") {
     api("/api/log/verify").then(r => r.json()).then(v => {
       const out = $("[data-em-verify-out]"); out.innerHTML = v.ok ? `Log verified: ${v.records} records, no gaps or edits.` : `<b style="color:var(--alarm)">Log check failed:</b> ${esc(v.message)}`;
+      if (S.s) S.emVerified = { key: S.s.source + ":" + S.s.log.head_hash, html: out.innerHTML };
       $("#emergency")._h = null;
     }).catch(e => e.message !== "auth" && toast(e.message, true));
   } else if (a === "backup") {

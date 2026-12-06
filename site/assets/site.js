@@ -63,8 +63,15 @@
         // once it has arrived, drop the delay so hover effects answer at once
         setTimeout(function () { el.classList.add("done"); }, 900 + delay + 60);
       });
-    }, { rootMargin: "0px 0px -3% 0px", threshold: 0 });
+    }, { rootMargin: "0px 0px 15% 0px", threshold: 0 });
     Array.prototype.forEach.call(items, function (n) { io.observe(n); });
+    // Safety net: nothing stays hidden waiting for a scroll. Whatever has not appeared after 2.5 s appears now.
+    setTimeout(function () {
+      Array.prototype.forEach.call(d.querySelectorAll(".rv:not(.in)"), function (el) {
+        el.classList.add("in"); io.unobserve(el);
+        setTimeout(function () { el.classList.add("done"); }, 960);
+      });
+    }, 2500);
   }
 
   // Prefetch the other pages once the browser is idle, and again when a link is pointed at, so a click opens at once.
