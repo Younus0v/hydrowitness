@@ -2,16 +2,13 @@
 and that demo or simulated data can never be mistaken for, or leak into, a real site's data."""
 import json
 import re
-import time
 from pathlib import Path
 
-import pytest
 
 from hydrowitness.api import create_app
 from hydrowitness.demo import DEMO_SECRETS, demo_profile
 from hydrowitness.sim import evaluation as E
 from hydrowitness.sim import web_recordings as W
-from hydrowitness.sim.drills import DrillRunner
 from tests.test_api import client, node_wire, scada
 
 ROOT = Path(__file__).resolve().parent.parent

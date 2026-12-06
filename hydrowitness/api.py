@@ -16,24 +16,26 @@ import asyncio
 import json
 import logging
 import os
-import secrets as pysecrets
 import threading
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import Body, Depends, FastAPI, Header, HTTPException, Query
+from fastapi import Body, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
 from .alerts import NtfySink
 from .demo import DEMO_SECRETS, demo_profile
 from .evidence_log import EvidenceLog
+from .export import SyslogSink, cef_export, incident_bundle
 from .schemas import ManualKind, ManualReading, ScadaSnapshot, SiteProfile
-from .security.nodesig import parse_secret
+from .security import anchor as anchor_mod
+from .security.access import AccessControl, Principal, RateLimiter
+from .security.nodesig import parse_secret, sign_time
 from .service import HydroWitnessCore
 from .sim.drills import INJECT_ACTIONS, SCENARIOS, DrillRunner
 
@@ -77,14 +79,15 @@ class DrillControlIn(BaseModel):
 # ----------------------------------------------------------------------------- app state
 class AppState:
     def __init__(self, profile: SiteProfile, node_secrets: dict[str, bytes], *, log_path: Optional[str] = None,
-                 alert_sinks: Optional[list] = None, demo_config: bool = False, deferred_alerts: bool = False):
+                 alert_sinks: Optional[list] = None, demo_config: bool = False, deferred_alerts: bool = False,
+                 anchor_sink=None):
         self.profile = profile
         self.node_secrets = node_secrets
         self.demo_config = demo_config
         self.sinks = alert_sinks if alert_sinks is not None else []
         self.deferred_alerts = deferred_alerts
         self.log_path = log_path
-        self.live_log = EvidenceLog(log_path)
+        self.live_log = EvidenceLog(log_path, anchor_sink=anchor_sink)
         self.live = self._new_live()
         self.drill: Optional[DrillRunner] = None
         self.drill_speed = 5.0
@@ -162,7 +165,7 @@ def _load_config() -> tuple[SiteProfile, dict[str, bytes], bool]:
 # ----------------------------------------------------------------------------- the app
 def create_app(profile: Optional[SiteProfile] = None, node_secrets: Optional[dict[str, bytes]] = None, *,
                log_path: Optional[str] = None, token: Optional[str] = None, run_background: bool = True,
-               alert_sinks: Optional[list] = None) -> FastAPI:
+               alert_sinks: Optional[list] = None, users: Optional[dict] = None, anchor_sink=None) -> FastAPI:
     if profile is None:
         profile, node_secrets, demo_config = _load_config()
     else:
@@ -173,8 +176,18 @@ def create_app(profile: Optional[SiteProfile] = None, node_secrets: Optional[dic
     sinks = list(alert_sinks) if alert_sinks is not None else []
     if alert_sinks is None and os.environ.get("NTFY_URL") and os.environ.get("NTFY_TOPIC") and os.environ.get("NTFY_TOKEN"):
         sinks.append(NtfySink(os.environ["NTFY_URL"], os.environ["NTFY_TOPIC"], os.environ["NTFY_TOKEN"]))
+    if alert_sinks is None and os.environ.get("HYDROWITNESS_SYSLOG"):
+        host, _, port = os.environ["HYDROWITNESS_SYSLOG"].partition(":")
+        sinks.append(SyslogSink(host, int(port or 514)))
+    if anchor_sink is None:
+        anchor_sink = anchor_mod.from_env()
+    access = (AccessControl(users, token) if users is not None
+              else AccessControl.from_env(token, os.environ.get("HYDROWITNESS_USERS")))
+    named = users is not None or bool(os.environ.get("HYDROWITNESS_USERS"))
+    node_limit = RateLimiter(300, 60.0)
     st = AppState(profile, node_secrets, log_path=log_path, alert_sinks=sinks, demo_config=demo_config,
-                  deferred_alerts=run_background)
+                  deferred_alerts=run_background, anchor_sink=anchor_sink)
+    last_audit: dict[str, float] = {}
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -209,12 +222,35 @@ def create_app(profile: Optional[SiteProfile] = None, node_secrets: Optional[dic
     app = FastAPI(title="HydroWitness", version=VERSION, lifespan=lifespan)
     app.state.hw = st
 
-    def auth(authorization: Optional[str] = Header(default=None)) -> None:
-        if not token:
-            return
-        supplied = (authorization or "").removeprefix("Bearer ").strip()
-        if not pysecrets.compare_digest(supplied.encode(), token.encode()):
-            raise HTTPException(401, "missing or wrong access token")
+    def need(role: str):
+        def dep(request: Request, authorization: Optional[str] = Header(default=None)) -> Principal:
+            if not access.required:
+                return Principal("operator", "admin")
+            client = request.client.host if request.client else "?"
+            supplied = (authorization or "").removeprefix("Bearer ").strip()
+            who, why = access.check(supplied, client)
+            if who is None:
+                now = time.time()
+                if now - last_audit.get(client, 0) > 60:         # one evidence record a minute per client, so a scan cannot flood the log
+                    last_audit[client] = now
+                    st.live_log.append("security", "auth_failed", {"client": client, "reason": why}, now)
+                    if len(last_audit) > 1000:
+                        last_audit.clear()
+                if why == "locked":
+                    raise HTTPException(429, "too many wrong tokens; wait a minute", headers={"Retry-After": "60"})
+                raise HTTPException(401, "missing or wrong access token")
+            if not who.allows(role):
+                raise HTTPException(403, f"this account ({who.role}) cannot do that; it needs the {role} role")
+            return who
+        return dep
+
+    auth = need("viewer")
+    operator_auth = need("operator")
+    admin_auth = need("admin")
+
+    def acting(p: Principal, given: str) -> str:
+        """With named accounts the evidence log records who is signed in, not what the request claims."""
+        return p.name if named else given
 
     @app.exception_handler(RequestValidationError)
     async def bad_request(request, exc: RequestValidationError):
@@ -235,7 +271,7 @@ def create_app(profile: Optional[SiteProfile] = None, node_secrets: Optional[dic
     # ------------------------------------------------------------------ read
     @app.get("/api/health")
     def health():
-        return {"ok": True, "version": VERSION, "auth_required": bool(token), "demo_config": st.demo_config,
+        return {"ok": True, "version": VERSION, "auth_required": access.required, "demo_config": st.demo_config,
                 "drill_active": st.drill is not None, "live_armed": st.live.alerts_enabled,
                 "read_only": True}
 
@@ -270,7 +306,7 @@ def create_app(profile: Optional[SiteProfile] = None, node_secrets: Optional[dic
                                  headers={"Content-Disposition": 'attachment; filename="hydrowitness-evidence.jsonl"'})
 
     # ----------------------------------------------------------- live data in
-    @app.post("/api/scada", dependencies=[Depends(auth)])
+    @app.post("/api/scada", dependencies=[Depends(operator_auth)])
     def post_scada(body: dict[str, Any] = Body(...)):
         body = dict(body)
         body.setdefault("t", time.time())
@@ -283,17 +319,45 @@ def create_app(profile: Optional[SiteProfile] = None, node_secrets: Optional[dic
         return {"ok": True}
 
     @app.post("/api/node")
-    def post_node(wire: dict[str, Any] = Body(...)):
+    def post_node(request: Request, wire: dict[str, Any] = Body(...)):
         """Witness Node messages are authenticated by their own HMAC, not by the dashboard token."""
+        if not node_limit.allow(request.client.host if request.client else "?"):
+            raise HTTPException(429, "too many node messages from this address", headers={"Retry-After": "30"})
         res = st.live.ingest_node(wire, time.time())
         if res["accepted"]:
             st.live.alerts_enabled = True
             res["trust"] = st.live.state          # lets the node's own LED and buzzer mirror the dashboard
         return JSONResponse(res, status_code=200 if res["accepted"] else 403)
 
+    @app.get("/api/time")
+    def node_time(request: Request, n: str = Query(..., max_length=16), nonce: str = Query(..., min_length=8, max_length=64, pattern="^[0-9a-fA-F]+$")):
+        """Signed time for a node whose clock is wrong. The reply is signed over the node's own nonce, so a recording of an
+        earlier reply or a forger without the node secret cannot move the node's clock."""
+        if not node_limit.allow("time:" + (request.client.host if request.client else "?")):
+            raise HTTPException(429, "too many calls from this address", headers={"Retry-After": "30"})
+        secret = st.node_secrets.get(n)
+        if secret is None:
+            raise HTTPException(403, "unknown node")
+        t_ms = int(time.time() * 1000)
+        return {"n": n, "nonce": nonce, "t": t_ms, "sig": sign_time(secret, n, nonce, t_ms)}
+
+    @app.get("/api/export/cef", response_class=PlainTextResponse, dependencies=[Depends(auth)])
+    def export_cef():
+        return cef_export(st.active.log.records, st.profile.site_name)
+
+    @app.get("/api/export/incident-bundle", dependencies=[Depends(auth)])
+    def export_bundle():
+        anchors = None
+        path = os.environ.get("HYDROWITNESS_ANCHOR_FILE")
+        if path and os.path.exists(path):
+            anchors = anchor_mod.read_anchor_file(path)
+        data = incident_bundle(st.active.log.records, st.state(), site=st.profile.site_name, anchors=anchors)
+        return Response(data, media_type="application/zip",
+                        headers={"Content-Disposition": 'attachment; filename="hydrowitness-incident-bundle.zip"'})
+
     # --------------------------------------------------------- operator actions
-    @app.post("/api/manual", dependencies=[Depends(auth)])
-    def post_manual(m: ManualIn):
+    @app.post("/api/manual")
+    def post_manual(m: ManualIn, who: Principal = Depends(operator_auth)):
         core = st.active
         if m.kind in ("pump_running", "flow_confirmed") and not m.pump_id:
             raise HTTPException(422, "pump_id is required for this kind of reading")
@@ -302,31 +366,31 @@ def create_app(profile: Optional[SiteProfile] = None, node_secrets: Optional[dic
         if m.pump_id and core.profile.pump(m.pump_id) is None:
             raise HTTPException(422, f"unknown pump {m.pump_id}")
         t = core.clock() if m.t is None else m.t
-        core.ingest_manual(ManualReading(t=t, kind=m.kind, value=m.value, pump_id=m.pump_id, operator=m.operator,
+        core.ingest_manual(ManualReading(t=t, kind=m.kind, value=m.value, pump_id=m.pump_id, operator=acting(who, m.operator),
                                          address=m.address, note=m.note))
         return {"ok": True, "t": t}
 
-    @app.post("/api/ack", dependencies=[Depends(auth)])
-    def ack(body: OperatorIn = OperatorIn()):
-        ok = st.active.acknowledge(body.operator)
+    @app.post("/api/ack")
+    def ack(body: OperatorIn = OperatorIn(), who: Principal = Depends(operator_auth)):
+        ok = st.active.acknowledge(acting(who, body.operator))
         if not ok:
             raise HTTPException(409, "nothing to acknowledge: the state is green")
         return {"ok": True}
 
-    @app.post("/api/playbook/start", dependencies=[Depends(auth)])
-    def playbook_start(body: OperatorIn = OperatorIn()):
-        if not st.active.start_playbook(body.operator):
+    @app.post("/api/playbook/start")
+    def playbook_start(body: OperatorIn = OperatorIn(), who: Principal = Depends(operator_auth)):
+        if not st.active.start_playbook(acting(who, body.operator)):
             raise HTTPException(409, "the playbook is already running")
         return {"ok": True}
 
-    @app.post("/api/playbook/step/{step_id}", dependencies=[Depends(auth)])
-    def playbook_step(step_id: str, body: OperatorIn = OperatorIn()):
-        if not st.active.complete_step(step_id, body.operator):
+    @app.post("/api/playbook/step/{step_id}")
+    def playbook_step(step_id: str, body: OperatorIn = OperatorIn(), who: Principal = Depends(operator_auth)):
+        if not st.active.complete_step(step_id, acting(who, body.operator)):
             raise HTTPException(404, "no such step, or it is already done")
         return {"ok": True}
 
     # ----------------------------------------------------------------- setup
-    @app.put("/api/profile", dependencies=[Depends(auth)])
+    @app.put("/api/profile", dependencies=[Depends(admin_auth)])
     def put_profile(body: dict[str, Any] = Body(...)):
         try:
             profile = SiteProfile(**body)
@@ -343,7 +407,7 @@ def create_app(profile: Optional[SiteProfile] = None, node_secrets: Optional[dic
                               for s in SCENARIOS.values()],
                 "actions": INJECT_ACTIONS}
 
-    @app.post("/api/drill/start", dependencies=[Depends(auth)])
+    @app.post("/api/drill/start", dependencies=[Depends(operator_auth)])
     def drill_start(body: DrillStartIn):
         if body.scenario not in SCENARIOS:
             raise HTTPException(404, "unknown scenario")
@@ -352,7 +416,7 @@ def create_app(profile: Optional[SiteProfile] = None, node_secrets: Optional[dic
             st.drill_speed, st.drill_running, st._debt = body.speed, True, 0.0
         return {"ok": True}
 
-    @app.post("/api/drill/stop", dependencies=[Depends(auth)])
+    @app.post("/api/drill/stop", dependencies=[Depends(operator_auth)])
     def drill_stop():
         with st.lock:
             if st.drill is None:
@@ -360,7 +424,7 @@ def create_app(profile: Optional[SiteProfile] = None, node_secrets: Optional[dic
             st.drill = None
         return {"ok": True}
 
-    @app.post("/api/drill/control", dependencies=[Depends(auth)])
+    @app.post("/api/drill/control", dependencies=[Depends(operator_auth)])
     def drill_control(body: DrillControlIn):
         with st.lock:
             if st.drill is None:
@@ -371,7 +435,7 @@ def create_app(profile: Optional[SiteProfile] = None, node_secrets: Optional[dic
                 st.drill_running = body.running
         return {"ok": True, "speed": st.drill_speed, "running": st.drill_running}
 
-    @app.post("/api/drill/step", dependencies=[Depends(auth)])
+    @app.post("/api/drill/step", dependencies=[Depends(operator_auth)])
     def drill_step(seconds: float = Query(30.0, gt=0, le=1800)):
         with st.lock:
             if st.drill is None:
@@ -379,7 +443,7 @@ def create_app(profile: Optional[SiteProfile] = None, node_secrets: Optional[dic
             st.drill.advance(seconds)
         return {"ok": True}
 
-    @app.post("/api/drill/inject", dependencies=[Depends(auth)])
+    @app.post("/api/drill/inject", dependencies=[Depends(operator_auth)])
     def drill_inject(body: DrillInjectIn):
         with st.lock:
             if st.drill is None:

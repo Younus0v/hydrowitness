@@ -121,5 +121,5 @@ def json_close(a, b, rel: float = 1e-9, abs_tol: float = 1e-12) -> bool:
     if isinstance(a, dict) and isinstance(b, dict):
         return a.keys() == b.keys() and all(json_close(a[k], b[k], rel, abs_tol) for k in a)
     if isinstance(a, list) and isinstance(b, list):
-        return len(a) == len(b) and all(json_close(x, y, rel, abs_tol) for x, y in zip(a, b))
+        return len(a) == len(b) and all(json_close(x, y, rel, abs_tol) for x, y in zip(a, b, strict=True))
     return a == b

@@ -127,7 +127,7 @@ def evaluation_fields() -> dict[str, str]:
                  f"It said \"estimate unavailable\" in {k['unavailable']} of {k['checkpoints']:,} checks. Closed-valve runs are not scored, "
                  f"because the simulation does not work out the pressure beyond a valve.")
     f = s["failure_conditions"]
-    one, both, rep_ = f["one_witness_jammed"]["detection"], f["both_witnesses_jammed"]["detection"], f["replay_witnesses_jammed"]["detection"]
+    _one, both, rep_ = f["one_witness_jammed"]["detection"], f["both_witnesses_jammed"]["detection"], f["replay_witnesses_jammed"]["detection"]
     nruns = both["runs"]
     failure = (f"When we jam the witnesses as well, HydroWitness still warns ({_got(both['hydrowitness_warned'])}), but only because a Witness Node "
                f"went silent. It cannot tell what the pumps are doing, so it reaches red in {both['hydrowitness_red']['detected']} of {nruns} runs with a "
@@ -174,7 +174,9 @@ def rigor_fields() -> dict[str, str]:
     setup = (f"Setup errors: if the elevations typed at setup are off by the amounts we assumed (our assumptions, not measurements), about "
              f"{r0['rate']:.0%} of sites would start with a worst case that promises more time than the truth. A setup allowance of 2 ft cuts that to "
              f"{r2['rate']:.1%} and 4 ft to {r4['rate']:.1%}, at the price of a shorter countdown. That is why the setup asks for elevations to be checked twice.")
-    return {"RIGOR_V1": html.escape(v1), "RIGOR_ATTACKS": html.escape(attacks), "RIGOR_FALSE": html.escape(false), "RIGOR_SETUP": html.escape(setup)}
+    short = f"{fa['false_amber'] + fa['false_red']} false alarms in {fa['site_days']:g} simulated healthy site-days"
+    return {"RIGOR_V1": html.escape(v1), "RIGOR_ATTACKS": html.escape(attacks), "RIGOR_FALSE": html.escape(false),
+            "RIGOR_FALSE_SHORT": html.escape(short), "RIGOR_SETUP": html.escape(setup)}
 
 
 def hardware_status() -> str:

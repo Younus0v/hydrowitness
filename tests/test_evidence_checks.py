@@ -3,7 +3,6 @@ import json
 from pathlib import Path
 from types import SimpleNamespace as NS
 
-import pytest
 
 from hydrowitness import config as C
 from hydrowitness.demo import DEMO_SECRETS, demo_profile

@@ -12,12 +12,12 @@ description: Read-only by design. How the clock, the seven consistency rules and
   <div class="wrap">
     <div class="head rv">
       <h2>Data flows one way: into HydroWitness.</h2>
-      <p>SCADA values reach the server through a small read-only adapter. Nothing in HydroWitness has a path back to a pump, valve or controller.</p>
+      <p>SCADA values reach the server through a documented read-only interface: a data call, a spreadsheet import, or readings typed in. Adapters for specific SCADA products are planned, and none has been tested on a real system. Nothing in HydroWitness has a path back to a pump, valve or controller.</p>
     </div>
     <div class="flow rv">
       <div class="flow-col">
         <h3>Reads</h3>
-        <div class="node">SCADA values<small>through a read-only adapter</small></div>
+        <div class="node">SCADA values<small>through a documented read-only interface</small></div>
         <div class="node">Operator readings and customer calls<small>typed in on the dashboard</small></div>
         <div class="node">The Witness Node<small>signed on / off reports</small></div>
       </div>
@@ -140,7 +140,7 @@ description: Read-only by design. How the clock, the seven consistency rules and
       <li>{{EVAL_COUNTDOWN_TEXT}}</li>
       <li>{{EVAL_FAILURE_TEXT}}</li>
     </ul>
-    <p class="fine rv">The plain panel does well where the screen goes dark, because a missing signal is something it was built to notice. It sees nothing on a frozen screen, a replay or a forgery until the tank itself falls low, and a forged screen never shows that. On the replay, the flat-line check fires only because our simulated attacker's recording runs out after 30 minutes and the screen then freezes. A replay that kept going would not trigger it. All of this is a simulation: the plant, the attacks and the Witness Nodes are simulated, and the nodes' error rates are our assumptions, not measurements. The settings, every run and how to repeat them are in <code>results/evaluation.md</code> in the repository.</p>
+    <p class="fine rv">The plain panel does well where the screen goes dark, because a missing signal is something it was built to notice. It sees nothing on a frozen screen, a replay or a forgery until the tank itself falls low, and a forged screen never shows that. On the replay, the flat-line check fires only because our simulated attacker's recording runs out after 30 minutes and the screen then freezes. A replay that kept going would not trigger it. All of this is a simulation: the plant, the attacks and the Witness Nodes are simulated, and the nodes' error rates are our assumptions, not measurements. The settings, every run and how to repeat them are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/evaluation.md"><code>results/evaluation.md</code></a> in the repository.</p>
 
     <div class="rv" style="margin-top:36px" id="how-sure">
         <h3>How sure are we?</h3>
@@ -150,17 +150,16 @@ description: Read-only by design. How the clock, the seven consistency rules and
           <li>{{RIGOR_ATTACKS}}</li>
           <li>{{RIGOR_FALSE}}</li>
           <li>{{RIGOR_SETUP}}</li>
-          <li>We also listed what we have not shown: no recorded real-pump test, no real SCADA connection, no operator interviews or independent review yet. The list, with how each item would be closed, is in <code>docs/LIMITATIONS.md</code>, and the claim-by-claim evidence is in <code>docs/VALIDATION_MATRIX.md</code>.</li>
+          <li>We also listed what we have not shown: no recorded real-pump test, no real SCADA connection, no operator interviews or independent review yet. The list, with how each item would be closed, is in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/LIMITATIONS.md"><code>docs/LIMITATIONS.md</code></a>, and the claim-by-claim evidence is in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/VALIDATION_MATRIX.md"><code>docs/VALIDATION_MATRIX.md</code></a>.</li>
         </ul>
     </div>
 
     <div class="rv" style="margin-top:36px">
         <h3>Also tested</h3>
         <ul class="list">
-          <li>480 automated tests pass, covering the clock, the rules, the trust light, message signing, the log and the dashboard.</li>
+          <li>496 automated tests pass, covering the clock, the rules, the trust light, message signing, the log and the dashboard.</li>
           <li>The clock was checked against the EPANET hydraulic simulator on 310 randomized systems. Its worst case was never later than the true time in normal conditions. If real demand is far above the configured peak, it can be late (8 of 40 stress cases), so the dashboard states the demand it assumes.</li>
           <li>With the alert channel switched off, hung and then brought back, the server stayed responsive, kept the alert waiting, and sent it, marked as late, once the channel returned. The Emergency view opens by itself while an alert is waiting or the server can't be reached. A Witness Node that can't reach the server can't report, and it does not save its readings for later.</li>
-          <li>On a healthy simulated plant: 0 false amber and 0 false red over 10 site-days, while pumps really started or stopped 33 times.</li>
           <li>Automated fuzz testing (thousands of random and hostile inputs against the countdown, the trust light and the web interface) found two real defects that ordinary tests had missed: an absurdly large tank level crashed the display text, and a malformed request body caused a server error. Both are fixed, and tests guard them.</li>
           <li>A longer run on two tank sizes found a real bug: on a small tank, a normal pump stop could look like a tank that rises while every pump is stopped, and the light turned amber for nothing. It is fixed, and a test guards it.</li>
         </ul>

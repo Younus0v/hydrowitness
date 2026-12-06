@@ -132,7 +132,7 @@ def test_install_flow_walks_through_the_phases_and_finishes_good(standard):
 def test_after_install_it_follows_the_pump_and_flags_nothing_else(standard):
     ev = standard.events()
     assert [s for _, s in ev] == ["R", "S", "R"], ev
-    t_on1, t_off, t_on2 = 150_000, 330_000, 380_000
+    _t_on1, t_off, t_on2 = 150_000, 330_000, 380_000
     # the pump actually ran from 150 s but the node was not armed until ~290 s, so the first event is the
     # first window after arming: nothing is reported while calibrating
     assert ev[0][0] > 290_000 and ev[0][0] - 290_304 <= 6_000

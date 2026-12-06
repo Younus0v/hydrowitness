@@ -57,7 +57,7 @@ def normal_operation(days: float, seeds: int) -> dict:
 def rule_false_episodes(days: float, seeds: int = 4) -> dict:
     """The seven consistency rules alone, on a healthy plant with realistic sensor noise."""
     p = demo_profile()
-    tot, prev_total = Counter(), 0
+    tot = Counter()
     for seed in range(1, seeds + 1):
         s = TankSystem(p, seed=seed, dt=10.0)
         v = ScadaView(s, seed=seed + 50)

@@ -1,7 +1,6 @@
 """The countdown and the evidence behind it: zero stays zero, a missing estimate says so, age and assumptions are
 stated, each quantity says who reports it, and "next useful check" and "what changed" are worked out from the real
 engines. Nothing here changes the green/amber/red verdict."""
-import pytest
 
 from hydrowitness.demo import demo_profile
 from hydrowitness.engine.time_to_trouble import (CreditedFlow, LevelReading, clock_text, compute_clock,

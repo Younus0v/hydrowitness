@@ -402,7 +402,7 @@ def main(argv=None) -> int:
     t = sub.add_parser("train", help="run training/train_classifier.py on development sessions only")
     t.add_argument("ids", nargs="+")
     sub.add_parser("report", help="write results/measurements.md and .json")
-    h = sub.add_parser("heldout", help="print the held-out score")
+    _h = sub.add_parser("heldout", help="print the held-out score")
     a = ap.parse_args(argv)
 
     if a.cmd == "new":

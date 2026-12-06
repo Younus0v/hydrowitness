@@ -44,7 +44,7 @@ def test_panel_raises_no_data_after_the_stale_time_and_not_before():
 
 def test_flat_line_check_exists_only_in_the_generous_variant_and_ignores_normal_noise():
     plain, flat = E.AlarmPanel(demo_profile(), flat_line=False), E.AlarmPanel(demo_profile(), flat_line=True)
-    for i, t in enumerate(range(0, 900, 5)):                         # frozen: identical values, new timestamps
+    for t in range(0, 900, 5):                         # frozen: identical values, new timestamps
         for pn in (plain, flat):
             pn.step(float(t), snap(t))
     assert plain.events == [] and [k for _, k in flat.events] == ["flat_line"]

@@ -15,8 +15,8 @@ from .alerts import AlertManager
 from .engine import evidence_checks, next_check, quantities
 from .engine.consistency import ConsistencyChecker
 from .engine.time_to_trouble import (ClockResult, CreditedFlow, LevelReading, clock_text, compute_clock,
-                                     format_minutes, l_min_ft)
-from .engine.trust import ORDER, TrustEngine, TrustInputs, fmt_t
+                                     l_min_ft)
+from .engine.trust import TrustEngine, TrustInputs, fmt_t
 from .evidence_log import EvidenceLog
 from .playbook import Playbook
 from .schemas import ManualReading, ScadaSnapshot, SiteProfile

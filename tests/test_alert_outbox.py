@@ -1,9 +1,7 @@
 """Alerts that cannot be delivered are kept and retried, so an internet or ntfy outage never silently loses one."""
-import time
 from pathlib import Path
 from types import SimpleNamespace as NS
 
-import pytest
 
 from hydrowitness import config as C
 from hydrowitness.alerts import AlertManager, ListSink, NtfySink
@@ -219,4 +217,6 @@ def test_the_only_code_that_talks_to_the_network_is_the_private_alert_channel():
         text = p.read_text(encoding="utf-8")
         if any(w in text for w in ("httpx", "requests", "urllib", "smtplib", "socket", "aiohttp", "http.client")):
             users.append(p.name)
-    assert users == ["alerts.py"], users
+    # The only outbound channels are ones the operator configures: private alerts (ntfy), the evidence-log anchor
+    # (a file, or a server they own) and syslog to their own collector. Nothing else may open a connection.
+    assert sorted(users) == ["alerts.py", "anchor.py", "export.py"], users

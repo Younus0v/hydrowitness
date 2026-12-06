@@ -108,3 +108,18 @@ class NodeRegistry:
 
     def rejected_recent(self, now: float, window_s: float) -> list[tuple[float, str, str]]:
         return [r for r in self.rejected if now - r[0] <= window_s]
+
+
+# ---- signed time for the node's clock
+def time_canonical(node: str, nonce: str, t_ms: int) -> str:
+    return f"TIME|{node}|{nonce}|{t_ms}"
+
+
+def sign_time(secret: bytes, node: str, nonce: str, t_ms: int) -> str:
+    return hmac.new(secret, time_canonical(node, nonce, t_ms).encode("ascii"), hashlib.sha256).hexdigest()
+
+
+def verify_time(secret: bytes, node: str, nonce: str, t_ms: int, sig: str) -> bool:
+    """What the node runs on the reply: the signature must cover the nonce the node itself just chose, so a
+    recorded reply from an earlier request (or a forger without the secret) cannot set the node's clock."""
+    return hmac.compare_digest(sign_time(secret, node, nonce, t_ms), sig)

@@ -21,7 +21,7 @@ from typing import Any, Optional
 
 from .. import config as C
 from ..schemas import SiteProfile
-from .time_to_trouble import ClockResult, CreditedFlow, LevelReading, clock_text, compute_clock, format_age, format_minutes
+from .time_to_trouble import ClockResult, CreditedFlow, LevelReading, clock_text, compute_clock, format_minutes
 from .quantities import CONFLICT
 
 

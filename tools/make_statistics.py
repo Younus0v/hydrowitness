@@ -136,7 +136,7 @@ def markdown(s: dict) -> str:
     a("")
     a("| scenario | runs | HydroWitness warned | HydroWitness reached red | alarm panel | alarm panel + flat-line rule |")
     a("|---|---|---|---|---|---|")
-    for key, r in s["attacks"]["by_scenario"].items():
+    for _key, r in s["attacks"]["by_scenario"].items():
         if r["operator"]:
             continue
         a(f"| {r['scenario']} | {r['runs']} | {_r(r['hydrowitness_warned'])} | {_r(r['hydrowitness_red'])} | {_r(r['alarm_panel'])} | {_r(r['alarm_panel_flatline'])} |")

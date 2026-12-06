@@ -2,7 +2,6 @@
 evaluation session can never be trained on. Synthetic logs only: they test the bookkeeping, not any pump."""
 import datetime as dt
 import json
-import os
 import sys
 from pathlib import Path
 

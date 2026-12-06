@@ -17,7 +17,7 @@ These weights and thresholds are defaults chosen before testing.
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Callable, Optional
 
 from .. import config as C

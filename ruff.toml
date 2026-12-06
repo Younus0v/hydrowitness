@@ -1,0 +1,5 @@
+# Checks that find real mistakes (syntax errors, unused or undefined names, common bug patterns). Style is not enforced.
+target-version = "py311"
+[lint]
+select = ["E9", "F", "B"]
+ignore = ["B008", "B905"]     # B008: FastAPI Depends()/Body() defaults are the documented pattern; B905: zip lengths are equal by construction
