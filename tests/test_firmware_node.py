@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(ROOT, "training"))
 
 import synth  # noqa: E402
 
-pytestmark = pytest.mark.skipif(shutil.which("g++") is None, reason="needs a C++ compiler")
+pytestmark = pytest.mark.skipif(shutil.which("g++") is None, reason="needs a C++ compiler (g++); the firmware tests must run on CI")
 
 UNCAL, RUN, CAL_OFF, CAL_WAIT_ON, CAL_ON = 0, 1, 2, 3, 4
 

@@ -22,7 +22,7 @@ import node_reference as nr  # noqa: E402
 import synth  # noqa: E402
 from hydrowitness.security.nodesig import NodeRegistry, make_wire  # noqa: E402
 
-pytestmark = pytest.mark.skipif(shutil.which("g++") is None, reason="needs a C++ compiler")
+pytestmark = pytest.mark.skipif(shutil.which("g++") is None, reason="needs a C++ compiler (g++); the firmware tests must run on CI")
 
 
 @pytest.fixture(scope="module")

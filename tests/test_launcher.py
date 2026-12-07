@@ -78,3 +78,16 @@ def test_start_scripts_exist_and_are_wired_to_the_launcher():
     req = {l.split(">=")[0].strip() for l in (ROOT / "requirements-run.txt").read_text().splitlines()
            if l.strip() and not l.startswith("#")}
     assert req == {"fastapi", "uvicorn", "pydantic", "numpy"}
+
+
+def test_selftest_starts_checks_the_token_and_exits_zero(tmp_path):
+    r = subprocess.run([sys.executable, str(ROOT / "run_local.py"), "--selftest", "--no-browser", "--token-file", str(tmp_path / "tok")],
+                       cwd=tmp_path, capture_output=True, text=True, timeout=90)
+    assert r.returncode == 0 and "selftest: OK" in r.stdout, r.stdout + r.stderr
+
+
+def test_the_windows_launcher_returns_an_exit_code_and_can_skip_the_pause():
+    win = (ROOT / "START_HERE_Windows.bat").read_text()
+    assert 'set "RC=0"' in win and win.count('set "RC=1"') == 2
+    assert "if defined HW_NO_PAUSE exit /b %RC%" in win
+    assert win.index("if defined HW_NO_PAUSE") < win.index("pause")

@@ -23,13 +23,56 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+      - name: C++ compiler (the 49 firmware tests need it, and a skipped test fails the run on CI)
+        run: g++ --version | head -1
       - name: Tests, website, statistics and sensitivity checks
+        env:
+          HW_FAIL_ON_SKIP: "1"
         run: python tools/verify_all.py
       - name: Deeper fuzzing (more examples; slower)
         if: matrix.python-version == '3.13'
         env:
           HW_FUZZ_EXAMPLES: "1000"
         run: python -m pytest tests/test_properties.py -q -p no:cacheprovider
+
+  windows:
+    # The first time any of this runs on Windows. Firmware tests are left out on purpose (they need g++ and run on Linux above);
+    # everything else must pass with no skips, and the double-click launcher must start, require its token, and exit 0.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Tests (firmware tests excluded; they run on Linux)
+        env:
+          HW_FAIL_ON_SKIP: "1"
+        run: python -m pytest tests -q -p no:cacheprovider -n 2 --ignore=tests/test_firmware_core.py --ignore=tests/test_firmware_half.py --ignore=tests/test_firmware_node.py
+      - name: Double-click launcher (START_HERE_Windows.bat) starts, requires its token and exits 0
+        shell: cmd
+        run: |
+          set HW_NO_PAUSE=1
+          call START_HERE_Windows.bat --no-browser --selftest
+
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Launcher (START_HERE_Mac_Linux.command) starts, requires its token and exits 0
+        run: |
+          chmod +x START_HERE_Mac_Linux.command
+          HW_NO_PAUSE=1 ./START_HERE_Mac_Linux.command --no-browser --selftest
 
   security:
     runs-on: ubuntu-latest

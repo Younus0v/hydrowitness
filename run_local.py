@@ -63,11 +63,49 @@ def open_when_ready(port: int, url: str, show: bool) -> None:
         webbrowser.open(url)
 
 
+def selftest(app, port: int, token: str) -> int:
+    import urllib.error
+
+    import uvicorn
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
+    t = threading.Thread(target=server.run, daemon=True)
+    t.start()
+    ok = False
+    try:
+        for _ in range(150):
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=1):
+                    break
+            except OSError:
+                time.sleep(0.2)
+        else:
+            print("selftest: the server did not start", file=sys.stderr)
+            return 1
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/api/state", timeout=3)
+            print("selftest: /api/state answered without a token", file=sys.stderr)
+            return 1
+        except urllib.error.HTTPError as e:
+            if e.code != 401:
+                print(f"selftest: expected 401 without a token, got {e.code}", file=sys.stderr)
+                return 1
+        req = urllib.request.Request(f"http://127.0.0.1:{port}/api/state", headers={"Authorization": f"Bearer {token}"})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            ok = r.status == 200
+        print("selftest: OK" if ok else "selftest: the token did not work")
+    finally:
+        server.should_exit = True
+        t.join(5)
+    return 0 if ok else 1
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=0, help="default: the first free port from 8000")
     ap.add_argument("--token-file", default=str(ROOT / ".hydrowitness_token"))
     ap.add_argument("--no-browser", action="store_true", help="do not open the browser")
+    ap.add_argument("--selftest", action="store_true",
+                    help="start, check that the token is required and works, stop, and exit 0 (used by CI to test the launchers)")
     args = ap.parse_args(argv)
 
     token = read_or_make_token(Path(args.token_file))
@@ -81,6 +119,8 @@ def main(argv=None) -> int:
         print(f"A needed package is missing ({e}). Run the START_HERE script again.", file=sys.stderr)
         return 1
 
+    if args.selftest:
+        return selftest(app, port, token)
     show = not args.no_browser and not os.environ.get("HYDROWITNESS_NO_BROWSER")
     threading.Thread(target=open_when_ready, args=(port, f"http://127.0.0.1:{port}/#token={token}", show),
                      daemon=True).start()

@@ -1,6 +1,7 @@
 @echo off
 rem Double-click this file to start HydroWitness.
 setlocal
+set "RC=0"
 cd /d "%~dp0"
 title HydroWitness
 
@@ -32,6 +33,7 @@ if not errorlevel 1 set "PY=%~1"
 exit /b 0
 
 :nopython
+set "RC=1"
 echo.
 echo HydroWitness could not find a working Python 3.11 or newer.
 echo.
@@ -47,9 +49,12 @@ echo   3. Double-click this file again.
 goto end
 
 :fail
+set "RC=1"
 echo.
 echo Something went wrong. Read the message above, check your internet connection, and try again.
 
 :end
+rem CI sets HW_NO_PAUSE so the window does not wait for a key; a person double-clicking never sets it.
+if defined HW_NO_PAUSE exit /b %RC%
 echo.
 pause

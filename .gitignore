@@ -18,3 +18,8 @@ Thumbs.db
 .idea/
 
 !measurements/**/serial.log
+
+# EPANET scratch files
+temp.inp
+temp.rpt
+temp.bin

@@ -2,7 +2,7 @@
 # Double-click this file (Mac), or run:  bash START_HERE_Mac_Linux.command
 cd "$(dirname "$0")" || exit 1
 
-pause_and_exit() { echo; read -r -p "Press Enter to close this window." _; exit "${1:-1}"; }
+pause_and_exit() { echo; [ -n "${HW_NO_PAUSE:-}" ] && exit "${1:-1}"; read -r -p "Press Enter to close this window." _; exit "${1:-1}"; }
 
 PY=""
 for c in python3.13 python3.12 python3.11 python3 python; do
