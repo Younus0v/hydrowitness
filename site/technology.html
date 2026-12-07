@@ -48,7 +48,7 @@
   <div class="wrap">
     <div class="head rv">
       <h2>Data flows one way: into HydroWitness.</h2>
-      <p>SCADA values reach the server through a documented read-only interface: a data call, a spreadsheet import, or readings typed in. Adapters for specific SCADA products are planned, and none has been tested on a real system. Nothing in HydroWitness has a path back to a pump, valve or controller.</p>
+      <p>SCADA values reach the server through a documented read-only interface: a data call, a spreadsheet import, or readings typed in. Ready-made readers for Modbus TCP, OPC UA and historian CSV files exist, and have been run only against simulated servers, never a real plant or SCADA product. Nothing in HydroWitness has a path back to a pump, valve or controller.</p>
     </div>
     <div class="flow rv">
       <div class="flow-col">
@@ -203,7 +203,7 @@
     <div class="rv" style="margin-top:36px">
         <h3>Also tested</h3>
         <ul class="list">
-          <li>480 automated tests pass, covering the clock, the rules, the trust light, message signing, the log and the dashboard.</li>
+          <li>554 automated tests pass, covering the clock, the rules, the trust light, message signing, the log and the dashboard.</li>
           <li>The clock was checked against the EPANET hydraulic simulator on 310 randomized systems. Its worst case was never later than the true time in normal conditions. If real demand is far above the configured peak, it can be late (8 of 40 stress cases), so the dashboard states the demand it assumes.</li>
           <li>With the alert channel switched off, hung and then brought back, the server stayed responsive, kept the alert waiting, and sent it, marked as late, once the channel returned. The Emergency view opens by itself while an alert is waiting or the server can't be reached. A Witness Node that can't reach the server can't report, and it does not save its readings for later.</li>
           <li>Automated fuzz testing (thousands of random and hostile inputs against the countdown, the trust light and the web interface) found two real defects that ordinary tests had missed: an absurdly large tank level crashed the display text, and a malformed request body caused a server error. Both are fixed, and tests guard them.</li>

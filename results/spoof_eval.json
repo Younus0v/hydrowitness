@@ -1,0 +1,93 @@
+{
+ "limits": "Synthetic signals. These are best-case replays for the attacker (exact spectrum and level). No speaker, room, mounting or real pump is involved. Real behaviour is measured only by the bench protocol.",
+ "scenarios": {
+  "damped_running": {
+   "acc_says_R": 0.0,
+   "both_say_R": 0.0,
+   "both_say_S": 0.0,
+   "channels_disagree": 1.0,
+   "mic_says_R": 1.0,
+   "node_fooled": 0.0,
+   "truth": "R",
+   "what": "pump running; the node is isolated from vibration (foam, lifted off the casing)"
+  },
+  "genuine_running": {
+   "acc_says_R": 1.0,
+   "both_say_R": 1.0,
+   "both_say_S": 0.0,
+   "channels_disagree": 0.0,
+   "mic_says_R": 1.0,
+   "node_fooled": 0.0,
+   "truth": "R",
+   "what": "pump running, nobody interferes"
+  },
+  "genuine_stopped": {
+   "acc_says_R": 0.0,
+   "both_say_R": 0.0,
+   "both_say_S": 1.0,
+   "channels_disagree": 0.0,
+   "mic_says_R": 0.0,
+   "node_fooled": 0.0,
+   "truth": "S",
+   "what": "pump stopped, nobody interferes"
+  },
+  "loud_noise_stopped": {
+   "acc_says_R": 0.0,
+   "both_say_R": 0.0,
+   "both_say_S": 0.0,
+   "channels_disagree": 1.0,
+   "mic_says_R": 1.0,
+   "node_fooled": 0.0,
+   "truth": "S",
+   "what": "pump stopped; loud broadband noise near the node"
+  },
+  "shaker_stopped": {
+   "acc_says_R": 1.0,
+   "both_say_R": 0.0,
+   "both_say_S": 0.0,
+   "channels_disagree": 1.0,
+   "mic_says_R": 0.0,
+   "node_fooled": 0.0,
+   "truth": "S",
+   "what": "pump stopped; a vibration motor on the casing mimics the pump's vibration"
+  },
+  "speaker_and_shaker_stopped": {
+   "acc_says_R": 1.0,
+   "both_say_R": 1.0,
+   "both_say_S": 0.0,
+   "channels_disagree": 0.0,
+   "mic_says_R": 1.0,
+   "node_fooled": 1.0,
+   "truth": "S",
+   "what": "pump stopped; speaker AND shaker together (an attacker at the node with both)"
+  },
+  "speaker_replay_stopped": {
+   "acc_says_R": 0.0,
+   "both_say_R": 0.0,
+   "both_say_S": 0.0,
+   "channels_disagree": 1.0,
+   "mic_says_R": 1.0,
+   "node_fooled": 0.0,
+   "truth": "S",
+   "what": "pump stopped; a speaker plays a running pump's sound near the node"
+  },
+  "weak_speaker_replay_stopped": {
+   "acc_says_R": 0.0,
+   "both_say_R": 0.0,
+   "both_say_S": 0.0,
+   "channels_disagree": 1.0,
+   "mic_says_R": 0.0,
+   "node_fooled": 0.0,
+   "truth": "S",
+   "what": "as above, a small speaker at 30% of the real level"
+  }
+ },
+ "seconds": 120,
+ "seeds": [
+  11,
+  12,
+  13,
+  14,
+  15
+ ]
+}

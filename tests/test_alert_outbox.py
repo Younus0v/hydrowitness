@@ -218,5 +218,7 @@ def test_the_only_code_that_talks_to_the_network_is_the_private_alert_channel():
         if any(w in text for w in ("httpx", "requests", "urllib", "smtplib", "socket", "aiohttp", "http.client")):
             users.append(p.name)
     # The only outbound channels are ones the operator configures: private alerts (ntfy), the evidence-log anchor
-    # (a file, or a server they own) and syslog to their own collector. Nothing else may open a connection.
-    assert sorted(users) == ["alerts.py", "anchor.py", "export.py"], users
+    # (a file, or a server they own), syslog to their own collector, and the read-only adapters, which connect only to the
+    # plant address and server they are given (adapters/base.py posts to the HydroWitness server, modbus.py reads the PLC, oneway.py is the diode-side UDP link).
+    # Nothing else may open a connection.
+    assert sorted(users) == ["alerts.py", "anchor.py", "base.py", "export.py", "modbus.py", "oneway.py"], users
