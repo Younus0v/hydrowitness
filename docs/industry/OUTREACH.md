@@ -29,7 +29,7 @@ Hello,
 
 We are a student team (Static Head Labs) in the Conrad Challenge. We are building an open-source, read-only monitor for small water systems that estimates how long their tank would last and checks whether their SCADA data agrees with independent clues, for the day the screen can't be trusted.
 
-We would value your help in two ways. First, could you point us to one or two operators who would give us 20 minutes to tell us what we have wrong? Second, if your members have a newsletter or a message board, would you allow us to share an anonymous, five-minute, eight-question survey? It collects no names, locations or security details.
+We would value your help in two ways. First, could you point us to one or two operators who would give us 20 minutes to tell us what we have wrong? Second, if your members have a newsletter or a message board, would you allow us to share an anonymous, five-minute, ten-question survey? It collects no names, locations or security details.
 
 We can send the questions and a one-page description first. [Adult mentor] is copied.
 

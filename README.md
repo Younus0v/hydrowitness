@@ -30,7 +30,7 @@ Mac/Linux one was run from a fresh copy and the server, token check and sign-in 
 
 | part | status |
 |---|---|
-| server: Time-to-Trouble clock, seven consistency rules, trust engine, node verification, evidence log, playbook, private alerts with a retry queue, API, dashboard with an offline Emergency view | built; 576 automated tests pass, including property-based fuzz tests |
+| server: Time-to-Trouble clock, seven consistency rules, trust engine, node verification, evidence log, playbook, private alerts with a retry queue, API, dashboard with an offline Emergency view | built; 580 automated tests pass, including property-based fuzz tests |
 | simulated plant, simulated Witness Node, six attack drills, false-alarm runs | built; results below |
 | clock against EPANET hydraulics (310 randomized systems) | done; results below |
 | exact confidence intervals, a setup-error sensitivity analysis, a long false-alarm study (400 simulated site-days) | done; `results/statistics.md`, `results/sensitivity.md`, `results/long_normal.md` |
@@ -51,7 +51,7 @@ To host it, see `site/README.md` (Vercel with Root Directory `site`, or Netlify 
 
 ```
 pip install -r requirements.txt
-python3 -m pytest tests -q -n 4                              # 576 tests (1 more is optional and needs a real ntfy server), about 1 to 3 minutes (needs g++ for the firmware tests)
+python3 -m pytest tests -q -n 4                              # 580 tests (1 more is optional and needs a real ntfy server), about 1 to 3 minutes (needs g++ for the firmware tests)
 python3 tools/verify_all.py                                  # one command: tests, and that the reports and website match the saved results
 HYDROWITNESS_TOKEN=choose-a-long-random-token uvicorn hydrowitness.api:app --port 8000
 ```

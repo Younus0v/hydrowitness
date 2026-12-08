@@ -5,7 +5,7 @@
 | file | use it to |
 |---|---|
 | `INTERVIEW_GUIDE.md` | Run a 20-minute call with a water operator and ask the right questions without selling |
-| `SURVEY.md` | Send the same eight questions to many operators (a form or an email reply) |
+| `SURVEY.md` | Send the same ten written questions (including price and approval limits) to many operators (a form or an email reply) |
 | `PILOT_PROPOSAL.md` | Offer a small utility a read-only, no-cost "shadow mode" trial |
 | `OUTREACH.md` | Emails to operators, rural water associations, university and professional reviewers, and a letter-of-support request |
 | `OUTREACH_LOG.csv` | An empty log. One row per contact, so we never claim more than we have |

@@ -62,12 +62,30 @@ HydroWitness fits the "conduit that only observes" idea (it never writes to the 
 `docs/` and CI, but it has **not** been assessed, makes no security-level claim, and has no supplier certification. Do not state an IEC
 62443 level for it anywhere.
 
-## CISA and EPA water-sector guidance
+## CISA / EPA / FBI "Top Cyber Actions for Securing Water Systems" (Feb 2024)
 
-**Unverified, and not read control by control.** CISA and EPA publish water-sector cybersecurity guidance and free assessment services; we
-did not map to individual recommendations. Where HydroWitness might help (independent verification of process data, logging, separation of
-a monitor from the control network) are themes only. A utility should check the current CISA and EPA documents itself. HydroWitness
-replaces none of the free basics those agencies recommend (changing default passwords, network segmentation, multi-factor sign-in).
+The eight actions below were read from the EPA fact sheet (epa.gov/system/files/documents/2024-02/top8factsheet.pdf, retrieved Dec 2026).
+**The "HydroWitness" column is our own reading.** The honest result: HydroWitness addresses almost none of these eight. They are basic cyber
+hygiene a utility must do first, and the product should be sold as the layer after them, not instead of them.
+
+| # | Action (as titled by the agencies) | HydroWitness |
+|---|---|---|
+| 1 | Reduce exposure to the public-facing internet | Does not help. Designed for localhost or a private network; do not expose it either (limitation L12) |
+| 2 | Conduct regular cybersecurity assessments | Does not help. Its own code is scanned in CI, which is not an assessment of the utility |
+| 3 | Change default passwords immediately | Partly: it refuses to start without a token on a network address and has per-user accounts, but it cannot change the PLC's passwords |
+| 4 | Conduct an inventory of OT/IT assets | Does not help. It lists only its own pumps, tank and nodes |
+| 5 | Develop and exercise incident response and recovery plans | Supports: Lockout Playbook, drills, evidence log and incident bundle for after-action review. It is not a response plan |
+| 6 | Back up OT/IT systems | Does not help. Its evidence log can be exported, which is not a backup of the plant |
+| 7 | Reduce exposure to vulnerabilities (patching) | Does not help for the plant. Its own dependencies are audited in CI |
+| 8 | Conduct cybersecurity awareness training | Does not help. The drills are practice for one specific situation |
+
+**Where HydroWitness sits:** none of the eight actions says anything about independently checking that the plant's own status readings are
+true. That is the gap it targets. Do not present it as meeting or replacing any of the eight.
+
+## NIST SP 800-82 Rev. 3: what was read
+
+The record page and abstract were read (published Sep 2023, supersedes Rev. 2; authors from NIST and MITRE; a Rev. 4 draft was open for comment
+until Nov 30 2026). The control-by-control text was **not** read, so the theme table above stays marked unverified.
 
 ## What this table cannot say
 
