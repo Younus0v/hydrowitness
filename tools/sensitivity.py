@@ -51,6 +51,9 @@ ERROR_MODEL = {
     "tank_diameter_rel": 0.02,
     "headloss_margin_rel": 0.30,        # lognormal sigma: the friction margin is the least certain number
 }
+# SOURCED: USGS says the seamless 1/3 arc-second DEM of the conterminous US has a vertical RMSE of about 0.82 m (2022, checked against almost 25,000 NOAA OPUS points; 1.55 m in a 2013 test).
+# https://www.usgs.gov/faqs/what-vertical-accuracy-seamless-3dep-dems . This is the error a utility incurs if it reads elevations off the free national map instead of surveying.
+DEM_RMSE_FT = 0.82 * 3.28084
 N_SAMPLES = 4000
 SEED = 20261114
 
@@ -145,7 +148,7 @@ def _true_minutes(level, crit, floor, diam, margin_at_cfg_peak, min_psi, demand,
 
 
 def monte_carlo(scale: float = 1.0, demand_lo: float = 1.0, demand_hi: float = 1.0, n: int = N_SAMPLES, seed: int = SEED,
-                allowance_ft: float = 0.0) -> dict:
+                allowance_ft: float = 0.0, elev_sigma_ft: float | None = None) -> dict:
     """Draw setup errors at once. demand is the true constant draw as a fraction of the configured peak (uniform lo..hi)."""
     rng = random.Random(seed)
     base = make()
@@ -153,8 +156,8 @@ def monte_carlo(scale: float = 1.0, demand_lo: float = 1.0, demand_hi: float = 1
     bad, optimistic_by = 0, []
     for _ in range(n):
         level = LEVEL_FT + rng.gauss(0, ERROR_MODEL["level_reading_ft"] * scale)
-        crit = base.critical_point_elev_ft + rng.gauss(0, ERROR_MODEL["critical_elevation_ft"] * scale)
-        floor = base.tank_floor_elev_ft + rng.gauss(0, ERROR_MODEL["tank_floor_elevation_ft"] * scale)
+        crit = base.critical_point_elev_ft + rng.gauss(0, (elev_sigma_ft if elev_sigma_ft is not None else ERROR_MODEL["critical_elevation_ft"] * scale))
+        floor = base.tank_floor_elev_ft + rng.gauss(0, (elev_sigma_ft if elev_sigma_ft is not None else ERROR_MODEL["tank_floor_elevation_ft"] * scale))
         diam = base.tank_diameter_ft * (1 + rng.gauss(0, ERROR_MODEL["tank_diameter_rel"] * scale))
         margin = base.headloss_margin_ft * math.exp(rng.gauss(0, ERROR_MODEL["headloss_margin_rel"] * scale))
         demand = base.peak_demand_gpm * rng.uniform(demand_lo, demand_hi)
@@ -186,6 +189,9 @@ def build() -> dict:
             {"label": "typical setup errors; draw exactly at the configured peak (a boundary case)", **monte_carlo(1.0, 1.0, 1.0)},
             {"label": "typical setup errors; draw 50-150% of peak (demand can exceed the peak)", **monte_carlo(1.0, 0.5, 1.5)},
             {"label": "no setup errors at all; draw 50-150% of peak (the demand ceiling alone)", **monte_carlo(0.0, 0.5, 1.5)},
+            {"label": f"elevations read from the national elevation map (SOURCED error {DEM_RMSE_FT:.2f} ft), no allowance; draw 50-100% of peak", **monte_carlo(1.0, 0.5, 1.0, elev_sigma_ft=DEM_RMSE_FT)},
+            {"label": "elevations from the national elevation map, 2 ft allowance; draw 50-100% of peak", **monte_carlo(1.0, 0.5, 1.0, allowance_ft=2.0, elev_sigma_ft=DEM_RMSE_FT)},
+            {"label": "elevations from the national elevation map, 4 ft allowance; draw 50-100% of peak", **monte_carlo(1.0, 0.5, 1.0, allowance_ft=4.0, elev_sigma_ft=DEM_RMSE_FT)},
         ]}
 
 
@@ -255,6 +261,11 @@ def markdown(s: dict) -> str:
     a(f"**The setup allowance.** Setup has a `setup_uncertainty_ft` setting (default 2 ft for a real site; the simulated plant and this analysis set it to 0 so the numbers below are the unallowanced case). "
       f"It subtracts that many feet from the worst case. With typical survey errors it brings the optimistic share from {typ:.0%} down to {a1:.1%} at 1 ft, {a2:.1%} at 2 ft and {a4:.1%} at 4 ft. "
       f"The price is a shorter countdown: about {ref['gallons_per_ft_of_level'] / s['one_at_a_time']['peak_gpm']:.0f} minutes per foot on this site. The default is 2 ft; a site that has not had its elevations checked twice should consider 4. The server also cross-checks the typed elevations against the pressure transmitter at low demand (`setup_checks` in the state), which this analysis does not model.")
+    a("")
+    dem = [v["optimistic"]["rate"] for v in s["monte_carlo"][10:13]]
+    a(f"**A sourced error size.** The 2 ft elevation error above is our assumption. One measured figure exists: USGS reports a vertical RMSE of about 0.82 m ({DEM_RMSE_FT:.2f} ft) for the free national elevation map, so a utility that reads its elevations off that map instead of surveying carries at least that much error. "
+      f"With both elevations at that error the screen is too optimistic in {dem[0]:.0%} of draws with no allowance, {dem[1]:.0%} with the 2 ft default and {dem[2]:.0%} with 4 ft. "
+      "**So a site that reads its elevations off the free map should enter 4 ft; at the 2 ft default about one draw in ten is still too optimistic.** The setup page should say so. We still have no measurement of real small-utility survey errors.")
     a("")
     a(f"**What this says.** In the case the clock is built for (true draw at or below the configured peak) typical survey errors alone leave the displayed worst case too optimistic in about {typ:.0%} of sites, "
       f"{half:.0%} if the setup numbers are twice as accurate, {grade:.0%} if four times as accurate, and {dbl:.0%} if twice as sloppy. So the safety of the countdown depends on how carefully the site is surveyed. "

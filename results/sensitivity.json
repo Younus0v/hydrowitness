@@ -206,6 +206,66 @@
    ],
    "when_optimistic_median_min": 278.5,
    "when_optimistic_p90_min": 471.8
+  },
+  {
+   "displayed_worst_min": 590.0,
+   "error_scale": 1.0,
+   "label": "elevations read from the national elevation map (SOURCED error 2.69 ft), no allowance; draw 50-100% of peak",
+   "optimistic": {
+    "hi": 0.19661844244607218,
+    "k": 737,
+    "lo": 0.1723446024930576,
+    "n": 4000,
+    "rate": 0.18425
+   },
+   "samples": 4000,
+   "setup_allowance_ft": 0.0,
+   "true_demand_vs_peak": [
+    0.5,
+    1.0
+   ],
+   "when_optimistic_median_min": 215.5,
+   "when_optimistic_p90_min": 575.3
+  },
+  {
+   "displayed_worst_min": 398.0,
+   "error_scale": 1.0,
+   "label": "elevations from the national elevation map, 2 ft allowance; draw 50-100% of peak",
+   "optimistic": {
+    "hi": 0.10789479473010183,
+    "k": 393,
+    "lo": 0.08919676161700585,
+    "n": 4000,
+    "rate": 0.09825
+   },
+   "samples": 4000,
+   "setup_allowance_ft": 2.0,
+   "true_demand_vs_peak": [
+    0.5,
+    1.0
+   ],
+   "when_optimistic_median_min": 178.2,
+   "when_optimistic_p90_min": 398.0
+  },
+  {
+   "displayed_worst_min": 206.1,
+   "error_scale": 1.0,
+   "label": "elevations from the national elevation map, 4 ft allowance; draw 50-100% of peak",
+   "optimistic": {
+    "hi": 0.05268987302841199,
+    "k": 183,
+    "lo": 0.03948390441992371,
+    "n": 4000,
+    "rate": 0.04575
+   },
+   "samples": 4000,
+   "setup_allowance_ft": 4.0,
+   "true_demand_vs_peak": [
+    0.5,
+    1.0
+   ],
+   "when_optimistic_median_min": 145.9,
+   "when_optimistic_p90_min": 206.1
   }
  ],
  "one_at_a_time": {
