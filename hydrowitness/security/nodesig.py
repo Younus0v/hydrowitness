@@ -16,6 +16,9 @@ from pydantic import ValidationError
 
 from ..schemas import NodeMessage, NodeWire, message_from_wire
 
+BACKFILL_MAX = 20                 # records per batch
+BACKFILL_MAX_AGE_S = 7 * 86400.0  # nothing older than a week is taken
+
 
 def parse_secret(text: str) -> bytes:
     """A node secret as written in the server's secrets file. The firmware's secrets.h holds 64 hex characters
@@ -52,6 +55,8 @@ class NodeState:
     state_since: Optional[float] = None
     first_seen_t: Optional[float] = None
     events: deque = field(default_factory=lambda: deque(maxlen=200))  # accepted state changes
+    backfill_ec: int = -1                                              # highest buffered-event counter already accepted
+    seen_bs: set = field(default_factory=set)                          # (boot, seq) of every backfilled record, so none counts twice
 
 
 class NodeRegistry:
@@ -95,6 +100,51 @@ class NodeRegistry:
             st.events.append((msg.ts, msg.state, msg.confidence))
         return True, "ok", msg
 
+    def accept_backfill(self, env: dict, now: float):
+        """Buffered events from a node that was offline. Returns (accepted, reason, info).
+
+        Rules: the envelope is signed over the node id, the first and last event counter, the count and the number of events the node
+        had to drop; every record carries its own signature, made when the event happened; nothing older than a week, nothing from
+        the future, no (boot, sequence) seen before, and the counters must rise. The whole batch is taken or none of it. A batch that was
+        already accepted (a retry after a lost reply) is answered with the same acknowledgement and applies nothing twice."""
+        try:
+            n, recs, lost, sig = str(env["n"]), list(env["r"]), int(env["lost"]), str(env["sig"])
+            ecs = [int(r["ec"]) for r in recs]
+            wires = [NodeWire.model_validate(r["w"]) for r in recs]
+        except (KeyError, TypeError, ValueError, ValidationError):
+            return self._reject(now, "?", "backfill_malformed")
+        secret = self.secrets.get(n)
+        if secret is None:
+            return self._reject(now, n[:16], "unknown_node")
+        if not (1 <= len(recs) <= BACKFILL_MAX) or lost < 0 or any(b <= a for a, b in zip(ecs, ecs[1:])) or ecs[0] < 0:
+            return self._reject(now, n, "backfill_malformed")
+        if not hmac.compare_digest(sign_backfill(secret, n, ecs[0], ecs[-1], len(recs), lost), sig):
+            return self._reject(now, n, "backfill_bad_signature")
+        st = self.nodes[n]
+        fresh: list[tuple[int, NodeWire]] = []
+        prev_bs = None
+        for ec, w in zip(ecs, wires):
+            if w.n != n or not hmac.compare_digest(sign(secret, w), w.sig):
+                return self._reject(now, n, "backfill_bad_signature")
+            if w.t / 1000.0 > now + self.max_skew_s or now - w.t / 1000.0 > BACKFILL_MAX_AGE_S:
+                return self._reject(now, n, "backfill_bad_time")
+            if prev_bs is not None and (w.b, w.s) <= prev_bs:
+                return self._reject(now, n, "backfill_order")
+            prev_bs = (w.b, w.s)
+            if ec <= st.backfill_ec:
+                continue                                              # already accepted earlier
+            if (w.b, w.s) in st.seen_bs:
+                return self._reject(now, n, "backfill_replay")
+            fresh.append((ec, w))
+        msgs = []
+        for ec, w in fresh:
+            st.seen_bs.add((w.b, w.s))
+            msgs.append(message_from_wire(w, received_t=now))
+        if len(st.seen_bs) > 20000:
+            st.seen_bs.clear()
+        st.backfill_ec = max(st.backfill_ec, ecs[-1])
+        return True, "ok", {"messages": msgs, "lost": lost, "acked_ec": st.backfill_ec, "duplicates": len(recs) - len(fresh)}
+
     def latest(self, node_id: str) -> Optional[NodeMessage]:
         st = self.nodes.get(node_id)
         return st.last_msg if st else None
@@ -108,6 +158,15 @@ class NodeRegistry:
 
     def rejected_recent(self, now: float, window_s: float) -> list[tuple[float, str, str]]:
         return [r for r in self.rejected if now - r[0] <= window_s]
+
+
+# ---- buffered events sent after the node was offline
+def backfill_canonical(node: str, first_ec: int, last_ec: int, count: int, lost: int) -> str:
+    return f"BF|{node}|{first_ec}|{last_ec}|{count}|{lost}"
+
+
+def sign_backfill(secret: bytes, node: str, first_ec: int, last_ec: int, count: int, lost: int) -> str:
+    return hmac.new(secret, backfill_canonical(node, first_ec, last_ec, count, lost).encode("ascii"), hashlib.sha256).hexdigest()
 
 
 # ---- signed time for the node's clock

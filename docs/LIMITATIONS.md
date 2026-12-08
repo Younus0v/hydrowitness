@@ -30,3 +30,6 @@ Everything we know HydroWitness does not do, or has not shown, in one place. If 
 ## How an item leaves this list
 
 An item leaves **open** only when a result exists that anyone can re-run or read: a recorded test, a review letter in the log, a CI run. We move it, we do not delete it, and we keep what it said before.
+
+## L23. Offline buffering is proven in a pretend flash, not on a real board
+A Witness Node that cannot reach the server keeps its signed events (not heartbeats) in a 128-slot ring and sends them in one signed batch afterwards (`POST /api/node/backfill`). Tested: power cut mid-write, lost replies, full ring, tampering, old/future/replayed records. Not tested: the real ESP32 LittleFS file under power loss. Backfilled events are history only: they are logged and compared with what SCADA said at the time, and they never change the current light. If the ring fills, the oldest events are overwritten and the loss is reported in the batch.

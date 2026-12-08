@@ -20,6 +20,7 @@
 #include "secrets.h"      // copy secrets.example.h to secrets.h and fill it in
 
 #include <HTTPClient.h>
+#include <LittleFS.h>
 #include <Preferences.h>
 #include <WiFi.h>
 #include <Wire.h>
@@ -32,6 +33,7 @@
 #include "esp_heap_caps.h"
 
 #include "hw_node.h"
+#include "hw_buffer.h"
 
 // ------------------------------------------------------------------------------------------ constants
 #ifndef I2C_HZ
@@ -181,6 +183,60 @@ static char trust_from_body(const String& body) {    // {"accepted":true,"reason
 }
 
 // Returns the HTTP status, or <= 0 when the server could not be reached.
+// ---- events saved while the server could not be reached (hw_buffer.h): a 32 kB ring in a LittleFS file
+struct FlashStore : hw::Storage {
+  File f;
+  bool open() {
+    if (!LittleFS.begin(true)) return false;
+    f = LittleFS.open("/evbuf.bin", "r+");
+    if (!f || f.size() < (size_t)(hw::BUF_SLOTS + 1) * hw::BUF_SLOT) {                // first start: fill the file with 0xFF
+      f = LittleFS.open("/evbuf.bin", "w");
+      if (!f) return false;
+      uint8_t blank[hw::BUF_SLOT];
+      memset(blank, 0xFF, sizeof(blank));
+      for (int i = 0; i <= hw::BUF_SLOTS; i++) f.write(blank, sizeof(blank));
+      f.close();
+      f = LittleFS.open("/evbuf.bin", "r+");
+    }
+    return (bool)f;
+  }
+  bool read(int s, uint8_t* b) override { return f.seek((uint32_t)s * hw::BUF_SLOT) && f.read(b, hw::BUF_SLOT) == hw::BUF_SLOT; }
+  bool write(int s, const uint8_t* b) override {
+    if (!f.seek((uint32_t)s * hw::BUF_SLOT) || f.write(b, hw::BUF_SLOT) != hw::BUF_SLOT) return false;
+    f.flush();
+    return true;
+  }
+};
+static FlashStore flash_store;
+static hw::EventBuffer* evbuf = nullptr;           // only the network task touches it
+static uint32_t backfill_sent = 0;
+
+static int post(const OutMsg& m);
+// Send one batch of saved events. Returns true if the server took it (or had it already).
+static bool flush_backfill() {
+  static char body[6144];
+  int64_t last = -1;
+  const int n = evbuf->batch(NODE_ID, secret, sizeof(secret), body, sizeof(body), &last);
+  if (n <= 0) return false;
+  HTTPClient http;
+#if USE_TLS
+  WiFiClientSecure client;
+  client.setCACert(SERVER_CA_PEM);
+#else
+  WiFiClient client;
+#endif
+  http.setConnectTimeout(3000);
+  http.setTimeout(6000);
+  if (!http.begin(client, BACKFILL_URL)) return false;
+  http.addHeader("Content-Type", "application/json");
+  const int code = http.POST((uint8_t*)body, (size_t)n);
+  http.end();
+  if (code != 200) return false;                   // not taken: keep everything, try again later
+  evbuf->ack(last);
+  backfill_sent++;
+  return true;
+}
+
 static int post(const OutMsg& m) {
   HTTPClient http;
 #if USE_TLS
@@ -219,14 +275,21 @@ static void net_task(void*) {
       continue;
     }
     last_try = millis();
-    if (xQueueReceive(txq, &m, pdMS_TO_TICKS(500)) != pdTRUE) continue;
+    if (xQueueReceive(txq, &m, pdMS_TO_TICKS(500)) != pdTRUE) {
+      if (evbuf && evbuf->pending()) flush_backfill();                       // quiet moment and the server is reachable
+      continue;
+    }
     int code = 0;
     while (millis() - m.born < MSG_MAX_AGE_MS) {     // retry while the message is still fresh enough to be accepted
       code = post(m);
       if (code > 0) break;
       vTaskDelay(pdMS_TO_TICKS(1000));
     }
-    if (code > 0) msgs_sent++; else msgs_dropped++;
+    if (code > 0) msgs_sent++;
+    else {
+      msgs_dropped++;
+      if (evbuf && strstr(m.json, "\"k\":\"ev\"")) evbuf->put(m.json);        // keep events (not heartbeats) for later, still signed as they were
+    }
   }
 }
 
@@ -559,6 +622,7 @@ static void handle_command(char* line) {
 
 // ------------------------------------------------------------------------------------------ setup / loop
 void setup() {
+  if (flash_store.open()) evbuf = new hw::EventBuffer(&flash_store);   // without flash the node still works, it just cannot buffer
   Serial.begin(115200);
   delay(300);
   load_secret();

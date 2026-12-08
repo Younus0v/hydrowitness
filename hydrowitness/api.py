@@ -329,6 +329,14 @@ def create_app(profile: Optional[SiteProfile] = None, node_secrets: Optional[dic
             res["trust"] = st.live.state          # lets the node's own LED and buzzer mirror the dashboard
         return JSONResponse(res, status_code=200 if res["accepted"] else 403)
 
+    @app.post("/api/node/backfill")
+    def post_backfill(request: Request, env: dict[str, Any] = Body(...)):
+        """Events a node buffered while offline. Authenticated by the node's HMAC (envelope and every record), not the dashboard token."""
+        if not node_limit.allow("bf:" + (request.client.host if request.client else "?")):
+            raise HTTPException(429, "too many calls from this address", headers={"Retry-After": "30"})
+        res = st.live.ingest_backfill(env, time.time())
+        return JSONResponse(res, status_code=200 if res["accepted"] else 403)
+
     @app.get("/api/time")
     def node_time(request: Request, n: str = Query(..., max_length=16), nonce: str = Query(..., min_length=8, max_length=64, pattern="^[0-9a-fA-F]+$")):
         """Signed time for a node whose clock is wrong. The reply is signed over the node's own nonce, so a recording of an

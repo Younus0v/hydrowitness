@@ -44,6 +44,7 @@ class HydroWitnessCore:
         self.claim_since: dict[str, float] = {}
         self._claims: dict[str, Optional[bool]] = {}
         self.green_levels: deque[tuple[float, float]] = deque(maxlen=4000)
+        self.backfill: dict[str, dict] = {}                 # per node: what buffered events were taken after an outage
         self.quiet_samples: deque[tuple[float, float, Optional[float]]] = deque(maxlen=600)   # (level, psi, demand) at rest, for the setup cross-check
         self.baseline: Optional[LevelReading] = None
         self.state = "green"
@@ -98,6 +99,49 @@ class HydroWitnessCore:
                     self._rej_logged[key] = now
                     self.log.append("security", "node_message_rejected", {"reason": reason, "key": key}, now)
             return {"accepted": ok, "reason": reason}
+
+    def ingest_backfill(self, env: dict, now: Optional[float] = None) -> dict:
+        """Events a node recorded while it could not reach the server. They are history: they go into the evidence log with their
+        original times and are checked against what SCADA claimed at the time, but they never change the current light."""
+        with self.lock:
+            now = self.clock() if now is None else now
+            ok, reason, info = self.registry.accept_backfill(env, now)
+            if not ok:
+                key = f"{env.get('n', '?') if isinstance(env, dict) else '?'}:{reason}"
+                if now - self._rej_logged.get(key, -1e18) >= 10:
+                    self._rej_logged[key] = now
+                    self.log.append("security", "node_message_rejected", {"reason": reason, "key": key}, now)
+                return {"accepted": False, "reason": reason}
+            msgs, nid = info["messages"], str(env["n"])
+            pump = next((p for p in self.profile.pumps if p.node_id == nid), None)
+            contradictions = 0
+            for m in msgs:
+                claim = self._scada_claim_near(pump.id, m.ts) if pump else None
+                bad = bool(claim is not None and m.confidence >= 0.5 and ((m.state == "STOPPED" and claim) or (m.state == "RUNNING" and not claim)))
+                contradictions += bad
+                self.log.append(f"node:{nid}", "node_backfill_event", {"state": m.state, "confidence": m.confidence, "acc": m.acc_state,
+                                                                        "mic": m.mic_state, "seq": m.seq, "boot": m.boot, "kind": m.kind,
+                                                                        "scada_claimed_running": claim, "contradicts_scada": bad}, m.ts)
+            if msgs:
+                self.log.append(f"node:{nid}", "node_backfill", {"records": len(msgs), "first_t": msgs[0].ts, "last_t": msgs[-1].ts,
+                                                                  "lost": info["lost"], "contradictions": contradictions}, now)
+                s = self.backfill.setdefault(nid, {"records": 0, "lost": 0, "contradictions": 0, "last_at": None})
+                s["records"] += len(msgs)
+                s["lost"] += info["lost"]
+                s["contradictions"] += contradictions
+                s["last_at"] = now
+            return {"accepted": True, "reason": "ok", "acked_ec": info["acked_ec"], "records": len(msgs),
+                    "duplicates": info["duplicates"], "contradictions": contradictions}
+
+    def _scada_claim_near(self, pump_id: str, t: float, window_s: float = 30.0) -> Optional[bool]:
+        best = None
+        for s in self.snaps:
+            v = s.pump_status.get(pump_id)
+            if v is None or abs(s.t - t) > window_s:
+                continue
+            if best is None or abs(s.t - t) < abs(best[0] - t):
+                best = (s.t, v)
+        return None if best is None else bool(best[1])
 
     def ingest_manual(self, reading: ManualReading) -> None:
         with self.lock:
@@ -365,6 +409,7 @@ class HydroWitnessCore:
             "trust": {**tr.as_dict(), "thresholds": {"amber": C.AMBER_AT, "red": C.RED_AT}},
             "clock": clock_d,
             "setup_checks": setup_checks(p, self.quiet_samples),
+            "backfill": self.backfill,
             "pressure_transient": detect_transient([(x.t, x.pressure_psi) for x in self.snaps if x.pressure_psi is not None
                                                     and now - x.t <= 130.0], now),
             "scada": None if latest is None else {

@@ -8,6 +8,7 @@
 #define MAINS_HZ           60            // 50 or 60: which supply frequency's hum the node watches
 #define HEARTBEAT_S        10            // one heartbeat per this many seconds; state changes go out immediately
 #define SERVER_URL         "http://192.168.50.10:8000/api/node"   // the HydroWitness server's node endpoint
+#define BACKFILL_URL       SERVER_URL "/backfill"   // where events saved during an outage are sent afterwards
 #define USE_TLS            0             // 1: https, trusting only SERVER_CA_PEM from secrets.h (untested, see README)
 #define NTP_SERVER         "pool.ntp.org"  // on an isolated network, point this at a local NTP server
 
