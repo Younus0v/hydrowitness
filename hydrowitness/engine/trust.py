@@ -275,7 +275,16 @@ class TrustEngine:
         if operator_contradiction:
             flags.append("operator_contradiction")
 
-        if operator_contradiction or score >= C.RED_AT or (stale and witness_and_rules >= C.AMBER_AT):
+        # Independent corroboration: separate physical witnesses that each contradict SCADA. Two nodes on two pumps are two
+        # sources; the customer reports are one source; the operator is covered above.
+        sources = {c.id.split(":")[1] for c in node_c if c.freshness >= C.CORROBORATION_MIN_FRESHNESS}
+        if cust is not None and cust.freshness >= C.CORROBORATION_MIN_FRESHNESS:
+            sources.add("customers")
+        corroborated = len(sources) >= C.CORROBORATION_SOURCES_FOR_RED
+        if corroborated:
+            flags.append("corroborated:" + ",".join(sorted(sources)))
+
+        if operator_contradiction or corroborated or score >= C.RED_AT or (stale and witness_and_rules >= C.AMBER_AT):
             raw = "red"
         elif score >= C.AMBER_AT or stale or silent:
             raw = "amber"

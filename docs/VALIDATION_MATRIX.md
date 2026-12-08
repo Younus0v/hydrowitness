@@ -17,7 +17,7 @@ Intervals are exact 95% intervals from `results/statistics.md`. They cover sampl
 | # | claim | evidence | status | what it does not show |
 |---|---|---|---|---|
 | A1 | The worst-case countdown is not later than the true time, under the clock's stated assumptions | V1 against EPANET: 0 unsafe of 200 randomized systems inside the assumptions (95% interval 0.0% to 1.8%). `results/v1_wntr_validation.md`, `results/statistics.md` §1 | Supported in simulation | EPANET is itself a model. 200 systems are not every system. Real tanks, valves and pipes have things we did not model |
-| A2 | It can be late when real demand is far above the configured peak | 8 of 40 stressed systems (20%; 95% interval 9.1% to 35.6%) | Supported in simulation; **a stated limit, shown on screen** | How often real demand exceeds the peak at a real site |
+| A2 | It can be late when real demand is far above the configured peak | 8 of 40 stressed systems (20%; 95% interval 9.1% to 35.6%) | Supported in simulation; **a stated limit, shown on screen**. With a tank reading every 5 minutes the adaptive worst case cuts unsafe cases from 12 to 3 of 40 (simulated readings; the 3 had under 5 minutes of history or a fall inside the noise) | How often real demand exceeds the peak at a real site; real tank-level noise |
 | A3 | Across all simulated runs, the worst case was never later than the simulated truth | 0 of 2,400 scored checkpoints; 0 of 242 runs (95% interval 0.0% to 1.5%). Checkpoints in one run are correlated, so quote the run-level figure | Supported in simulation | Same as A1 |
 | A4 | The expected-case countdown is close to the truth on normal days | V1: about 0% bias, 8% typical error with pumps off | Supported in simulation | Real demand patterns |
 | A5 | Absurd or missing inputs never produce a nonsense estimate | Property tests: the estimate is always finite, never negative and never inverted; more water never means less time; higher demand never means more; an older reading never lengthens the worst case; a non-finite level is not a reading. Fuzzing found and fixed an OverflowError | Shown by tests | Inputs outside the test strategies |
@@ -58,7 +58,7 @@ Intervals are exact 95% intervals from `results/statistics.md`. They cover sampl
 | D5 | The website's numbers cannot drift from the saved results | `tools/build_site.py --check` and `tests/test_site.py` rebuild the pages from `results/*.json` | Shown by tests | |
 | D6 | Alerts go only to a private channel and queue when it is down | Tests; the channel-down drill | Shown by tests | A real ntfy server |
 | D7 | The one-click starter works | Mac and Linux run from a fresh copy. **Not run on Windows to our knowledge** | Partly tested | |
-| D8 | It works with a real SCADA system | Nothing; no adapter for any product | **Not tested** | `docs/LIMITATIONS.md` L3 |
+| D8 | It works with a real SCADA system | Read-only Modbus TCP, OPC UA and CSV adapters pass tests against simulated servers (reads only, by construction). No real system. DNP3 not built | **Not tested on a real system** | `docs/LIMITATIONS.md` L3 |
 
 ## E. The need and the market
 

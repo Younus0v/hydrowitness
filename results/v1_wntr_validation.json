@@ -75,7 +75,10 @@
    "expected_optimistic_gt10pct": 1.0,
    "scored_for_accuracy": 35,
    "true_crosses_within_horizon": 39,
-   "median_safety_margin_min": 213.26980506249066
+   "median_safety_margin_min": 213.26980506249066,
+   "watched_scenarios": 40,
+   "watched_peak_only_unsafe": 12,
+   "watched_adaptive_unsafe": 3
   },
   "stress_pump": {
    "scenarios": 30,
@@ -4671,7 +4674,10 @@
    "worst_late_by_min": -687.7952303715531,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.5788356281866813
+   "expected_rel_err": 0.5788356281866813,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 222.0453438944015
   },
   {
    "id": 242,
@@ -4690,7 +4696,10 @@
    "worst_late_by_min": -1312.6179042012916,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": null
+   "expected_rel_err": null,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": null
   },
   {
    "id": 243,
@@ -4709,7 +4718,10 @@
    "worst_late_by_min": -523.0625457510808,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.4674771817115122
+   "expected_rel_err": 0.4674771817115122,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": null
   },
   {
    "id": 244,
@@ -4728,7 +4740,10 @@
    "worst_late_by_min": 209.34232060594408,
    "unsafe": true,
    "false_stable": false,
-   "expected_rel_err": 7.50752983325415
+   "expected_rel_err": 7.50752983325415,
+   "watched_peak_only_unsafe": true,
+   "watched_adaptive_unsafe": true,
+   "observed_demand_gpm": null
   },
   {
    "id": 245,
@@ -4747,7 +4762,10 @@
    "worst_late_by_min": 56.53656359836093,
    "unsafe": true,
    "false_stable": false,
-   "expected_rel_err": 6.6134477156053375
+   "expected_rel_err": 6.6134477156053375,
+   "watched_peak_only_unsafe": true,
+   "watched_adaptive_unsafe": true,
+   "observed_demand_gpm": null
   },
   {
    "id": 246,
@@ -4766,7 +4784,10 @@
    "worst_late_by_min": -221.1321268625295,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.6283261151184459
+   "expected_rel_err": 0.6283261151184459,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": null
   },
   {
    "id": 247,
@@ -4785,7 +4806,10 @@
    "worst_late_by_min": 58.96518120645087,
    "unsafe": true,
    "false_stable": false,
-   "expected_rel_err": null
+   "expected_rel_err": null,
+   "watched_peak_only_unsafe": true,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 218.93302664846414
   },
   {
    "id": 248,
@@ -4804,7 +4828,10 @@
    "worst_late_by_min": -410.6937090248515,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.6207681436117272
+   "expected_rel_err": 0.6207681436117272,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": null
   },
   {
    "id": 249,
@@ -4823,7 +4850,10 @@
    "worst_late_by_min": -44.3143619597146,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 2.7149004913081365
+   "expected_rel_err": 2.7149004913081365,
+   "watched_peak_only_unsafe": true,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 215.8735434945404
   },
   {
    "id": 250,
@@ -4842,7 +4872,10 @@
    "worst_late_by_min": -363.899217923476,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 1.1705410383770702
+   "expected_rel_err": 1.1705410383770702,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": null
   },
   {
    "id": 251,
@@ -4861,7 +4894,10 @@
    "worst_late_by_min": -139.54186416642887,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 2.175960442039388
+   "expected_rel_err": 2.175960442039388,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 362.32881743623733
   },
   {
    "id": 252,
@@ -4880,7 +4916,10 @@
    "worst_late_by_min": -304.99019407074314,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.2074364601578048
+   "expected_rel_err": 0.2074364601578048,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 262.5981752417427
   },
   {
    "id": 253,
@@ -4899,7 +4938,10 @@
    "worst_late_by_min": -119.78639514426715,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 1.2517058205654585
+   "expected_rel_err": 1.2517058205654585,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 163.84952550819767
   },
   {
    "id": 254,
@@ -4918,7 +4960,10 @@
    "worst_late_by_min": -380.92430480896775,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.18925200086370703
+   "expected_rel_err": 0.18925200086370703,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 257.7480991388121
   },
   {
    "id": 255,
@@ -4937,7 +4982,10 @@
    "worst_late_by_min": -196.633120614189,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.7406112649137319
+   "expected_rel_err": 0.7406112649137319,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": null
   },
   {
    "id": 256,
@@ -4956,7 +5004,10 @@
    "worst_late_by_min": -431.35270434028166,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 1.1947380203724711
+   "expected_rel_err": 1.1947380203724711,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": null
   },
   {
    "id": 257,
@@ -4975,7 +5026,10 @@
    "worst_late_by_min": 95.16661676606087,
    "unsafe": true,
    "false_stable": false,
-   "expected_rel_err": null
+   "expected_rel_err": null,
+   "watched_peak_only_unsafe": true,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 306.95156301516073
   },
   {
    "id": 258,
@@ -4994,7 +5048,10 @@
    "worst_late_by_min": -209.75121619143658,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 1.4685487661683365
+   "expected_rel_err": 1.4685487661683365,
+   "watched_peak_only_unsafe": true,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 528.1830367119394
   },
   {
    "id": 259,
@@ -5013,7 +5070,10 @@
    "worst_late_by_min": -380.96698464651104,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.465409301817991
+   "expected_rel_err": 0.465409301817991,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": null
   },
   {
    "id": 260,
@@ -5032,7 +5092,10 @@
    "worst_late_by_min": 111.12710611943837,
    "unsafe": true,
    "false_stable": false,
-   "expected_rel_err": 14.16787445090284
+   "expected_rel_err": 14.16787445090284,
+   "watched_peak_only_unsafe": true,
+   "watched_adaptive_unsafe": true,
+   "observed_demand_gpm": null
   },
   {
    "id": 261,
@@ -5051,7 +5114,10 @@
    "worst_late_by_min": -427.2143444012792,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.49370594190339884
+   "expected_rel_err": 0.49370594190339884,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 385.4453014308202
   },
   {
    "id": 262,
@@ -5070,7 +5136,10 @@
    "worst_late_by_min": -316.1963719641452,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 1.154241432288958
+   "expected_rel_err": 1.154241432288958,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 284.13669474052045
   },
   {
    "id": 263,
@@ -5089,7 +5158,10 @@
    "worst_late_by_min": -160.49293756408065,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.9684239677639231
+   "expected_rel_err": 0.9684239677639231,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 666.3400068116306
   },
   {
    "id": 264,
@@ -5108,7 +5180,10 @@
    "worst_late_by_min": -216.78839393354474,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 1.9419701538246306
+   "expected_rel_err": 1.9419701538246306,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": null
   },
   {
    "id": 265,
@@ -5127,7 +5202,10 @@
    "worst_late_by_min": -57.83179600832182,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 1.6053492470128148
+   "expected_rel_err": 1.6053492470128148,
+   "watched_peak_only_unsafe": true,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 500.76028080272425
   },
   {
    "id": 266,
@@ -5146,7 +5224,10 @@
    "worst_late_by_min": -192.71961758047075,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 1.6191407544336622
+   "expected_rel_err": 1.6191407544336622,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 252.01036730578267
   },
   {
    "id": 267,
@@ -5165,7 +5246,10 @@
    "worst_late_by_min": -507.4983703310975,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.48394730087883564
+   "expected_rel_err": 0.48394730087883564,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 262.9864375633536
   },
   {
    "id": 268,
@@ -5184,7 +5268,10 @@
    "worst_late_by_min": -714.1063181179717,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.338623618757471
+   "expected_rel_err": 0.338623618757471,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 292.4109497696575
   },
   {
    "id": 269,
@@ -5203,7 +5290,10 @@
    "worst_late_by_min": -60.94589362071693,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.7573028610522251
+   "expected_rel_err": 0.7573028610522251,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 371.20339491709694
   },
   {
    "id": 270,
@@ -5222,7 +5312,10 @@
    "worst_late_by_min": 45.70234876397785,
    "unsafe": true,
    "false_stable": false,
-   "expected_rel_err": 3.9212884477781365
+   "expected_rel_err": 3.9212884477781365,
+   "watched_peak_only_unsafe": true,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 409.00415287958623
   },
   {
    "id": 271,
@@ -5241,7 +5334,10 @@
    "worst_late_by_min": -240.26029504631526,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.5830929142538743
+   "expected_rel_err": 0.5830929142538743,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 314.4457429428537
   },
   {
    "id": 272,
@@ -5260,7 +5356,10 @@
    "worst_late_by_min": -256.71971115960366,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 1.2248089358457024
+   "expected_rel_err": 1.2248089358457024,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": null
   },
   {
    "id": 273,
@@ -5279,7 +5378,10 @@
    "worst_late_by_min": -400.33264063711766,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.7367978327789818
+   "expected_rel_err": 0.7367978327789818,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": null
   },
   {
    "id": 274,
@@ -5298,7 +5400,10 @@
    "worst_late_by_min": -70.04582665562523,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 2.509413945426141
+   "expected_rel_err": 2.509413945426141,
+   "watched_peak_only_unsafe": true,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 136.22005025916235
   },
   {
    "id": 275,
@@ -5317,7 +5422,10 @@
    "worst_late_by_min": -535.7738113498415,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.4357406288044797
+   "expected_rel_err": 0.4357406288044797,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": null
   },
   {
    "id": 276,
@@ -5336,7 +5444,10 @@
    "worst_late_by_min": -34.052157286209535,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.890795997969917
+   "expected_rel_err": 0.890795997969917,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 353.75502588438667
   },
   {
    "id": 277,
@@ -5355,7 +5466,10 @@
    "worst_late_by_min": 231.09048805536406,
    "unsafe": true,
    "false_stable": false,
-   "expected_rel_err": null
+   "expected_rel_err": null,
+   "watched_peak_only_unsafe": true,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 487.21912113615
   },
   {
    "id": 278,
@@ -5374,7 +5488,10 @@
    "worst_late_by_min": 58.314282264952446,
    "unsafe": true,
    "false_stable": false,
-   "expected_rel_err": null
+   "expected_rel_err": null,
+   "watched_peak_only_unsafe": true,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 393.6946582547192
   },
   {
    "id": 279,
@@ -5393,7 +5510,10 @@
    "worst_late_by_min": -1322.9185112042155,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.3743901972479522
+   "expected_rel_err": 0.3743901972479522,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": null
   },
   {
    "id": 280,
@@ -5412,7 +5532,10 @@
    "worst_late_by_min": -117.76832494822696,
    "unsafe": false,
    "false_stable": false,
-   "expected_rel_err": 0.7735615818165343
+   "expected_rel_err": 0.7735615818165343,
+   "watched_peak_only_unsafe": false,
+   "watched_adaptive_unsafe": false,
+   "observed_demand_gpm": 319.06455832578257
   },
   {
    "id": 281,

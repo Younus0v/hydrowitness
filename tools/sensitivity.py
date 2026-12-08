@@ -252,9 +252,9 @@ def markdown(s: dict) -> str:
     a("")
     mc = {i: v for i, v in enumerate(s["monte_carlo"])}
     typ, grade, a1, a2, a4, half, dbl, edge, over, ceil_ = (mc[i]["optimistic"]["rate"] for i in range(10))
-    a(f"**The setup allowance.** Setup has an optional `setup_uncertainty_ft` setting (default 0, so nothing changes unless a site sets it). "
+    a(f"**The setup allowance.** Setup has a `setup_uncertainty_ft` setting (default 2 ft for a real site; the simulated plant and this analysis set it to 0 so the numbers below are the unallowanced case). "
       f"It subtracts that many feet from the worst case. With typical survey errors it brings the optimistic share from {typ:.0%} down to {a1:.1%} at 1 ft, {a2:.1%} at 2 ft and {a4:.1%} at 4 ft. "
-      f"The price is a shorter countdown: about {ref['gallons_per_ft_of_level'] / s['one_at_a_time']['peak_gpm']:.0f} minutes per foot on this site. A site that has not had its elevations checked twice should set it.")
+      f"The price is a shorter countdown: about {ref['gallons_per_ft_of_level'] / s['one_at_a_time']['peak_gpm']:.0f} minutes per foot on this site. The default is 2 ft; a site that has not had its elevations checked twice should consider 4. The server also cross-checks the typed elevations against the pressure transmitter at low demand (`setup_checks` in the state), which this analysis does not model.")
     a("")
     a(f"**What this says.** In the case the clock is built for (true draw at or below the configured peak) typical survey errors alone leave the displayed worst case too optimistic in about {typ:.0%} of sites, "
       f"{half:.0%} if the setup numbers are twice as accurate, {grade:.0%} if four times as accurate, and {dbl:.0%} if twice as sloppy. So the safety of the countdown depends on how carefully the site is surveyed. "
@@ -262,7 +262,7 @@ def markdown(s: dict) -> str:
       "The row at exactly the peak is a boundary case, not a typical day: no tank drains at its absolute peak for hours. "
       "These are the same limits we report as the failed demand-stress family in validation V1, and why the screen says to re-read the tank when something unusual happens.")
     a("")
-    a("**What would make it stronger:** a setup check that compares the typed elevations with a second source, a stated survey accuracy for each input, and a field comparison of the countdown against a real tank drawdown.")
+    a("**What would make it stronger:** a stated survey accuracy for each input, and a field comparison of the countdown against a real tank drawdown.")
     a("")
     return "\n".join(L)
 

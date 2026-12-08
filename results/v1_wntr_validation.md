@@ -12,3 +12,5 @@ Unsafe = the displayed worst case was later than the true time to 20 psi by more
 | stress_margin | 40 | 0 (0.0%) | 0 min | 13.2 h | +0% | 7% | 46% | 28% |
 | stress_demand | 40 | 8 (20.0%) | 231 min | 3.6 h | +89% | 89% | 344% | 100% |
 | stress_pump | 30 | 0 (0.0%) | 0 min | 36.9 h | - | - | - | - |
+
+**stress_demand, with tank readings arriving every 5 minutes** (40 systems that had history): configured peak only, 12 unsafe; with the adaptive worst case (fits the tank's recent fall), 3 unsafe. Simulated plant, simulated readings.

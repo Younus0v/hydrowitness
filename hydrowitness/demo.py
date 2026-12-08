@@ -20,6 +20,7 @@ def demo_profile() -> SiteProfile:
         headloss_margin_ft=5.0,
         peak_demand_gpm=300.0,
         typical_demand_gpm_by_hour=typical,
+        setup_uncertainty_ft=0.0,         # the simulated plant has no survey error; a real site should keep the default
         pressure_tap_elev_ft=40.0,       # transmitter on the main at the critical point's elevation
         pumps=[
             Pump(id="P1", name="Pump 1", rated_gpm=250.0, node_id="NA"),

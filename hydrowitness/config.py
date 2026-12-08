@@ -13,6 +13,12 @@ W_CUSTOMER_CAP = 1.5        # customer reports can reach amber alone, never red 
 CUSTOMER_MIN_DISTINCT = 3
 CUSTOMER_WINDOW_S = 1800.0
 
+# Corroboration: this many independent witness sources (distinct Witness Nodes, the customer reports, the operator) that each
+# contradict SCADA make the light red even when their weights sum to less than RED_AT. One source alone never does, because
+# one node can be faulty and customers alone are weak.
+CORROBORATION_SOURCES_FOR_RED = 2
+CORROBORATION_MIN_FRESHNESS = 0.2
+
 # Trust thresholds
 AMBER_AT = 1.0
 RED_AT = 3.0
@@ -52,3 +58,15 @@ ESCALATE_AFTER_S = 300.0
 ALERT_RETRY_S = 30.0         # first retry; each later retry waits twice as long...
 ALERT_RETRY_MAX_S = 240.0    # ...up to this long between tries
 ALERT_KEEP_S = 86400.0       # stop trying after a day: a day-old alert helps nobody
+
+# Adaptive worst-case demand (added for validation V1's finding that a main break or fire flow made the clock late).
+# The worst case normally assumes the configured peak. If the tank readings show the system is already drawing more than
+# that, the worst case uses what is observed, with a margin, so the clock cannot stay optimistic during the very event
+# it exists for. These numbers are engineering choices, not measured on a real system.
+OBSERVED_DEMAND_WINDOW_S = 1800.0      # look at the last 30 minutes of tank readings
+OBSERVED_DEMAND_MIN_SPAN_S = 300.0     # need at least 5 minutes between first and last reading
+OBSERVED_DEMAND_MIN_POINTS = 3
+OBSERVED_DEMAND_MIN_DROP_FT = 0.4      # smaller changes are inside the level noise, so they say nothing
+OBSERVED_DEMAND_TRIGGER = 1.05         # only act when observed demand is more than 5% above the configured peak
+OBSERVED_VS_TYPICAL_TRIGGER = 1.3      # or when observed demand is 30% above what this hour normally draws
+OBSERVED_DEMAND_MARGIN = 1.15          # then plan for 15% more than the worst of the readings suggest, because demand can still be rising

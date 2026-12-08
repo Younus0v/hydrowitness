@@ -14,8 +14,10 @@ from . import config as C
 from .alerts import AlertManager
 from .engine import evidence_checks, next_check, quantities
 from .engine.consistency import ConsistencyChecker
-from .engine.time_to_trouble import (ClockResult, CreditedFlow, LevelReading, clock_text, compute_clock,
+from .engine.time_to_trouble import (ClockResult, CreditedFlow, LevelReading, clock_text, compute_clock, observed_demand_gpm,
                                      l_min_ft)
+from .engine.setup_checks import setup_checks
+from .engine.transients import detect_transient
 from .engine.trust import TrustEngine, TrustInputs, fmt_t
 from .evidence_log import EvidenceLog
 from .playbook import Playbook
@@ -42,6 +44,7 @@ class HydroWitnessCore:
         self.claim_since: dict[str, float] = {}
         self._claims: dict[str, Optional[bool]] = {}
         self.green_levels: deque[tuple[float, float]] = deque(maxlen=4000)
+        self.quiet_samples: deque[tuple[float, float, Optional[float]]] = deque(maxlen=600)   # (level, psi, demand) at rest, for the setup cross-check
         self.baseline: Optional[LevelReading] = None
         self.state = "green"
         self._last_digest_t = -1e18
@@ -69,6 +72,9 @@ class HydroWitnessCore:
                 self._claims[pid] = st
             if self.state == "green" and snap.tank_level_ft is not None:
                 self.green_levels.append((snap.t, snap.tank_level_ft))
+                if (snap.pressure_psi is not None and snap.pump_status and all(v is False for v in snap.pump_status.values())
+                        and not any(f > 0 for f in snap.pump_flow_gpm.values())):
+                    self.quiet_samples.append((snap.tank_level_ft, snap.pressure_psi, snap.demand_gpm))
             if snap.t - self._last_digest_t >= 300:
                 self._last_digest_t = snap.t
                 self.log.append("scada", "digest", {
@@ -179,6 +185,12 @@ class HydroWitnessCore:
             return LevelReading(latest.tank_level_ft, latest.t, "scada_untrusted")
         return None
 
+    def _observed_demand(self, now: float) -> Optional[float]:
+        """Demand implied by readings we can rely on: SCADA levels from when the light was green, and operator tank readings."""
+        samples = list(self.green_levels) + [(r.t, float(r.value)) for r in self.manual
+                                             if r.kind == "tank_level_ft" and r.value is not None]
+        return observed_demand_gpm(self.profile, samples, now, sum(c.gpm for c in self._credits(now)))
+
     def _set_baseline(self, res_cards: list[dict], rules) -> None:
         anchors = [r.since for r in rules if r.fired and r.since] + [c["t"] for c in res_cards if c.get("t")]
         anchor = min(anchors) if anchors else None
@@ -225,7 +237,7 @@ class HydroWitnessCore:
 
             level = self._choose_level(now, self.state)
             credits = self._credits(now)
-            clock = compute_clock(p, now, level, credits)
+            clock = compute_clock(p, now, level, credits, self._observed_demand(now))
 
             if self.state != "green" and not self.playbook.active:
                 self.playbook.start(now, clock.worst_min,
@@ -267,7 +279,7 @@ class HydroWitnessCore:
         saved = self.manual
         self.manual = [r for r in saved if not any(r is n for n in new)]
         try:
-            ck = compute_clock(self.profile, now, self._choose_level(now, state), self._credits(now))
+            ck = compute_clock(self.profile, now, self._choose_level(now, state), self._credits(now), self._observed_demand(now))
         finally:
             self.manual = saved
         return {"worst_text": clock_text(ck, "worst"), "expected_text": clock_text(ck, "expected"),
@@ -352,6 +364,9 @@ class HydroWitnessCore:
             "mode": self.name, "now": now, "now_text": fmt_t(p, now), "site": p.site_name,
             "trust": {**tr.as_dict(), "thresholds": {"amber": C.AMBER_AT, "red": C.RED_AT}},
             "clock": clock_d,
+            "setup_checks": setup_checks(p, self.quiet_samples),
+            "pressure_transient": detect_transient([(x.t, x.pressure_psi) for x in self.snaps if x.pressure_psi is not None
+                                                    and now - x.t <= 130.0], now),
             "scada": None if latest is None else {
                 "age_s": round(age, 1), "stale": tr.stale, "tank_level_ft": latest.tank_level_ft,
                 "pump_status": latest.pump_status, "pump_flow_gpm": latest.pump_flow_gpm,

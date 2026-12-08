@@ -40,7 +40,7 @@ from typing import Optional
 
 import numpy as np
 
-from ..engine.time_to_trouble import CreditedFlow, LevelReading, compute_clock, credited_inflow
+from ..engine.time_to_trouble import CreditedFlow, LevelReading, compute_clock, credited_inflow, observed_demand_gpm
 from ..schemas import Pump, SiteProfile
 
 FT, GPM, PSI_PER_M = 0.3048, 6.30902e-5, 1.42233
@@ -132,7 +132,8 @@ def _run(sc: Scenario, duration_s: float, tmp: str):
         warnings.simplefilter("ignore")
         res = wntr.sim.EpanetSimulator(wn).run_sim(file_prefix=os.path.join(tmp, "s"))
     p = res.node["pressure"]["NC"] * PSI_PER_M
-    return p.index.values.astype(float), p.values.astype(float)
+    tank_ft = res.node["pressure"]["T1"] / FT              # a tank's "pressure" in EPANET is its water depth
+    return p.index.values.astype(float), p.values.astype(float), tank_ft.values.astype(float)
 
 
 def steady_margin_ft(sc: Scenario, tmp: str) -> float:
@@ -205,7 +206,7 @@ def make_scenario(sid: int, family: str, rng: np.random.Generator, tmp: str) -> 
 def profile_for(sc: Scenario) -> SiteProfile:
     return SiteProfile(site_name=f"V1-{sc.sid}", tank_diameter_ft=sc.diameter_ft, tank_height_ft=sc.height_ft,
                        tank_floor_elev_ft=sc.floor_ft, critical_point_elev_ft=sc.crit_ft, min_pressure_psi=MIN_PSI,
-                       headloss_margin_ft=sc.margin_cfg_ft, peak_demand_gpm=sc.peak_gpm,
+                       headloss_margin_ft=sc.margin_cfg_ft, peak_demand_gpm=sc.peak_gpm, setup_uncertainty_ft=0.0,
                        typical_demand_gpm_by_hour=sc.typical, pumps=[Pump(id="P1", rated_gpm=sc.pump_rated_gpm)])
 
 
@@ -223,7 +224,7 @@ def evaluate(sc: Scenario, tmp: str) -> dict:
     E = clock.expected_min if clock.expected_min is not None else inf
 
     duration = (sc.age_s + HORIZON_H * 3600.0)
-    times, psi = _run(sc, duration, tmp)
+    times, psi, tank_ft = _run(sc, duration, tmp)
     after = times >= sc.age_s - 1e-6
     ts, ps = times[after], psi[after]
     T = inf
@@ -238,6 +239,22 @@ def evaluate(sc: Scenario, tmp: str) -> dict:
     horizon_min = HORIZON_H * 60.0
     Tc, Wc, Ec = min(T, horizon_min), min(W, horizon_min), min(E, horizon_min)
     late = Wc - Tc
+    extra = {}
+    if sc.family == "stress_demand":
+        # The same system, but tank readings keep arriving every 5 minutes (noise 0.15 ft). Two clocks read them: one with the
+        # configured peak only, one that also fits the recent fall of the tank (the adaptive worst case).
+        rng = np.random.default_rng(1000 + sc.sid)
+        samples = [(float(t), float(v) + float(rng.normal(0, 0.15))) for t, v in zip(times, tank_ft)
+                   if sc.age_s - 1800.0 - 1e-6 <= t <= sc.age_s + 1e-6]
+        if samples:
+            obs = observed_demand_gpm(prof, [(t0 + t, v) for t, v in samples], now, sum(c.gpm for c in credits))
+            fresh = LevelReading(samples[-1][1], now, "scada")
+            for key, od in (("watched_peak_only", None), ("watched_adaptive", obs)):
+                w = compute_clock(prof, now, fresh, credits, od)
+                Ww = (w.worst_min if w.worst_min is not None else inf)
+                lateW = min(Ww, horizon_min) - Tc
+                extra[key + "_unsafe"] = bool(lateW > LATE_TOL_MIN or (w.worst_min is None and T < horizon_min))
+            extra["observed_demand_gpm"] = obs
     return {
         "id": sc.sid, "family": sc.family, "age_min": sc.age_s / 60.0, "mean_gpm": sc.mean_gpm, "peak_gpm": sc.peak_gpm,
         "true_demand_peak_gpm": max(sc.true_gpm_by_hour), "margin_cfg_ft": sc.margin_cfg_ft, "margin_true_ft": sc.margin_true_ft,
@@ -246,6 +263,7 @@ def evaluate(sc: Scenario, tmp: str) -> dict:
         "worst_late_by_min": late, "unsafe": bool(late > LATE_TOL_MIN),
         "false_stable": bool(clock.worst_min is None and T < horizon_min),
         "expected_rel_err": (None if (Tc >= horizon_min or Tc < 30.0) else (Ec - Tc) / Tc),
+        **extra,
     }
 
 
@@ -279,6 +297,11 @@ def summarize(rows: list[dict]) -> dict:
             "true_crosses_within_horizon": sum(1 for x in r if x["true_min"] is not None and x["true_min"] < HORIZON_H * 60),
             "median_safety_margin_min": (float(np.median(margins)) if margins else None),
         }
+        if any("watched_adaptive_unsafe" in x for x in r):
+            w = [x for x in r if "watched_adaptive_unsafe" in x]
+            out[fam]["watched_scenarios"] = len(w)
+            out[fam]["watched_peak_only_unsafe"] = sum(x["watched_peak_only_unsafe"] for x in w)
+            out[fam]["watched_adaptive_unsafe"] = sum(x["watched_adaptive_unsafe"] for x in w)
     return out
 
 
@@ -298,6 +321,11 @@ def markdown(summary: dict, n: int, seed: int) -> str:
         lines.append(f"| {fam} | {s['scenarios']} | {s['unsafe_count']} ({s['unsafe_rate']:.1%}) | {s['max_late_by_min']:.0f} min | "
                      f"{h(s['median_safety_margin_min'])} | {f(s['expected_median_signed_err'])} | {g(s['expected_median_abs_err'])} | "
                      f"{g(s['expected_p90_abs_err'])} | {g(s['expected_optimistic_gt10pct'])} |")
+    for fam, s in summary.items():
+        if "watched_adaptive_unsafe" in s:
+            lines += ["", f"**{fam}, with tank readings arriving every 5 minutes** ({s['watched_scenarios']} systems that had history): "
+                      f"configured peak only, {s['watched_peak_only_unsafe']} unsafe; with the adaptive worst case "
+                      f"(fits the tank's recent fall), {s['watched_adaptive_unsafe']} unsafe. Simulated plant, simulated readings."]
     return "\n".join(lines) + "\n"
 
 

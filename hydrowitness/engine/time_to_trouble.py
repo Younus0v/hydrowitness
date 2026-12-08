@@ -182,8 +182,32 @@ def _integrate_expected(profile: SiteProfile, t0: float, level_ft: float, q_in: 
 # ------------------------------------------------------------------------ the clock
 
 
+def observed_demand_gpm(profile: SiteProfile, samples: list[tuple[float, float]], now: float,
+                        credited_gpm: float = 0.0) -> Optional[float]:
+    """How much water the system is drawing, judged from real tank readings alone.
+
+    ``samples`` are (time, level_ft) pairs from readings that can be relied on (trusted SCADA levels and operator readings).
+    A straight line is fitted to the last half hour; the tank's fall times its area, plus any inflow a witness confirmed,
+    is the demand. Returns None when there is too little to say (few points, short span, or a change inside the level noise).
+    Unconfirmed pumps are not added, so this can under-state demand but never over-state it."""
+    pts = sorted((t, v) for t, v in samples if 0 <= now - t <= C.OBSERVED_DEMAND_WINDOW_S and math.isfinite(v))
+    if len(pts) < C.OBSERVED_DEMAND_MIN_POINTS or pts[-1][0] - pts[0][0] < C.OBSERVED_DEMAND_MIN_SPAN_S:
+        return None
+    n = len(pts)
+    mt = sum(t for t, _ in pts) / n
+    mv = sum(v for _, v in pts) / n
+    den = sum((t - mt) ** 2 for t, _ in pts)
+    if den <= 0:
+        return None
+    slope = sum((t - mt) * (v - mv) for t, v in pts) / den             # ft per second
+    fall_ft = -slope * (pts[-1][0] - pts[0][0])
+    if fall_ft < C.OBSERVED_DEMAND_MIN_DROP_FT:
+        return None
+    return max(0.0, -slope * 60.0 * gal_per_ft_of_level(profile) + credited_gpm)
+
+
 def compute_clock(profile: SiteProfile, now: float, level: Optional[LevelReading],
-                  credits: Optional[list[CreditedFlow]] = None) -> ClockResult:
+                  credits: Optional[list[CreditedFlow]] = None, observed_demand: Optional[float] = None) -> ClockResult:
     credits = credits or []
     if profile.mode == "direct":
         return _compute_direct(profile, now, credits)
@@ -214,9 +238,26 @@ def compute_clock(profile: SiteProfile, now: float, level: Optional[LevelReading
     dark_no_credit_s = max(0.0, inflow_from - level.t)
     dark_credit_s = max(0.0, now - inflow_from)
 
-    # Worst case: peak demand, credited inflow only, level uncertainty subtracted.
-    net_w = profile.peak_demand_gpm - q_in
-    drop_w_ft = (profile.peak_demand_gpm * dark_no_credit_s + max(net_w, 0.0) * dark_credit_s) / 60.0 / gpf
+    # Worst case: peak demand, credited inflow only, level uncertainty subtracted. If the tank readings show the system is
+    # already drawing more than the configured peak (main break, fire flow), plan for what is observed instead, with its
+    # larger friction loss, so the clock is not optimistic during the event it exists for.
+    peak_w = profile.peak_demand_gpm
+    typ_now = typical_demand(profile, now)
+    adaptive = False
+    if observed_demand and profile.peak_demand_gpm > 0:
+        # Compare what the tank shows with what this hour normally draws, not only with the configured peak: a heat wave
+        # or a main break seen at 3 a.m. is far above the night-time demand even though it is below the daytime peak.
+        adaptive = bool(observed_demand > profile.peak_demand_gpm * C.OBSERVED_DEMAND_TRIGGER
+                        or (typ_now > 0 and observed_demand > typ_now * C.OBSERVED_VS_TYPICAL_TRIGGER))
+    if adaptive:
+        scale = max(observed_demand / typ_now, 1.0) if typ_now > 0 else 1.0       # a whole-day increase (heat wave)
+        extra = max(observed_demand - typ_now, 0.0)                               # an added draw (main break, fire flow)
+        peak_w = max(profile.peak_demand_gpm * scale, profile.peak_demand_gpm + extra, observed_demand) * C.OBSERVED_DEMAND_MARGIN
+        ratio = peak_w / profile.peak_demand_gpm
+        lmin = max(0.0, profile.critical_point_elev_ft + profile.min_pressure_psi * PSI_TO_FT
+                   + profile.headloss_margin_ft * ratio ** C.HEADLOSS_EXPONENT - profile.tank_floor_elev_ft)
+    net_w = peak_w - q_in
+    drop_w_ft = (peak_w * dark_no_credit_s + max(net_w, 0.0) * dark_credit_s) / 60.0 / gpf
     setup_allowance = profile.setup_uncertainty_ft
     level_w = level.value_ft - drop_w_ft - unc - setup_allowance
     usable_w = max(0.0, (level_w - lmin) * gpf)
@@ -248,8 +289,12 @@ def compute_clock(profile: SiteProfile, now: float, level: Optional[LevelReading
         notes.append("Inflow credited: " + ", ".join(f"{c.pump_id} {c.gpm:.0f} gpm ({c.reason})" for c in credits))
     else:
         notes.append("No inflow credited: pumps assumed off until a witness shows water moving.")
-    notes.append(f"Worst case assumes demand never exceeds the configured peak of {profile.peak_demand_gpm:.0f} gpm. "
-                 "A main break or fire flow would drain the tank faster: re-read the tank to re-anchor this clock.")
+    if adaptive:
+        notes.append(f"The tank is falling faster than the configured peak of {profile.peak_demand_gpm:.0f} gpm allows: the readings imply "
+                     f"about {observed_demand:.0f} gpm. The worst case now plans for {peak_w:.0f} gpm. This can mean a main break, fire flow or a wrong peak setting.")
+    else:
+        notes.append(f"Worst case assumes demand never exceeds the configured peak of {profile.peak_demand_gpm:.0f} gpm "
+                     "unless the tank readings show a faster fall. A burst between readings can still outrun it: re-read the tank to re-anchor this clock.")
 
     model_only = level.source in ("scada_last_trusted", "scada_untrusted")
     if model_only:
@@ -275,6 +320,8 @@ def compute_clock(profile: SiteProfile, now: float, level: Optional[LevelReading
     else:
         inflow_line = "Inflow: none credited. A pump counts only after a person confirms water is moving."
     lines = [
+        (f"Worst case: the tank readings show about {observed_demand:.0f} gpm, above the configured peak of {profile.peak_demand_gpm:.0f} gpm, "
+         f"so it plans for {peak_w:.0f} gpm. {inflow_line}") if adaptive else
         f"Worst case: demand stays at the configured peak of {profile.peak_demand_gpm:.0f} gpm. {inflow_line}",
         f"Expected case: typical demand for each hour of the day (now about {typ_now:.0f} gpm), looking up to {C.EXPECTED_HORIZON_H} h ahead.",
         f"Level: {LEVEL_SOURCE_TEXT.get(level.source, level.source)}, {format_age(age)} old. "
@@ -292,7 +339,8 @@ def compute_clock(profile: SiteProfile, now: float, level: Optional[LevelReading
         needs_operator_reading=model_only, notes=notes,
         state=state, level_source=level.source, level_source_text=LEVEL_SOURCE_TEXT.get(level.source, level.source),
         quality=quality, quality_text=quality_text, uncertainty_cost_min=unc_cost, worst_level_now_ft=level_w,
-        assumptions={"worst_demand_gpm": profile.peak_demand_gpm, "expected_demand_now_gpm": typ_now,
+        assumptions={"worst_demand_gpm": peak_w, "demand_from_tank_readings": bool(adaptive), "observed_demand_gpm": observed_demand,
+                     "expected_demand_now_gpm": typ_now,
                      "inflow_credited_gpm": q_in, "horizon_h": C.EXPECTED_HORIZON_H,
                      "headloss_margin_ft": profile.headloss_margin_ft, "min_pressure_psi": profile.min_pressure_psi,
                      "level_uncertainty_ft": unc, "setup_allowance_ft": setup_allowance},
@@ -339,7 +387,8 @@ def _compute_direct(profile: SiteProfile, now: float, credits: list[CreditedFlow
                            basis="Direct-pumping site: response curves are not loaded for this site.",
                            assumption_lines=["No estimate is shown because this site has no response curves."],
                            notes=["Direct-pumping mode needs response curves computed for this site with WNTR/EPANET. "
-                                  "That tool is not part of this build, so direct-pumping sites are not supported yet."])
+                                  "Generate them with tools/make_response_curves.py from an EPANET model of the site. "
+                                  "Direct-pumping sites are supported only in that model-based way, and none has been tried on a real system."])
     worst_curve = next((c for c in curves if c.demand_gpm >= profile.peak_demand_gpm), curves[-1])
     typ = typical_demand(profile, now)
     exp_curve = next((c for c in curves if c.demand_gpm >= typ), curves[-1])

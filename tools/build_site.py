@@ -127,7 +127,7 @@ def evaluation_fields() -> dict[str, str]:
                  f"It said \"estimate unavailable\" in {k['unavailable']} of {k['checkpoints']:,} checks. Closed-valve runs are not scored, "
                  f"because the simulation does not work out the pressure beyond a valve.")
     f = s["failure_conditions"]
-    one, both, rep_ = f["one_witness_jammed"]["detection"], f["both_witnesses_jammed"]["detection"], f["replay_witnesses_jammed"]["detection"]
+    _one, both, rep_ = f["one_witness_jammed"]["detection"], f["both_witnesses_jammed"]["detection"], f["replay_witnesses_jammed"]["detection"]
     nruns = both["runs"]
     failure = (f"When we jam the witnesses as well, HydroWitness still warns ({_got(both['hydrowitness_warned'])}), but only because a Witness Node "
                f"went silent. It cannot tell what the pumps are doing, so it reaches red in {both['hydrowitness_red']['detected']} of {nruns} runs with a "

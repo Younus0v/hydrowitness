@@ -98,7 +98,7 @@ train_classifier printout, and the on-device calibration verdicts. Do not summar
 | the node buffering a day of events while offline | **not built**: a node that is offline simply stops being a witness (amber, "has gone quiet") and events older than 45 s are dropped, because the server rejects messages more than 60 s old | would need a backfill endpoint |
 | the alert queue and the Emergency view in a real outage | tested against stand-in alert servers that hang, refuse and come back, and in a browser against a simulated plant; never in a real outage or against a real ntfy server | pilot, or stage 9 with a real ntfy server |
 | reading a real SCADA system | the server takes JSON on `POST /api/scada`; no plant adapter is included | site work |
-| direct-pumping sites (no storage tank) | needs WNTR response curves per site; that tool is not part of this build | not planned |
+| direct-pumping sites (no storage tank) | needs response curves per site from an EPANET model of that site: `tools/make_response_curves.py` makes them (tested on a small synthetic model only; no real direct-pumping site, and the curves are only as good as the model) | tool built; no site tried |
 | the numbers on a real system | every drill and false-alarm figure is from a simulated plant and simulated nodes | a pilot |
 
 Known gaps against the project document, to correct there: the accelerometer bands are 20-250 Hz (the MPU6050's
