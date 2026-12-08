@@ -1,9 +1,14 @@
+import os
 """CI must not let a skipped test pass as if it had run."""
 import subprocess
 import sys
 import textwrap
 
 from tests.conftest import is_allowed_skip
+
+
+# Windows needs SYSTEMROOT (and TEMP) in the child environment or Python cannot start its network layer.
+_OS = {k: v for k, v in os.environ.items() if k in ("SYSTEMROOT", "SystemRoot", "TEMP", "TMP", "WINDIR")}
 
 
 def test_only_optional_skips_are_allowed():
@@ -22,12 +27,12 @@ def test_a_skip_fails_the_run_on_ci_and_an_optional_one_does_not(tmp_path):
         def test_optional(): pass
     '''))
     ok = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_a.py"], cwd=tmp_path,
-                        env={"HW_FAIL_ON_SKIP": "1", "PATH": "/usr/bin:/bin"}, capture_output=True, text=True)
+                        env={"HW_FAIL_ON_SKIP": "1", "PATH": "/usr/bin:/bin", **_OS}, capture_output=True, text=True)
     assert ok.returncode == 0, ok.stdout
     (tmp_path / "test_b.py").write_text('import pytest\n@pytest.mark.skip(reason="needs a C++ compiler")\ndef test_x(): pass\n')
     bad = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_b.py"], cwd=tmp_path,
-                         env={"HW_FAIL_ON_SKIP": "1", "PATH": "/usr/bin:/bin"}, capture_output=True, text=True)
+                         env={"HW_FAIL_ON_SKIP": "1", "PATH": "/usr/bin:/bin", **_OS}, capture_output=True, text=True)
     assert bad.returncode == 1 and "SKIPPED TESTS ARE NOT ALLOWED" in bad.stdout
     free = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_b.py"], cwd=tmp_path,
-                          env={"PATH": "/usr/bin:/bin"}, capture_output=True, text=True)
+                          env={"PATH": "/usr/bin:/bin", **_OS}, capture_output=True, text=True)
     assert free.returncode == 0                                         # outside CI a skip is just a skip

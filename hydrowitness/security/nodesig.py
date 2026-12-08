@@ -137,7 +137,7 @@ class NodeRegistry:
                 return self._reject(now, n, "backfill_replay")
             fresh.append((ec, w))
         msgs = []
-        for ec, w in fresh:
+        for _ec, w in fresh:
             st.seen_bs.add((w.b, w.s))
             msgs.append(message_from_wire(w, received_t=now))
         if len(st.seen_bs) > 20000:

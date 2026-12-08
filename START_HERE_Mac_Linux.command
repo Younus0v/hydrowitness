@@ -29,4 +29,5 @@ fi
 
 .venv/bin/python run_local.py "$@"
 status=$?
-[ $status -ne 0 ] && pause_and_exit $status
+if [ $status -ne 0 ]; then pause_and_exit $status; fi
+exit 0
