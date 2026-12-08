@@ -78,7 +78,7 @@ class OneWaySender:
         self.sock.sendto(encode(self.secret, self.seq, payload), self.addr)
 
 
-def receive_loop(secret: bytes, port: int, deliver: Callable[[dict], None], bind: str = "0.0.0.0", stop=lambda: False,
+def receive_loop(secret: bytes, port: int, deliver: Callable[[dict], None], bind: str = "127.0.0.1", stop=lambda: False,
                  verifier: Optional[Verifier] = None) -> Verifier:
     v = verifier or Verifier(secret)
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -113,7 +113,7 @@ def main(argv=None) -> int:
     s.add_argument("--secret-file", required=True)
     r = sub.add_parser("receive")
     r.add_argument("--port", type=int, default=5005)
-    r.add_argument("--bind", default="0.0.0.0")
+    r.add_argument("--bind", default="127.0.0.1", help="address of the network card facing the one-way link; the default accepts local traffic only")
     r.add_argument("--secret-file", required=True)
     r.add_argument("--server", default="http://127.0.0.1:8000")
     r.add_argument("--token", required=True)

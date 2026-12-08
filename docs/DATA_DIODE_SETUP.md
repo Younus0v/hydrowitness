@@ -13,7 +13,8 @@ utility's IT staff. **None of this has been tried on a real diode or tap.** The 
 
 * **Inside:** `python -m hydrowitness.adapters.oneway send --config plant.json --host <receiver address> --port 5005 --secret-file diode.key`
   reads the PLC with a read-only adapter (`docs/ADAPTERS.md`) and fires signed UDP datagrams.
-* **Outside:** `python -m hydrowitness.adapters.oneway receive --port 5005 --secret-file diode.key --server http://127.0.0.1:8000 --token <operator token>`
+* **Outside:** `python -m hydrowitness.adapters.oneway receive --bind <address of the card facing the diode> --port 5005 --secret-file diode.key --server http://127.0.0.1:8000 --token <operator token>`
+  (Without `--bind` the receiver listens on this computer only, so a sender on another machine will not reach it. This is deliberate: it never listens on every network card by accident.)
   checks the signature, a rising sequence number and the clock (60 s), and passes the snapshot to HydroWitness.
 * The receiver never transmits. A test proves it sends nothing, and that the code has no send call. The sender uses UDP, so it does not wait for
   an answer either; a lost datagram is lost and HydroWitness sees a stale value, which it treats as a finding.
