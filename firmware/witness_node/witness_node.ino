@@ -222,6 +222,10 @@ static bool flush_backfill() {
 #if USE_TLS
   WiFiClientSecure client;
   client.setCACert(SERVER_CA_PEM);
+#if USE_MTLS
+  client.setCertificate(NODE_CERT_PEM);
+  client.setPrivateKey(NODE_KEY_PEM);
+#endif
 #else
   WiFiClient client;
 #endif
@@ -242,6 +246,10 @@ static int post(const OutMsg& m) {
 #if USE_TLS
   WiFiClientSecure client;
   client.setCACert(SERVER_CA_PEM);
+#if USE_MTLS
+  client.setCertificate(NODE_CERT_PEM);
+  client.setPrivateKey(NODE_KEY_PEM);
+#endif
 #else
   WiFiClient client;
 #endif

@@ -35,7 +35,7 @@ from .export import SyslogSink, cef_export, incident_bundle
 from .schemas import ManualKind, ManualReading, ScadaSnapshot, SiteProfile
 from .security import anchor as anchor_mod
 from .security.access import AccessControl, Principal, RateLimiter
-from .security.nodesig import parse_secret, sign_time
+from .security.nodesig import parse_key_file, sign_time
 from .service import HydroWitnessCore
 from .sim.drills import INJECT_ACTIONS, SCENARIOS, DrillRunner
 
@@ -158,7 +158,7 @@ def _load_config() -> tuple[SiteProfile, dict[str, bytes], bool]:
     if prof_path and sec_path:
         profile = SiteProfile(**json.loads(Path(prof_path).read_text()))
         raw = json.loads(Path(sec_path).read_text())
-        return profile, {k: parse_secret(v) for k, v in raw.items()}, False
+        return profile, parse_key_file(raw), False
     return demo_profile(), dict(DEMO_SECRETS), True
 
 
@@ -337,15 +337,24 @@ def create_app(profile: Optional[SiteProfile] = None, node_secrets: Optional[dic
         res = st.live.ingest_backfill(env, time.time())
         return JSONResponse(res, status_code=200 if res["accepted"] else 403)
 
+    @app.post("/api/admin/node/{node_id}/revoke", dependencies=[Depends(admin_auth)])
+    def revoke_node(node_id: str):
+        """Stop trusting a node (stolen, lost or retired) at once. Make it permanent by also marking it revoked in the secrets file."""
+        if not st.live.registry.revoke(node_id):
+            raise HTTPException(404, "unknown node")
+        st.live.log.append("security", "node_revoked", {"node": node_id}, time.time())
+        return {"revoked": node_id}
+
     @app.get("/api/time")
     def node_time(request: Request, n: str = Query(..., max_length=16), nonce: str = Query(..., min_length=8, max_length=64, pattern="^[0-9a-fA-F]+$")):
         """Signed time for a node whose clock is wrong. The reply is signed over the node's own nonce, so a recording of an
         earlier reply or a forger without the node secret cannot move the node's clock."""
         if not node_limit.allow("time:" + (request.client.host if request.client else "?")):
             raise HTTPException(429, "too many calls from this address", headers={"Retry-After": "30"})
-        secret = st.node_secrets.get(n)
-        if secret is None:
-            raise HTTPException(403, "unknown node")
+        keys = st.live.registry.candidates(n, time.time())
+        if not keys:
+            raise HTTPException(403, "unknown or revoked node")
+        secret = keys[0]
         t_ms = int(time.time() * 1000)
         return {"n": n, "nonce": nonce, "t": t_ms, "sig": sign_time(secret, n, nonce, t_ms)}
 

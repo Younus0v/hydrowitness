@@ -93,7 +93,7 @@ train_classifier printout, and the on-device calibration verdicts. Do not summar
 | the ESP32 sketch running (I2S, I2C, Wi-Fi, flash storage, HTTP) | it compiles for the ESP32 (esp32 core 3.3.12, real compiles found and fixed a name clash and an attribute the Arduino IDE rejects), passes the computer tests, and **has booted on a real ESP32-S board** (see "Stage 7 progress" below). What it reads from the sensors, Wi-Fi to the server and everything involving a pump are not yet verified; the first full run may still need small fixes | stage 7 |
 | whether real pump vibration and sound separate on from off | all node tests use synthetic signals | stage 8, V3 |
 | the accelerometer's actual sample rate | the hum bands assume 1000 Hz | stage 7, `status` |
-| HTTPS (`USE_TLS 1`) | built but never exercised; a plain-HTTP node on a private network is the tested path | stage 7, optional |
+| HTTPS (`USE_TLS 1`, optional `USE_MTLS 1`) | server side tested with real certificates; node side compile-checked only, never run on a board; a plain-HTTP node on a private network is the tested path | stage 7, optional |
 | the mains-sense circuit | needs two resistors and two diodes; `HAVE_MAINS_SENSE` is 0 until built | stage 9 |
 | the node buffering a day of events while offline | **not built**: a node that is offline simply stops being a witness (amber, "has gone quiet") and events older than 45 s are dropped, because the server rejects messages more than 60 s old | would need a backfill endpoint |
 | the alert queue and the Emergency view in a real outage | tested against stand-in alert servers that hang, refuse and come back, and in a browser against a simulated plant; never in a real outage or against a real ntfy server | pilot, or stage 9 with a real ntfy server |

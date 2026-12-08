@@ -43,7 +43,7 @@ They can freeze the screen, replay old values, force pumps off and make the disp
 | Guessing the token | The one-click starter makes a random token on the person's own computer; the server listens on 127.0.0.1 by default | built; Windows starter **not yet run on a Windows machine** (README) |
 | Sending malformed or hostile requests | Input schemas with bounds; garbage bodies are refused with a 4xx; the server's own error text never echoes the hostile input | built and tested by property-based fuzzing (`tests/test_properties.py`); fuzzing found two real defects, both fixed |
 | Flooding the server | Measured under 20x and 100x the realistic message rate on one machine (`results/soak.md`, once the soak test has been run for the record) | measured on a development computer only; **no rate limiting or firewalling is built in**; put it behind the plant's own network controls |
-| Reading traffic on the wire | The server speaks plain HTTP on localhost. For anything beyond localhost, put it behind TLS (a reverse proxy) | **not built in**; the node firmware has a TLS option that has been compile-tested only |
+| Reading traffic on the wire | The server speaks plain HTTP on localhost. For anything beyond localhost, put it behind TLS (a reverse proxy) | HTTPS and optional mutual TLS are built in (`hydrowitness.serve`) and tested on a computer; the node firmware's TLS option is compile-checked only, not run on a board |
 | Known vulnerable dependencies | `pip-audit` run on the pinned requirements found none at the time of the run; static analysis (bandit, ruff) found no high-severity issue | checked once; CI re-runs the tests, not the audit. Re-run the audit before each release |
 
 ### 3. An attacker against the Witness Node messages

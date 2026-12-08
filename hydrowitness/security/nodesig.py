@@ -59,14 +59,59 @@ class NodeState:
     seen_bs: set = field(default_factory=set)                          # (boot, seq) of every backfilled record, so none counts twice
 
 
+class NodeKeys(dict):
+    """Node secrets (id -> bytes) plus their lifecycle: `previous` (id -> (old secret, accepted until epoch seconds)) while a
+    rotation is rolling out, and `revoked` (ids that are no longer trusted at all)."""
+
+    def __init__(self, current: dict[str, bytes], previous: Optional[dict] = None, revoked=()):
+        super().__init__(current)
+        self.previous = dict(previous or {})
+        self.revoked = set(revoked)
+
+
+def parse_key_file(raw: dict) -> NodeKeys:
+    """A secrets file maps node id to either a hex string (as before) or an object
+    {"current": hex, "previous": hex, "previous_until": epoch seconds, "revoked": true|false}."""
+    cur, prev, rev = {}, {}, set()
+    for nid, v in raw.items():
+        if isinstance(v, str):
+            cur[nid] = parse_secret(v)
+            continue
+        cur[nid] = parse_secret(v["current"])
+        if v.get("previous"):
+            prev[nid] = (parse_secret(v["previous"]), float(v.get("previous_until", 0)))
+        if v.get("revoked"):
+            rev.add(nid)
+    return NodeKeys(cur, prev, rev)
+
+
 class NodeRegistry:
     def __init__(self, secrets: dict[str, bytes], *, max_skew_s: float = 60.0,
                  heartbeat_interval_s: float = 10.0):
+        self.previous: dict[str, tuple[bytes, float]] = dict(getattr(secrets, "previous", {}))
+        self.revoked: set[str] = set(getattr(secrets, "revoked", ()))
         self.secrets = dict(secrets)
         self.max_skew_s = max_skew_s
         self.heartbeat_interval_s = heartbeat_interval_s
         self.nodes: dict[str, NodeState] = {nid: NodeState() for nid in secrets}
         self.rejected: deque[tuple[float, str, str]] = deque(maxlen=500)  # (t, node, reason)
+
+    def candidates(self, node: str, now: float) -> list[bytes]:
+        """The secrets a message from this node may be signed with right now: none if revoked, the current one, and the previous
+        one until its grace period ends."""
+        if node in self.revoked or node not in self.secrets:
+            return []
+        out = [self.secrets[node]]
+        old = self.previous.get(node)
+        if old and now <= old[1]:
+            out.append(old[0])
+        return out
+
+    def revoke(self, node: str) -> bool:
+        if node not in self.secrets:
+            return False
+        self.revoked.add(node)
+        return True
 
     def _reject(self, now: float, node: str, reason: str):
         self.rejected.append((now, node, reason))
@@ -78,10 +123,11 @@ class NodeRegistry:
             w = NodeWire.model_validate(wire)
         except ValidationError:
             return self._reject(now, str(wire.get("n", "?"))[:16] if isinstance(wire, dict) else "?", "malformed")
-        secret = self.secrets.get(w.n)
-        if secret is None:
+        if w.n not in self.secrets:
             return self._reject(now, w.n, "unknown_node")
-        if not hmac.compare_digest(sign(secret, w), w.sig):
+        if w.n in self.revoked:
+            return self._reject(now, w.n, "revoked_node")
+        if not any(hmac.compare_digest(sign(s, w), w.sig) for s in self.candidates(w.n, now)):
             return self._reject(now, w.n, "bad_signature")
         st = self.nodes[w.n]
         if (w.b, w.s) <= (st.last_boot, st.last_seq):
@@ -113,18 +159,20 @@ class NodeRegistry:
             wires = [NodeWire.model_validate(r["w"]) for r in recs]
         except (KeyError, TypeError, ValueError, ValidationError):
             return self._reject(now, "?", "backfill_malformed")
-        secret = self.secrets.get(n)
-        if secret is None:
+        if n not in self.secrets:
             return self._reject(now, n[:16], "unknown_node")
+        if n in self.revoked:
+            return self._reject(now, n, "revoked_node")
+        keys = self.candidates(n, now)
         if not (1 <= len(recs) <= BACKFILL_MAX) or lost < 0 or any(b <= a for a, b in zip(ecs, ecs[1:])) or ecs[0] < 0:
             return self._reject(now, n, "backfill_malformed")
-        if not hmac.compare_digest(sign_backfill(secret, n, ecs[0], ecs[-1], len(recs), lost), sig):
+        if not any(hmac.compare_digest(sign_backfill(k, n, ecs[0], ecs[-1], len(recs), lost), sig) for k in keys):
             return self._reject(now, n, "backfill_bad_signature")
         st = self.nodes[n]
         fresh: list[tuple[int, NodeWire]] = []
         prev_bs = None
         for ec, w in zip(ecs, wires):
-            if w.n != n or not hmac.compare_digest(sign(secret, w), w.sig):
+            if w.n != n or not any(hmac.compare_digest(sign(k, w), w.sig) for k in keys):
                 return self._reject(now, n, "backfill_bad_signature")
             if w.t / 1000.0 > now + self.max_skew_s or now - w.t / 1000.0 > BACKFILL_MAX_AGE_S:
                 return self._reject(now, n, "backfill_bad_time")
