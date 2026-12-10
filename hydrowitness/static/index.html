@@ -437,6 +437,7 @@ const FLAG = {
 };
 function flagText(f) {
   if (f.startsWith("node_silent:")) return "Witness Node " + f.split(":")[1] + " has gone quiet.";
+  if (f.startsWith("corroborated:")) return "Independent witnesses (" + f.split(":")[1] + ") corroborate each other against the screen.";
   return FLAG[f] || f;
 }
 const RUNNING = v => (v ? "running" : "stopped");

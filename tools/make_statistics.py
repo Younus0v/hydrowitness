@@ -45,7 +45,15 @@ def build() -> dict:
         fam[name] = {"unsafe": _ci(s["unsafe_count"], s["scenarios"]), "false_stable": _ci(s["false_stable"], s["scenarios"])}
     n_in = sum(v1["summary"][f]["scenarios"] for f in INSIDE)
     k_in = sum(v1["summary"][f]["unsafe_count"] for f in INSIDE)
-    out["v1_clock_vs_epanet"] = {"families": fam, "inside_assumptions": {"families": list(INSIDE), "unsafe": _ci(k_in, n_in)}}
+    v1_out: dict = {"families": fam, "inside_assumptions": {"families": list(INSIDE), "unsafe": _ci(k_in, n_in)}}
+    sd = v1["summary"].get("stress_demand", {})
+    if "watched_adaptive_unsafe" in sd and "watched_scenarios" in sd:
+        wn = sd["watched_scenarios"]
+        v1_out["adaptive_stress_demand"] = {
+            "peak_only_unsafe": _ci(sd["watched_peak_only_unsafe"], wn),
+            "adaptive_unsafe": _ci(sd["watched_adaptive_unsafe"], wn),
+        }
+    out["v1_clock_vs_epanet"] = v1_out
 
     # 2. detection of attacks ---------------------------------------------------------------------------------------------
     att = {}
@@ -131,6 +139,11 @@ def markdown(s: dict) -> str:
     a("")
     a("Zero failures in the sample does not mean zero in the world: the upper end of the interval is what these systems cannot rule out. "
       "The demand-stress family fails by design and is the honest limit: when real demand is far above the configured peak, the countdown is too optimistic.")
+    ad = s["v1_clock_vs_epanet"].get("adaptive_stress_demand")
+    if ad:
+        a("")
+        a(f"Adaptive drawdown fitting on those same demand-stress scenarios when 5-minute tank readings continue arriving (0.15 ft noise): "
+          f"peak-only unsafe {_r(ad['peak_only_unsafe'])}; adaptive worst case {_r(ad['adaptive_unsafe'])}.")
     a("")
     a("## 2. Attack detection (simulated plants, no operator walking to the pump)")
     a("")
@@ -141,7 +154,8 @@ def markdown(s: dict) -> str:
             continue
         a(f"| {r['scenario']} | {r['runs']} | {_r(r['hydrowitness_warned'])} | {_r(r['hydrowitness_red'])} | {_r(r['alarm_panel'])} | {_r(r['alarm_panel_flatline'])} |")
     w = s["attacks"]["without_operator_all_scenarios"]
-    a(f"| **all six scenarios** | {w['runs']} | **{_r(w['hydrowitness_warned'])}** | | {_r(w['alarm_panel'])} | {_r(w['alarm_panel_flatline'])} |")
+    n_scen = sum(1 for r in s["attacks"]["by_scenario"].values() if not r["operator"])
+    a(f"| **all {n_scen} scenarios** | {w['runs']} | **{_r(w['hydrowitness_warned'])}** | | {_r(w['alarm_panel'])} | {_r(w['alarm_panel_flatline'])} |")
     a("")
     a("With 10 to 20 runs per scenario the intervals are wide: 20 of 20 only shows the true rate is probably above 83%. "
       "Seeds change the noise and message delays, not the plant or the attack script, so more seeds would add little evidence. "

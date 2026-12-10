@@ -1,6 +1,6 @@
 # Industry kit: how to get real feedback from the people who run small water systems
 
-**Status: initial outreach sent on Dec 10, 2026 (14 emails sent with adult coach CC'd: 13 delivered, 1 bounced; anonymous Google Form live; 0 replies received yet).** No interview, survey response, pilot or letter of support exists yet. Every contact is logged in `OUTREACH_LOG.csv` (names stay private unless the person agrees to be named) and website claims only change after real responses arrive.
+**Status: initial outreach sent on Dec 10, 2026 (14 emails sent with adult coach CC'd: 13 delivered, 1 bounced; anonymous Google Form live; 0 replies received yet).** Nothing in this folder reports a result yet: no interview, survey response, pilot or letter of support exists yet. Every contact is logged anonymously in `OUTREACH_LOG.csv` (names stay private unless the person agrees to be named) and website claims only change after real responses arrive.
 
 | file | use it to |
 |---|---|

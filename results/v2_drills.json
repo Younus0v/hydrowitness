@@ -209,6 +209,40 @@
     "Node NA is on backup power",
     "Node NB is on backup power"
    ]
+  },
+  "two_witness_corroboration|no operator": {
+   "scenario": "two_witness_corroboration",
+   "name": "Dual-pump forgery (two witnesses corroborate)",
+   "operator_script": false,
+   "seeds": 5,
+   "reached_amber": 4,
+   "reached_red": 5,
+   "amber_median_s": 15.0,
+   "amber_max_s": 15.0,
+   "red_median_s": 20.0,
+   "red_max_s": 30.0,
+   "final_states": {
+    "red": 5
+   },
+   "false_alarms_before_attack": 0,
+   "info_cards": []
+  },
+  "two_witness_corroboration|operator": {
+   "scenario": "two_witness_corroboration",
+   "name": "Dual-pump forgery (two witnesses corroborate)",
+   "operator_script": true,
+   "seeds": 5,
+   "reached_amber": 4,
+   "reached_red": 5,
+   "amber_median_s": 15.0,
+   "amber_max_s": 15.0,
+   "red_median_s": 20.0,
+   "red_max_s": 30.0,
+   "final_states": {
+    "red": 5
+   },
+   "false_alarms_before_attack": 0,
+   "info_cards": []
   }
  },
  "normal_operation": {

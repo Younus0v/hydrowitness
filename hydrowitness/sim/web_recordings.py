@@ -38,20 +38,18 @@ SKIP = {"free_play"}        # needs a person to break things, so it has no recor
 NOTICE = (
     '<div id="webdemo-note" style="padding:.55rem 1rem;font:500 .9rem/1.4 system-ui,sans-serif;'
     'background:Canvas;color:CanvasText;border-bottom:1px solid GrayText">'
-    "<b>Web demo.</b> This page replays recorded runs of the real HydroWitness engines on a simulated plant. "
-    "Pick a drill with the buttons above this frame on the Demo page, and tick the box under them first if you want a scripted operator to check the pump. "
-    "Breaking things yourself and entering your own readings need the downloadable version."
+    "<b>Web demo (in-browser sandbox).</b> The plant and SCADA feed replay recorded runs of the real engines, and nothing leaves your browser. "
+    "You can enter operator readings (try confirming Pump 2 stopped on <i>Forged screen</i> to push Amber to Red), check off Lockout Playbook steps, "
+    "acknowledge alerts, and verify the growing SHA-256 evidence log. Injecting custom faults into the plant needs the downloadable version."
     "</div>"
 )
 
 
-# Controls a recording cannot honour are hidden, so nothing on the page looks clickable and then refuses.
-STYLE = ("<style id=\"webdemo-style\">#enter,#drill .row + h3,#drill .row + h3 + .row,#drill .attack-grid,"
-         "[data-act=\"pb-start\"],[data-act=\"pb-step\"],[data-act=\"ack\"],[data-act=\"enter-reading\"],"
-         "[data-act=\"focus-level\"]{display:none !important}</style>")
+# Only plant fault-injection controls need the local Python server; operator readings, Playbook steps, ack and log verify run in the browser sandbox.
+STYLE = '<style id="webdemo-style">#drill .row + h3,#drill .row + h3 + .row,#drill .attack-grid{display:none !important}</style>'
 
 SECOND_WITNESS_OLD = "Enter what you see in the panel above to add one."
-SECOND_WITNESS_NEW = "Start this drill again with the scripted operator ticked to add one."
+SECOND_WITNESS_NEW = "Enter what you see in the panel above (or tick the scripted operator) to add one."
 
 
 def _frame(st: AppState) -> dict[str, Any]:

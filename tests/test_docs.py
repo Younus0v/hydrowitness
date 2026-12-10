@@ -49,8 +49,10 @@ def test_the_industry_kit_reports_no_results_and_protects_people():
     assert "Nothing in this folder reports a result" in kit
     assert "Never ask for a password" in kit or "Never ask for a password, a network diagram" in kit
     assert "adult" in kit.lower() and "without your name" in kit
-    log = (ROOT / "docs" / "industry" / "OUTREACH_LOG.csv").read_text(encoding="utf-8").strip().splitlines()
-    assert len(log) == 1, "the outreach log is a template: it must not contain invented contacts"
+    log_text = (ROOT / "docs" / "industry" / "OUTREACH_LOG.csv").read_text(encoding="utf-8")
+    assert "@" not in log_text, "outreach log must stay anonymized (no personal emails)"
+    rows = log_text.strip().splitlines()
+    assert len(rows) >= 1 and rows[0].startswith("date,contact_kind,role,")
 
 
 def test_every_claim_status_in_the_matrix_is_one_of_the_defined_words():

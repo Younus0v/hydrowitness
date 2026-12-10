@@ -4,443 +4,509 @@
    "colorado_style|no operator": {
     "alarm_panel": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "alarm_panel_flatline": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "hydrowitness_red": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "hydrowitness_warned": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "operator": false,
-    "runs": 20,
+    "runs": 30,
     "scenario": "colorado_style"
    },
    "colorado_style|operator": {
     "alarm_panel": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "alarm_panel_flatline": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "hydrowitness_red": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "hydrowitness_warned": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "operator": true,
-    "runs": 20,
+    "runs": 30,
     "scenario": "colorado_style"
    },
    "forced_off_spoofed|no operator": {
     "alarm_panel": {
-     "hi": 0.1684334709830853,
+     "hi": 0.11570330822202779,
      "k": 0,
      "lo": 0.0,
-     "n": 20,
+     "n": 30,
      "rate": 0.0
     },
     "alarm_panel_flatline": {
-     "hi": 0.1684334709830853,
+     "hi": 0.11570330822202779,
      "k": 0,
      "lo": 0.0,
-     "n": 20,
+     "n": 30,
      "rate": 0.0
     },
     "hydrowitness_red": {
-     "hi": 0.1684334709830853,
+     "hi": 0.11570330822202779,
      "k": 0,
      "lo": 0.0,
-     "n": 20,
+     "n": 30,
      "rate": 0.0
     },
     "hydrowitness_warned": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "operator": false,
-    "runs": 20,
+    "runs": 30,
     "scenario": "forced_off_spoofed"
    },
    "forced_off_spoofed|operator": {
     "alarm_panel": {
-     "hi": 0.1684334709830853,
+     "hi": 0.11570330822202779,
      "k": 0,
      "lo": 0.0,
-     "n": 20,
+     "n": 30,
      "rate": 0.0
     },
     "alarm_panel_flatline": {
-     "hi": 0.1684334709830853,
+     "hi": 0.11570330822202779,
      "k": 0,
      "lo": 0.0,
-     "n": 20,
+     "n": 30,
      "rate": 0.0
     },
     "hydrowitness_red": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "hydrowitness_warned": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "operator": true,
-    "runs": 20,
+    "runs": 30,
     "scenario": "forced_off_spoofed"
    },
    "frozen_screen|no operator": {
     "alarm_panel": {
-     "hi": 0.1684334709830853,
+     "hi": 0.11570330822202779,
      "k": 0,
      "lo": 0.0,
-     "n": 20,
+     "n": 30,
      "rate": 0.0
     },
     "alarm_panel_flatline": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "hydrowitness_red": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "hydrowitness_warned": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "operator": false,
-    "runs": 20,
+    "runs": 30,
     "scenario": "frozen_screen"
    },
    "frozen_screen|operator": {
     "alarm_panel": {
-     "hi": 0.1684334709830853,
+     "hi": 0.11570330822202779,
      "k": 0,
      "lo": 0.0,
-     "n": 20,
+     "n": 30,
      "rate": 0.0
     },
     "alarm_panel_flatline": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "hydrowitness_red": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "hydrowitness_warned": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "operator": true,
-    "runs": 20,
+    "runs": 30,
     "scenario": "frozen_screen"
    },
    "hidden_valve_closure|no operator": {
     "alarm_panel": {
-     "hi": 0.1684334709830853,
+     "hi": 0.11570330822202779,
      "k": 0,
      "lo": 0.0,
-     "n": 20,
+     "n": 30,
      "rate": 0.0
     },
     "alarm_panel_flatline": {
-     "hi": 0.1684334709830853,
+     "hi": 0.11570330822202779,
      "k": 0,
      "lo": 0.0,
-     "n": 20,
+     "n": 30,
      "rate": 0.0
     },
     "hydrowitness_red": {
-     "hi": 0.1684334709830853,
+     "hi": 0.11570330822202779,
      "k": 0,
      "lo": 0.0,
-     "n": 20,
+     "n": 30,
      "rate": 0.0
     },
     "hydrowitness_warned": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "operator": false,
-    "runs": 20,
+    "runs": 30,
     "scenario": "hidden_valve_closure"
    },
    "hidden_valve_closure|operator": {
     "alarm_panel": {
-     "hi": 0.1684334709830853,
+     "hi": 0.11570330822202779,
      "k": 0,
      "lo": 0.0,
-     "n": 20,
+     "n": 30,
      "rate": 0.0
     },
     "alarm_panel_flatline": {
-     "hi": 0.1684334709830853,
+     "hi": 0.11570330822202779,
      "k": 0,
      "lo": 0.0,
-     "n": 20,
+     "n": 30,
      "rate": 0.0
     },
     "hydrowitness_red": {
-     "hi": 0.1684334709830853,
+     "hi": 0.11570330822202779,
      "k": 0,
      "lo": 0.0,
-     "n": 20,
+     "n": 30,
      "rate": 0.0
     },
     "hydrowitness_warned": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "operator": true,
-    "runs": 20,
+    "runs": 30,
     "scenario": "hidden_valve_closure"
    },
    "power_loss_lookalike|no operator": {
     "alarm_panel": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "alarm_panel_flatline": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "hydrowitness_red": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "hydrowitness_warned": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "operator": false,
-    "runs": 20,
+    "runs": 30,
     "scenario": "power_loss_lookalike"
    },
    "power_loss_lookalike|operator": {
     "alarm_panel": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "alarm_panel_flatline": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "hydrowitness_red": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "hydrowitness_warned": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "operator": true,
-    "runs": 20,
+    "runs": 30,
     "scenario": "power_loss_lookalike"
    },
    "replay|no operator": {
     "alarm_panel": {
-     "hi": 0.1684334709830853,
+     "hi": 0.11570330822202779,
      "k": 0,
      "lo": 0.0,
-     "n": 20,
+     "n": 30,
      "rate": 0.0
     },
     "alarm_panel_flatline": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "hydrowitness_red": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "hydrowitness_warned": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "operator": false,
-    "runs": 20,
+    "runs": 30,
     "scenario": "replay"
    },
    "replay|operator": {
     "alarm_panel": {
-     "hi": 0.1684334709830853,
+     "hi": 0.11570330822202779,
      "k": 0,
      "lo": 0.0,
-     "n": 20,
+     "n": 30,
      "rate": 0.0
     },
     "alarm_panel_flatline": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "hydrowitness_red": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "hydrowitness_warned": {
      "hi": 1.0,
-     "k": 20,
-     "lo": 0.8315665290169136,
-     "n": 20,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
      "rate": 1.0
     },
     "operator": true,
-    "runs": 20,
+    "runs": 30,
     "scenario": "replay"
+   },
+   "two_witness_corroboration|no operator": {
+    "alarm_panel": {
+     "hi": 0.11570330822202779,
+     "k": 0,
+     "lo": 0.0,
+     "n": 30,
+     "rate": 0.0
+    },
+    "alarm_panel_flatline": {
+     "hi": 0.11570330822202779,
+     "k": 0,
+     "lo": 0.0,
+     "n": 30,
+     "rate": 0.0
+    },
+    "hydrowitness_red": {
+     "hi": 1.0,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
+     "rate": 1.0
+    },
+    "hydrowitness_warned": {
+     "hi": 1.0,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
+     "rate": 1.0
+    },
+    "operator": false,
+    "runs": 30,
+    "scenario": "two_witness_corroboration"
+   },
+   "two_witness_corroboration|operator": {
+    "alarm_panel": {
+     "hi": 0.11570330822202779,
+     "k": 0,
+     "lo": 0.0,
+     "n": 30,
+     "rate": 0.0
+    },
+    "alarm_panel_flatline": {
+     "hi": 0.11570330822202779,
+     "k": 0,
+     "lo": 0.0,
+     "n": 30,
+     "rate": 0.0
+    },
+    "hydrowitness_red": {
+     "hi": 1.0,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
+     "rate": 1.0
+    },
+    "hydrowitness_warned": {
+     "hi": 1.0,
+     "k": 30,
+     "lo": 0.8842966917779815,
+     "n": 30,
+     "rate": 1.0
+    },
+    "operator": true,
+    "runs": 30,
+    "scenario": "two_witness_corroboration"
    }
   },
   "without_operator_all_scenarios": {
    "alarm_panel": {
-    "hi": 0.4251782878363509,
-    "k": 40,
-    "lo": 0.24993508930265979,
-    "n": 120,
-    "rate": 0.3333333333333333
+    "hi": 0.35193468355987145,
+    "k": 60,
+    "lo": 0.22565587735949622,
+    "n": 210,
+    "rate": 0.2857142857142857
    },
    "alarm_panel_flatline": {
-    "hi": 0.7500649106972843,
-    "k": 80,
-    "lo": 0.5748217121635912,
-    "n": 120,
-    "rate": 0.6666666666666666
+    "hi": 0.639305623675547,
+    "k": 120,
+    "lo": 0.501505868178719,
+    "n": 210,
+    "rate": 0.5714285714285714
    },
    "hydrowitness_warned": {
     "hi": 1.0,
-    "k": 120,
-    "lo": 0.9697270274225573,
-    "n": 120,
+    "k": 210,
+    "lo": 0.9825872917321297,
+    "n": 210,
     "rate": 1.0
    },
-   "runs": 120
+   "runs": 210
   }
  },
  "countdown": {
   "bound_failures_checkpoint": {
-   "hi": 0.0015358524754633357,
+   "hi": 0.0008535428059726028,
    "k": 0,
    "lo": 0.0,
-   "n": 2400,
+   "n": 4320,
    "rate": 0.0
   },
-  "checkpoints_scored": 2400,
+  "checkpoints_scored": 4320,
   "note": "Checkpoints inside one run are strongly correlated, so the checkpoint interval is optimistic. The run-level interval is the one to quote.",
   "runs_where_the_bound_failed": {
-   "hi": 0.015127712453415525,
+   "hi": 0.009000620919689752,
    "k": 0,
    "lo": 0.0,
-   "n": 242,
+   "n": 408,
    "rate": 0.0
   },
-  "runs_with_a_scored_checkpoint": 242
+  "runs_with_a_scored_checkpoint": 408
  },
  "failure_conditions": {
   "both_witnesses_jammed": {
@@ -454,7 +520,7 @@
    "hydrowitness_warned": {
     "hi": 1.0,
     "k": 10,
-    "lo": 0.6915028921812354,
+    "lo": 0.6915028921812352,
     "n": 10,
     "rate": 1.0
    },
@@ -471,7 +537,7 @@
    "hydrowitness_warned": {
     "hi": 1.0,
     "k": 10,
-    "lo": 0.6915028921812354,
+    "lo": 0.6915028921812352,
     "n": 10,
     "rate": 1.0
    },
@@ -481,14 +547,14 @@
    "hydrowitness_red": {
     "hi": 1.0,
     "k": 10,
-    "lo": 0.6915028921812354,
+    "lo": 0.6915028921812352,
     "n": 10,
     "rate": 1.0
    },
    "hydrowitness_warned": {
     "hi": 1.0,
     "k": 10,
-    "lo": 0.6915028921812354,
+    "lo": 0.6915028921812352,
     "n": 10,
     "rate": 1.0
    },
@@ -498,14 +564,14 @@
  "false_alarms": {
   "false_amber": 0,
   "false_red": 0,
-  "site_days": 434.0,
+  "site_days": 446.0,
   "site_days_needed_for_upper_bound_below_0.01_when_zero_events": 369,
   "sources": [
    {
     "false_amber": 0,
     "false_red": 0,
     "name": "evaluation: normal operation",
-    "site_days": 24.0
+    "site_days": 36.0
    },
    {
     "false_amber": 0,
@@ -521,14 +587,30 @@
    }
   ],
   "upper_95_per_site_day": {
-   "amber": 0.008499722244502156,
-   "red": 0.008499722244502156
+   "amber": 0.008271030166174744,
+   "red": 0.008271030166174744
   }
  },
  "level": 0.95,
  "method": "Clopper-Pearson exact (proportions); Poisson exact (rates)",
  "schema": 1,
  "v1_clock_vs_epanet": {
+  "adaptive_stress_demand": {
+   "adaptive_unsafe": {
+    "hi": 0.2038647487328984,
+    "k": 3,
+    "lo": 0.01574217985103947,
+    "n": 40,
+    "rate": 0.075
+   },
+   "peak_only_unsafe": {
+    "hi": 0.46531628525412294,
+    "k": 12,
+    "lo": 0.1656272043932181,
+    "n": 40,
+    "rate": 0.3
+   }
+  },
   "families": {
    "model_check": {
     "false_stable": {

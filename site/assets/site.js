@@ -21,7 +21,9 @@
       btn.textContent = open ? "Close" : "Menu";
     };
     btn.addEventListener("click", function () { setOpen(!menu.classList.contains("open")); });
-    d.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
+    d.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && menu.classList.contains("open")) { setOpen(false); btn.focus(); }
+    });
     d.addEventListener("click", function (e) { if (!menu.contains(e.target) && e.target !== btn) setOpen(false); });
     menu.addEventListener("click", function (e) { if (e.target.closest("a")) setOpen(false); });
   }

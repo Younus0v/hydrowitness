@@ -160,9 +160,18 @@ def _checkpoint(view: dict, sys_: TankSystem, profile: SiteProfile, after_s: flo
 
 
 # ---- one attack run --------------------------------------------------------------------------------------------------
+def _plant_profile(plant: str) -> SiteProfile:
+    if plant == "small":
+        return _small_tank()
+    if plant == "booster":
+        return _booster_plant()
+    return demo_profile()
+
+
 def run_attack(scenario_id: str, seed: int, operator: bool, *, jam: tuple[str, ...] = (), horizon_s: float = HORIZON_S,
-               check_every_s: float = CHECK_EVERY_S, small_tank: bool = False) -> dict:
-    profile = _small_tank() if small_tank else demo_profile()
+               check_every_s: float = CHECK_EVERY_S, small_tank: bool = False, plant: Optional[str] = None) -> dict:
+    plant_name = plant or ("small" if small_tank else "demo")
+    profile = _plant_profile(plant_name)
     panels = _panels(profile)
 
     def feed(now: float, snap: Optional[ScadaSnapshot]) -> None:
@@ -179,7 +188,7 @@ def run_attack(scenario_id: str, seed: int, operator: bool, *, jam: tuple[str, .
             checks.append(_checkpoint(view, r.sys, profile, i * r.dt))
     m = r.metrics()
     warn = [x for x in (m["first_amber_s"], m["first_red_s"]) if x is not None]
-    out: dict[str, Any] = {"scenario": scenario_id, "operator": operator, "seed": seed, "plant": "small" if small_tank else "demo", "jam": list(jam),
+    out: dict[str, Any] = {"scenario": scenario_id, "operator": operator, "seed": seed, "plant": plant_name, "jam": list(jam),
                            "hw_warn_s": min(warn) if warn else None, "hw_amber_s": m["first_amber_s"], "hw_red_s": m["first_red_s"],
                            "hw_false_before_attack": m["false_alarms_before_attack"], "final_state": m["final_state"]}
     for name, p in panels.items():
@@ -192,18 +201,45 @@ def run_attack(scenario_id: str, seed: int, operator: bool, *, jam: tuple[str, .
 
 
 def _attack_task(args: tuple) -> dict:
-    sid, seed, op, jam, horizon_s, check_every_s, small = args
-    return run_attack(sid, seed, op, jam=tuple(jam), horizon_s=horizon_s, check_every_s=check_every_s, small_tank=small)
+    sid, seed, op, jam, horizon_s, check_every_s, plant = args
+    return run_attack(sid, seed, op, jam=tuple(jam), horizon_s=horizon_s, check_every_s=check_every_s, plant=plant)
 
 
 # ---- one normal run (no attack) --------------------------------------------------------------------------------------
+PLANTS = ("demo", "small", "booster")
+PLANT_LABELS = {
+    "demo": "elevated tower (70 ft tank)",
+    "small": "rapid-cycling small tank (30 ft tank)",
+    "booster": "ground storage + booster station (45 ft tank, higher headloss)",
+}
+
+
 def _small_tank() -> SiteProfile:
     return demo_profile().model_copy(update={"tank_diameter_ft": 30.0, "tank_area_sqft": math.pi * 15.0 ** 2})
 
 
-def run_normal(days: float, seed: int, small_tank: bool, *, dt: float = 10.0, check_every_s: float = NORMAL_CHECK_EVERY_S) -> dict:
+def _booster_plant() -> SiteProfile:
+    p = demo_profile()
+    typical = [round(215 + 65 * math.sin((h - 9) / 24 * 2 * math.pi), 1) for h in range(24)]
+    pumps = [p.pumps[0].model_copy(update={"rated_gpm": 320.0}),
+             p.pumps[1].model_copy(update={"rated_gpm": 240.0})]
+    return p.model_copy(update={
+        "site_name": "Booster Ridge Water",
+        "tank_diameter_ft": 45.0,
+        "tank_area_sqft": math.pi * 22.5 ** 2,
+        "tank_floor_elev_ft": 84.0,
+        "headloss_margin_ft": 8.0,
+        "peak_demand_gpm": 380.0,
+        "typical_demand_gpm_by_hour": typical,
+        "pumps": pumps,
+    })
+
+
+def run_normal(days: float, seed: int, small_tank: bool = False, *, dt: float = 10.0,
+               check_every_s: float = NORMAL_CHECK_EVERY_S, plant: Optional[str] = None) -> dict:
     """A healthy plant, honest screen, two nodes, full system. Every alarm or warning here is a false one."""
-    p = _small_tank() if small_tank else demo_profile()
+    plant_name = plant or ("small" if small_tank else "demo")
+    p = _plant_profile(plant_name)
     sys_ = TankSystem(p, seed=seed, dt=dt, t0=T0)
     view = ScadaView(sys_, seed=seed + 1)
     nodes = [FakeNode(n, DEMO_SECRETS[n], pid, sys_, seed=seed + 2 + i, hb_s=10.0) for i, (n, pid) in enumerate((("NA", "P1"), ("NB", "P2")))]
@@ -226,7 +262,7 @@ def run_normal(days: float, seed: int, small_tank: bool, *, dt: float = 10.0, ch
         if i % every == 0:
             checks.append(_checkpoint(v, sys_, p, i * dt))
     recs = [x for x in core.log.records if x["type"] == "trust_state"]
-    return {"seed": seed, "small_tank": small_tank, "days": days, "pump_state_changes": changes,
+    return {"seed": seed, "plant": plant_name, "small_tank": plant_name == "small", "days": days, "pump_state_changes": changes,
             "hw_false_amber": sum(1 for x in recs if x["content"]["to"] == "amber"),
             "hw_false_red": sum(1 for x in recs if x["content"]["to"] == "red"),
             "alarm_false": len(panels["alarm"].events), "alarm_flatline_false": len(panels["alarm_flatline"].events),
@@ -234,8 +270,8 @@ def run_normal(days: float, seed: int, small_tank: bool, *, dt: float = 10.0, ch
 
 
 def _normal_task(args: tuple) -> dict:
-    days, seed, small = args
-    return run_normal(days, seed, small)
+    days, seed, plant = args
+    return run_normal(days, seed, plant=plant)
 
 
 # ---- summaries -------------------------------------------------------------------------------------------------------
@@ -282,8 +318,8 @@ def summarize_normal(runs: list[dict]) -> dict:
                                    "alarm": round(sum(r["alarm_false"] for r in runs) / days, 3),
                                    "alarm_flatline": round(sum(r["alarm_flatline_false"] for r in runs) / days, 3)},
             "countdown": summarize_countdown(runs),
-            "countdown_by_plant": {name: summarize_countdown([r for r in runs if r["small_tank"] is small])
-                                   for name, small in (("demo", False), ("small", True))}}
+            "countdown_by_plant": {name: summarize_countdown([r for r in runs if r.get("plant", "small" if r.get("small_tank") else "demo") == name])
+                                   for name in PLANTS}}
 
 
 def _config(seeds, horizon_s, check_every_s, normal_days, normal_seeds) -> dict:
@@ -293,8 +329,8 @@ def _config(seeds, horizon_s, check_every_s, normal_days, normal_seeds) -> dict:
     return {
         "schema": SCHEMA, "software_version": VERSION, "seeds": list(seeds), "attack_horizon_s": horizon_s,
         "countdown_checkpoint_every_s": check_every_s, "step_s": 5.0, "warmup_s": 2400.0,
-        "normal": {"days_per_run": normal_days, "seeds_per_plant": normal_seeds, "step_s": 10.0, "plants": ["demo tank (70 ft)", "small tank (30 ft)"]},
-        "attack_plants": ["demo tank (70 ft)", "small tank (30 ft)"],
+        "normal": {"days_per_run": normal_days, "seeds_per_plant": normal_seeds, "step_s": 10.0, "plants": [PLANT_LABELS[k] for k in PLANTS]},
+        "attack_plants": [PLANT_LABELS[k] for k in PLANTS],
         "scenarios": [s for s in SCENARIOS if s != "free_play"],
         "alarm_panel": {"low_level_ft": LOW_LEVEL_ALARM_FT, "low_pressure_psi": p.min_pressure_psi, "no_data_after_s": p.stale_after_s,
                         "flat_line_after_s": FLAT_LINE_S, "note": "Both variants believe the screen. The flat-line variant adds one generous rule."},
@@ -320,9 +356,9 @@ def run(seeds=SEEDS, horizon_s: float = HORIZON_S, check_every_s: float = CHECK_
         normal_seeds: int = NORMAL_SEEDS, jobs: int = 1, scenarios: Optional[list[str]] = None, failures: bool = True,
         normal: bool = True) -> dict:
     scen = [s for s in (scenarios or list(SCENARIOS)) if s != "free_play"]
-    tasks = [(sid, seed, op, [], horizon_s, check_every_s, small) for sid in scen for op in (False, True) for small in (False, True) for seed in seeds]
-    ftasks = [(f["scenario"], seed, False, f["jam"], horizon_s, check_every_s, False) for f in FAILURE_CONDITIONS for seed in seeds] if failures else []
-    ntasks = [(normal_days, seed, small) for small in (False, True) for seed in range(1, normal_seeds + 1)] if normal else []
+    tasks = [(sid, seed, op, [], horizon_s, check_every_s, plant) for sid in scen for op in (False, True) for plant in PLANTS for seed in seeds]
+    ftasks = [(f["scenario"], seed, False, f["jam"], horizon_s, check_every_s, "demo") for f in FAILURE_CONDITIONS for seed in seeds] if failures else []
+    ntasks = [(normal_days, seed, plant) for plant in PLANTS for seed in range(1, normal_seeds + 1)] if normal else []
 
     def run_all(fn, items):
         if jobs > 1 and len(items) > 1:
@@ -355,7 +391,7 @@ def run(seeds=SEEDS, horizon_s: float = HORIZON_S, check_every_s: float = CHECK_
         "alarm_missed_without_operator": sum(1 for r in attack if not r["operator"] and r["alarm_s"] is None),
         "alarm_flatline_missed_without_operator": sum(1 for r in attack if not r["operator"] and r["alarm_flatline_s"] is None),
         "countdown": summarize_countdown(all_attack),
-        "countdown_by_plant": {name: summarize_countdown([r for r in all_attack if r["plant"] == name]) for name in ("demo", "small")},
+        "countdown_by_plant": {name: summarize_countdown([r for r in all_attack if r["plant"] == name]) for name in PLANTS},
     }
     return {"config": _config(seeds, horizon_s, check_every_s, normal_days, normal_seeds),
             "summary": summary, "runs": {"attacks": attack, "failure_conditions": fail, "normal": norm}}
@@ -385,7 +421,8 @@ def markdown(res: dict) -> str:
          "Everything below is a simulation. The plant, the screen's lies and the Witness Nodes are simulated, the nodes' error rates are "
          "assumptions, and the firmware has so far only booted on a real board, not watched a real pump. **This evaluation uses no real "
          "measurements.** Same seeds, same numbers: regenerate with `python -m hydrowitness.sim.evaluation`.", "",
-         f"Seeds {c['seeds'][0]} to {c['seeds'][-1]}, on two tank sizes (the demo tank and a small one that holds hours of water instead of days), "
+         f"Seeds {c['seeds'][0]} to {c['seeds'][-1]}, across {len(c['attack_plants'])} simulated small-utility plant profiles "
+         f"({', '.join(c['attack_plants'])}), "
          f"{c['attack_horizon_s'] / 60:.0f} minutes allowed after the start of each attack, software {c['software_version']}.", "",
          "## Did anything notice? (detected runs, with median / max delay after the attack began)", "",
          "| scenario | operator walks to the pump | HydroWitness warned | HydroWitness red | Alarm panel | Alarm panel + flat-line check |",
@@ -412,14 +449,18 @@ def markdown(res: dict) -> str:
                      "alone can never turn the light red, so it stays amber, by design.")
     fa = s["attacks"].get("forced_off_spoofed|no operator")
     if fa:
-        notes.append("On the careful forgery, HydroWitness warns because a Witness Node disagrees with the screen. It reaches red only when a person "
-                     "has looked at the pump, which is why the table has an operator column.")
+        notes.append("On the single-pump careful forgery, HydroWitness warns because one Witness Node disagrees with the screen. It reaches red only "
+                     "when a person looks at the pump, which is why the table has an operator column.")
+    tw = s["attacks"].get("two_witness_corroboration|no operator")
+    if tw:
+        notes.append("On the dual-pump forgery, two independent Witness Nodes contradict the screen simultaneously and corroborate each other into red "
+                     "without waiting for an operator.")
     L += ["Reading the table:"] + [f"- {x}" for x in notes] + [""]
     if "normal_operation" in s:
         n = s["normal_operation"]
         L += ["## False alarms on a healthy plant", "",
               f"{n['site_days']:.0f} simulated site-days with two nodes, an honest screen and {n['pump_state_changes']} real pump starts and stops "
-              f"(two tank sizes).", "",
+              f"({len(c['normal']['plants'])} plant profiles).", "",
               "| | alarms or warnings | per site-day |", "|---|---|---|",
               f"| HydroWitness (amber or red) | {n['hydrowitness_false_amber'] + n['hydrowitness_false_red']} "
               f"({n['hydrowitness_false_amber']} amber, {n['hydrowitness_false_red']} red) | {n['false_per_site_day']['hydrowitness']} |",
@@ -445,9 +486,13 @@ def markdown(res: dict) -> str:
         L.append(f"| **{label}** | | {_countdown_cells(k)} |")
     row("Attack runs, demo tank", tot["countdown_by_plant"]["demo"])
     row("Attack runs, small tank", tot["countdown_by_plant"]["small"])
+    if "booster" in tot["countdown_by_plant"]:
+        row("Attack runs, booster station", tot["countdown_by_plant"]["booster"])
     if "normal_operation" in s:
         row("Healthy plant, demo tank", s["normal_operation"]["countdown_by_plant"]["demo"])
         row("Healthy plant, small tank", s["normal_operation"]["countdown_by_plant"]["small"])
+        if "booster" in s["normal_operation"]["countdown_by_plant"]:
+            row("Healthy plant, booster station", s["normal_operation"]["countdown_by_plant"]["booster"])
     if s["failure_conditions"]:
         L += ["", "## Failure conditions: attacks built to break HydroWitness", "",
               "| condition | HydroWitness warned | HydroWitness red | Alarm panel | Alarm panel + flat-line check |", "|---|---|---|---|---|"]

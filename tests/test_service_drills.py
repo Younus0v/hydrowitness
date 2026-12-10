@@ -77,6 +77,17 @@ def test_hidden_valve_closure_is_only_visible_through_customers_and_stays_amber(
     assert m["first_red_s"] is None and m["final_state"] == "amber"
 
 
+@pytest.mark.parametrize("seed", SEEDS)
+def test_two_witness_corroboration_reaches_red_without_operator(seed):
+    """Two independent Witness Nodes contradicting SCADA escalate to red without waiting for an operator."""
+    r = DrillRunner("two_witness_corroboration", seed=seed, operator_script=False)
+    r.advance(180)
+    m = r.metrics()
+    assert m["false_alarms_before_attack"] == 0
+    assert m["first_red_s"] is not None and m["first_red_s"] <= 60 and m["final_state"] == "red"
+    assert any(f.startswith("corroborated:") for f in r.last_view["trust"]["flags"])
+
+
 # ---------------------------------------------------------------- what the core does about it
 def test_red_starts_the_playbook_anchors_the_log_and_alerts():
     r = DrillRunner("colorado_style", seed=1)
@@ -179,10 +190,10 @@ def test_drills_are_deterministic():
     assert a == b
 
 
-def test_all_six_scripted_scenarios_and_free_play_exist_and_are_described():
+def test_all_scripted_scenarios_and_free_play_exist_and_are_described():
     scripted = {k for k, s in SCENARIOS.items() if s.events}
     assert scripted == {"frozen_screen", "forced_off_spoofed", "colorado_style", "replay",
-                        "hidden_valve_closure", "power_loss_lookalike"}
+                        "hidden_valve_closure", "power_loss_lookalike", "two_witness_corroboration"}
     assert set(SCENARIOS) == scripted | {"free_play"}
     assert all(s.summary for s in SCENARIOS.values())
 

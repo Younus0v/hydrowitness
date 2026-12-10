@@ -15,17 +15,29 @@ scripts: assets/demo.js
       <legend>Pick a drill</legend>
       <button type="button" data-scen="frozen_screen" aria-pressed="true">Frozen screen</button>
       <button type="button" data-scen="replay" aria-pressed="false">Replayed data</button>
-      <button type="button" data-scen="forced_off_spoofed" aria-pressed="false">Forged screen</button>
+      <button type="button" data-scen="forced_off_spoofed" aria-pressed="false">Forged screen (1 pump)</button>
+      <button type="button" data-scen="two_witness_corroboration" aria-pressed="false">Dual-pump forgery (2 witnesses)</button>
       <button type="button" data-scen="colorado_style" aria-pressed="false">Alarms off, access cut</button>
       <button type="button" data-scen="power_loss_lookalike" aria-pressed="false">Power outage look-alike</button>
       <button type="button" data-scen="hidden_valve_closure" aria-pressed="false">Valve closed out of sight</button>
     </fieldset>
     <label class="opt"><input type="checkbox" id="op"> Include a scripted operator who walks to the pump and reads it</label>
 
+    <div class="walkthrough" aria-label="What to watch in the demo">
+      <div class="wt-step"><span class="wt-num">01</span><div><b>Trust Light &amp; Score</b><small>Watch Green, Amber, or Red and weighted evidence points respond.</small></div></div>
+      <div class="wt-step"><span class="wt-num">02</span><div><b>Four-Way Truth Table</b><small>Compare SCADA claims, witnesses, HydroWitness verdict, and simulation truth.</small></div></div>
+      <div class="wt-step"><span class="wt-num">03</span><div><b>Try the Live Sandbox</b><small>Record Pump 2 stopped on <i>Forged screen</i> to trigger Red, tick Playbook steps, and verify the SHA-256 log.</small></div></div>
+    </div>
+
     <div class="frame">
+      <div class="frame-head">
+        <span class="frame-dot" aria-hidden="true"></span>
+        <span class="frame-title" id="frame-label">Frozen screen</span>
+        <span class="frame-badge">Recorded simulation + in-browser sandbox</span>
+      </div>
       <iframe id="app" title="The HydroWitness dashboard replaying a drill" src="demo/app.html?scenario=frozen_screen" loading="lazy"></iframe>
       <div class="frame-bar">
-        <span>Replaying recorded runs. Nothing here is sent anywhere.</span>
+        <span>Replaying recorded runs with an in-browser sandbox. Nothing here is sent anywhere.</span>
         <a id="full" href="demo/app.html?scenario=frozen_screen">Open it full screen</a>
       </div>
     </div>
@@ -42,8 +54,9 @@ scripts: assets/demo.js
       <p>Under the trust light, the demo adds one view that the real software does not have: the same moment four ways. What the plant's screen claims, what the witnesses report, what HydroWitness concludes, and what the simulation says was really happening. The first three are exactly what the real software saw and said. The fourth exists only in a simulation. A real plant gives no such column, and HydroWitness never sees it. We compare it with a plain alarm panel <a href="technology.html#alarm-panel">on the Technology page</a>.</p>
     </div>
     <div class="prose rv">
-      <h2>What needs the downloadable version.</h2>
-      <p>Breaking things yourself and typing in your own readings change the plant, and a recording can't answer that. In the downloadable version you can do both: it runs on your own computer, and nothing leaves your machine.</p>
+      <h2>What works here, and what needs the download.</h2>
+      <p>Right here in your browser you can enter operator pump, tank, or gauge readings (try confirming Pump 2 stopped during <i>Forged screen</i> to watch Amber escalate to Red), check off Lockout Playbook steps, acknowledge alerts, and verify the growing SHA-256 hash chain. All sandbox actions stay in browser memory and never leave your device.</p>
+      <p>Injecting arbitrary new faults into the live plant simulation or connecting a real Witness Node needs the downloadable version, which runs locally on your own computer with zero cloud dependency.</p>
       <p>It is free and needs no sign-up. <a href="https://github.com/Younus0v/hydrowitness/archive/refs/heads/main.zip">Download the zip</a>, install <a href="https://www.python.org/downloads/">Python 3.11 or newer</a> (on Windows, tick "Add python.exe to PATH"), unzip, and double-click <code>START_HERE_Windows.bat</code> (or <code>START_HERE_Mac_Linux.command</code>). The <a href="https://github.com/Younus0v/hydrowitness#quick-start">quick start</a> has the details. The Windows starter has not been tried on many machines yet, so if it fails, <a href="contact.html">tell us</a>.</p>
     </div>
   </div>

@@ -147,12 +147,13 @@ def test_results_table_matches_the_saved_drills():
     html = HTML["technology"]
     rows = re.findall(r"<tr><td>([^<]+)</td><td class=\"num\">([^<]+)</td><td class=\"num\">([^<]+)</td>"
                       r"<td class=\"hide-sm\"><span class=\"bar\" style=\"--a:([\d.]+);--r:([\d.]+)\"", html)
-    assert len(rows) == 6
+    assert len(rows) == 7
     expect = {
         "Frozen screen": "frozen_screen|no operator",
         "Replayed data": "replay|no operator",
         "Alarms off, remote access cut, pump cycles changed": "colorado_style|no operator",
         "Power outage that looks like an attack": "power_loss_lookalike|no operator",
+        "Dual-pump forgery (two witnesses corroborate)": "two_witness_corroboration|no operator",
         "Pumps forced off behind a careful forgery": "forced_off_spoofed|operator",
         "A valve closed out of sight": "hidden_valve_closure|no operator",
     }
@@ -283,19 +284,21 @@ def test_the_alarm_panel_table_is_the_saved_evaluation():
            f"{n_runs - t['hydrowitness_missed_without_operator']}." in page
     n = EVAL["summary"]["normal_operation"]
     assert f"{n['site_days']:g} site-days" in page and f"{n['pump_state_changes']} times" in page
-    assert "Nobody walks to the pump. 20 runs per row" in page
+    runs_per_row = EVAL["summary"]["attacks"][b.EVAL_ROWS[0][1]]["detection"]["runs"]
+    assert f"Nobody walks to the pump. {runs_per_row} runs per row" in page
 
 
 def test_the_numbers_follow_the_file_not_the_page_source(tmp_path, monkeypatch):
     b = _builder()
     changed = json.loads(json.dumps(EVAL))
-    changed["summary"]["attacks"]["frozen_screen|no operator"]["detection"]["alarm"].update(detected=7, missed=13, median_s=125.0, max_s=125.0)
+    runs_n = changed["summary"]["attacks"]["frozen_screen|no operator"]["detection"]["alarm"]["runs"]
+    changed["summary"]["attacks"]["frozen_screen|no operator"]["detection"]["alarm"].update(detected=7, missed=runs_n - 7, median_s=125.0, max_s=125.0)
     changed["summary"]["normal_operation"]["hydrowitness_false_amber"] = 4
     p = tmp_path / "evaluation.json"
     p.write_text(json.dumps(changed))
     monkeypatch.setattr(b, "EVALUATION", p)
     page = _text(b.build()["technology.html"])
-    assert "7 of 20, median" in page and "HydroWitness raised 4 false warnings" in page
+    assert f"7 of {runs_n}, median" in page and "HydroWitness raised 4 false warnings" in page
     assert "HydroWitness raised 0 false warnings" in _text(HTML["technology"])
 
 
@@ -355,12 +358,14 @@ def test_how_sure_are_we_follows_the_statistics_file_not_the_page_source(tmp_pat
     b = _builder()
     changed = json.loads(json.dumps(STATS))
     changed["false_alarms"]["false_amber"] = 3
-    changed["attacks"]["without_operator_all_scenarios"]["hydrowitness_warned"].update(k=110, lo=0.85, hi=0.96)
+    n_att = changed["attacks"]["without_operator_all_scenarios"]["hydrowitness_warned"]["n"]
+    k_att = n_att - 10
+    changed["attacks"]["without_operator_all_scenarios"]["hydrowitness_warned"].update(k=k_att, lo=0.85, hi=0.96)
     p = tmp_path / "statistics.json"
     p.write_text(json.dumps(changed))
     monkeypatch.setattr(b, "STATISTICS", p)
     page = _text(b.build()["technology.html"])
-    assert "raised 3 false amber" in page and "110 of 120 (95% interval 85.0% to 96.0%)" in page
+    assert "raised 3 false amber" in page and f"{k_att} of {n_att} (95% interval 85.0% to 96.0%)" in page
     assert "raised 0 false amber" in _text(HTML["technology"])
 
 
@@ -385,8 +390,24 @@ def test_the_batadal_sentence_follows_the_batadal_file(tmp_path, monkeypatch):
     p.write_text(json.dumps(bt))
     monkeypatch.setattr(b, "BATADAL", p)
     page = _text(b.build()["technology.html"])
-    assert "4 of 7 held-out test attacks (S=0.512)" in page and "results/batadal.md" in page
+    assert "4 of 7 held-out test attacks (S=0.512)" in page and "4 of 7 S=0.512" in page and "results/batadal.md" in page
     assert "5 of 7 held-out test attacks (S=0.625)" in _text(HTML["technology"])
+
+
+def test_site_upgrades_metrics_adaptive_competitors_walkthrough_and_seo():
+    tech = _text(HTML["technology"])
+    assert 'id="batadal"' in HTML["technology"] and "metrics-strip" in HTML["technology"]
+    assert "12 of 40" in tech and "3 of 40" in tech and "Modbus TCP register map" in tech
+    hw = _text(HTML["how-it-works"])
+    for vendor in ("Dragos", "Nozomi", "Claroty", "SIGA", "Sensaphone", "RACO"):
+        assert vendor in hw, vendor
+    assert 'class="walkthrough"' in HTML["demo"] and 'data-scen="two_witness_corroboration"' in HTML["demo"]
+    for name, text in HTML.items():
+        assert 'property="og:title"' in text and 'name="twitter:card"' in text, name
+    assert (SITE / "robots.txt").is_file() and (SITE / "sitemap.xml").is_file()
+    sm = (SITE / "sitemap.xml").read_text(encoding="utf-8")
+    for p in PAGES:
+        assert ("" if p == "index" else p + ".html") in sm
 
 
 def test_the_homepage_leads_with_incidents_we_address_and_pages_agree_with_each_other():

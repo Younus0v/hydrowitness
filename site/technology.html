@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Technology · HydroWitness</title>
 <meta name="description" content="Read-only by design. How the clock, the seven consistency rules and the trust engine work, how the Witness Node is secured, and what we tested.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HydroWitness">
+<meta property="og:title" content="Technology · HydroWitness">
+<meta property="og:description" content="Read-only by design. How the clock, the seven consistency rules and the trust engine work, how the Witness Node is secured, and what we tested.">
+<meta property="og:url" content="https://hydrowitness.vercel.app/technology.html">
+<meta property="og:image" content="https://hydrowitness.vercel.app/assets/img/dash_red.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Technology · HydroWitness">
+<meta name="twitter:description" content="Read-only by design. How the clock, the seven consistency rules and the trust engine work, how the Witness Node is secured, and what we tested.">
+<meta name="twitter:image" content="https://hydrowitness.vercel.app/assets/img/dash_red.webp">
 <meta name="theme-color" content="#F2F7F6">
 <link rel="icon" href="assets/img/favicon-64.png" type="image/png" sizes="64x64">
 <link rel="preload" href="assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -70,6 +80,47 @@
         <div class="node">Evidence log<small>hash-chained, tamper-evident</small></div>
       </div>
     </div>
+
+    <details class="deep-dive rv" style="margin-top:20px">
+      <summary>Read-only protocol input examples (Modbus TCP, OPC UA, Historian CSV, JSON snapshot)</summary>
+      <p class="fine" style="margin:0 0 14px">Every built-in reader only reads — Modbus TCP implements function codes 1–4 only and refuses any write code before sending a byte; OPC UA calls <code>read_value</code> only; Historian CSV opens the export file read-only. <b>Tested against simulated servers only, never a real PLC or utility historian.</b></p>
+      <div class="cols">
+        <div>
+          <p class="fine" style="margin:0 0 6px"><b>Modbus TCP register map</b> (FC 1–4 read-only)</p>
+          <pre class="code">{"type": "modbus_tcp", "host": "10.0.0.20", "port": 502,
+ "unit": 1, "poll_s": 5, "map": {
+  "tank_level_ft": {"fc": 3, "addr": 0, "type": "int16", "scale": 0.01},
+  "pressure_psi":  {"fc": 4, "addr": 0, "type": "uint16", "scale": 0.1},
+  "pumps": {"P1": {"status": {"fc": 1, "addr": 0}}}}}
+</pre>
+        </div>
+        <div>
+          <p class="fine" style="margin:0 0 6px"><b>OPC UA node map</b> (<code>read_value</code> only)</p>
+          <pre class="code">{"type": "opcua", "url": "opc.tcp://10.0.0.20:4840",
+ "nodes": {
+  "tank_level_ft": {"id": "ns=2;i=2", "scale": 0.01},
+  "pressure_psi": "ns=2;i=3",
+  "pumps": {"P1": {"status": "ns=2;i=5", "flow_gpm": "ns=2;i=6"}}}}
+</pre>
+        </div>
+        <div>
+          <p class="fine" style="margin:0 0 6px"><b>Historian CSV column map</b> (read-only poll)</p>
+          <pre class="code">{"type": "historian_csv", "path": "export.csv",
+ "time_format": "iso", "columns": {
+  "t": "Timestamp", "tank_level_ft": "Tank1_Level",
+  "pumps": {"P1": {"status": "P1_Run", "flow_gpm": "P1_Flow"}}}}
+</pre>
+        </div>
+        <div>
+          <p class="fine" style="margin:0 0 6px"><b>Direct JSON snapshot</b> (<code>POST /api/scada</code>)</p>
+          <pre class="code">{"t": 1800000120, "tank_level_ft": 21.4, "pressure_psi": 26.8,
+ "demand_gpm": 145.0,
+ "pump_status": {"P1": false, "P2": true},
+ "pump_flow_gpm": {"P1": 0.0, "P2": 181.2}}
+</pre>
+        </div>
+      </div>
+    </details>
   </div>
 </section>
 
@@ -146,6 +197,14 @@
       <p>Everything below ran on a simulated plant and simulated Witness Nodes. We say so up front because a simulation shows that the software behaves as designed. It doesn't show how a real pump sounds.</p>
     </div>
 
+    <div class="metrics-strip rv" role="region" aria-label="Headline simulation results">
+      <div class="m-cell"><b>0 / 446</b><span>false alarms in simulated healthy site-days</span></div>
+      <div class="m-cell"><b>210 / 210</b><span>simulated attack runs warned (no operator)</span></div>
+      <div class="m-cell"><b>310</b><span>randomized EPANET systems tested (4,320/4,320 bounds held)</span></div>
+      <div class="m-cell"><b>7 / 7</b><span>held-out BATADAL attacks caught w/ alarm panel (S=0.766)</span></div>
+    </div>
+    <p class="fine rv" style="margin:10px 0 28px">All four numbers come directly from our saved simulation and public-benchmark reports below. None is from a real water plant or real pump recording yet.</p>
+
     <div class="tbl-wrap rv">
       <table class="tbl">
         <caption>Attack drills. Median of five runs each, in seconds after the attack starts. The bars run from 0 to 200 seconds: green, then amber, then red.</caption>
@@ -155,46 +214,68 @@
           <tr><td>Replayed data</td><td class="num">none</td><td class="num">50 s</td><td class="hide-sm"><span class="bar" style="--a:25;--r:25" aria-hidden="true"></span></td></tr>
           <tr><td>Alarms off, remote access cut, pump cycles changed</td><td class="num">50 s</td><td class="num">80 s</td><td class="hide-sm"><span class="bar" style="--a:25;--r:40" aria-hidden="true"></span></td></tr>
           <tr><td>Power outage that looks like an attack</td><td class="num">20 s</td><td class="num">125 s</td><td class="hide-sm"><span class="bar" style="--a:10;--r:62.5" aria-hidden="true"></span></td></tr>
+          <tr><td>Dual-pump forgery (two witnesses corroborate)</td><td class="num">15 s</td><td class="num">20 s</td><td class="hide-sm"><span class="bar" style="--a:7.5;--r:10" aria-hidden="true"></span></td></tr>
           <tr><td>Pumps forced off behind a careful forgery</td><td class="num">20 s</td><td class="num">120 s, with an operator</td><td class="hide-sm"><span class="bar" style="--a:10;--r:60" aria-hidden="true"></span></td></tr>
           <tr><td>A valve closed out of sight</td><td class="num">180 s</td><td class="num">never, by design</td><td class="hide-sm"><span class="bar" style="--a:90;--r:999" aria-hidden="true"></span></td></tr>
         </tbody>
       </table>
     </div>
-    <p class="fine rv">With the forgery, red happens when a person reads the pump. With the hidden valve, only customer calls notice it, and customer reports can't turn the light red on their own, so a flood of calls can't be used to fake an emergency.</p>
+    <p class="fine rv">With the single-pump forgery, one Witness Node raises amber and red waits for a person to look at the pump. When two independent Witness Nodes both contradict SCADA (dual-pump forgery), they corroborate each other into red automatically. With the hidden valve, only customer calls notice it, and customer reports can't turn the light red on their own, so a flood of calls can't be used to fake an emergency.</p>
 
     <div class="rv" style="margin-top:44px" id="alarm-panel">
       <h3>Against a plain alarm panel</h3>
-      <p>An ordinary alarm panel believes the screen. It raises an alarm when the tank is low (below 15 ft here), when the pressure is low (below 20 psi), or when no data has arrived for 120 seconds. We ran it beside HydroWitness on the same simulated attacks. We also gave it a more generous second version that alarms when the readings stop changing for 300 seconds, so the comparison can't be said to hand it a weak hand.</p>
+      <p>An ordinary alarm panel believes the screen. It raises an alarm when the tank is low (below 15 ft here), when the pressure is low (below 20 psi), or when no data has arrived for 120 seconds. We ran it beside HydroWitness on the same simulated attacks across 3 small-utility plant profiles (elevated tower, rapid-cycling small tank, and ground storage + booster station). We also gave it a more generous second version that alarms when the readings stop changing for 300 seconds, so the comparison can't be said to hand it a weak hand.</p>
     </div>
     <div class="tbl-wrap rv">
       <table class="tbl">
-        <caption>Nobody walks to the pump. 20 runs per row (10 seeds on each of two tank sizes), 60 minutes allowed after the attack starts. Each cell is how many runs raised anything, with the median seconds after the attack began.</caption>
-        <thead><tr><th scope="col">Attack</th><th scope="col">HydroWitness</th><th scope="col">Plain alarm panel</th><th scope="col">Alarm panel plus flat-line check</th></tr></thead>
+        <caption>Nobody walks to the pump. 30 runs per row (10 seeds on each of 3 plant profiles), 60 minutes allowed after the attack starts. Each cell is how many runs raised anything, with the median seconds after the attack began.</caption>
+        <thead><tr><th scope="col">Attack</th><th scope="col" class="hl">HydroWitness</th><th scope="col">Plain alarm panel</th><th scope="col">Alarm panel plus flat-line check</th></tr></thead>
         <tbody>
-          <tr><td>Frozen screen</td><td class="num">20 of 20, median 65 s<br><span class="fine">red in 95 s</span></td><td class="num">none of 20</td><td class="num">20 of 20, median 300 s</td></tr>
-          <tr><td>Replayed data</td><td class="num">20 of 20, median 50 s<br><span class="fine">red in 50 s</span></td><td class="num">none of 20</td><td class="num">20 of 20, median 2100 s</td></tr>
-          <tr><td>Alarms off, remote access cut, pump cycles changed</td><td class="num">20 of 20, median 50 s<br><span class="fine">red in 80 s</span></td><td class="num">20 of 20, median 125 s</td><td class="num">20 of 20, median 125 s</td></tr>
-          <tr><td>Power outage that looks like an attack</td><td class="num">20 of 20, median 20 s<br><span class="fine">red in 125 s</span></td><td class="num">20 of 20, median 125 s</td><td class="num">20 of 20, median 125 s</td></tr>
-          <tr><td>Pumps forced off behind a careful forgery</td><td class="num">20 of 20, median 20 s<br><span class="fine">no red</span></td><td class="num">none of 20</td><td class="num">none of 20</td></tr>
-          <tr><td>A valve closed out of sight</td><td class="num">20 of 20, median 180 s<br><span class="fine">no red</span></td><td class="num">none of 20</td><td class="num">none of 20</td></tr>
+          <tr><td>Frozen screen</td><td class="num hl">30 of 30, median 65 s<br><span class="fine">red in 95 s</span></td><td class="num">none of 30</td><td class="num">30 of 30, median 300 s</td></tr>
+          <tr><td>Replayed data</td><td class="num hl">30 of 30, median 50 s<br><span class="fine">red in 50 s</span></td><td class="num">none of 30</td><td class="num">30 of 30, median 2100 s</td></tr>
+          <tr><td>Alarms off, remote access cut, pump cycles changed</td><td class="num hl">30 of 30, median 50 s<br><span class="fine">red in 80 s</span></td><td class="num">30 of 30, median 125 s</td><td class="num">30 of 30, median 125 s</td></tr>
+          <tr><td>Power outage that looks like an attack</td><td class="num hl">30 of 30, median 20 s<br><span class="fine">red in 125 s</span></td><td class="num">30 of 30, median 125 s</td><td class="num">30 of 30, median 125 s</td></tr>
+          <tr><td>Dual-pump forgery (two witnesses corroborate)</td><td class="num hl">30 of 30, median 15 s<br><span class="fine">red in 20 s</span></td><td class="num">none of 30</td><td class="num">none of 30</td></tr>
+          <tr><td>Pumps forced off behind a careful forgery</td><td class="num hl">30 of 30, median 20 s<br><span class="fine">no red</span></td><td class="num">none of 30</td><td class="num">none of 30</td></tr>
+          <tr><td>A valve closed out of sight</td><td class="num hl">30 of 30, median 180 s<br><span class="fine">no red</span></td><td class="num">none of 30</td><td class="num">none of 30</td></tr>
         </tbody>
       </table>
     </div>
     <ul class="list rv" style="margin-top:20px">
-      <li>Across the 120 runs where nobody walks to the pump, HydroWitness raised a warning in 120. The plain alarm panel raised an alarm in 40, and the panel with the flat-line check in 80.</li>
-      <li>On a healthy simulated plant, 24 site-days across two tank sizes, with pumps really starting or stopping 67 times: HydroWitness raised 0 false warnings, the plain alarm panel 0, and the panel with the flat-line check 0.</li>
-      <li>In 2,688 scored countdown checks, the worst-case figure was never later than the simulated plant's true time. The expected-case figure was never later than the true time, and early in 85 (cautious, by design) and close in 2,603. It said "estimate unavailable" in 0 of 3,168 checks. Closed-valve runs are not scored, because the simulation does not work out the pressure beyond a valve.</li>
+      <li>Across the 210 runs where nobody walks to the pump, HydroWitness raised a warning in 210. The plain alarm panel raised an alarm in 60, and the panel with the flat-line check in 120.</li>
+      <li>On a healthy simulated plant, 36 site-days across three plant profiles, with pumps really starting or stopping 103 times: HydroWitness raised 0 false warnings, the plain alarm panel 0, and the panel with the flat-line check 0.</li>
+      <li>In 4,752 scored countdown checks, the worst-case figure was never later than the simulated plant's true time. The expected-case figure was never later than the true time, and early in 182 (cautious, by design) and close in 4,570. It said "estimate unavailable" in 0 of 5,472 checks. Closed-valve runs are not scored, because the simulation does not work out the pressure beyond a valve.</li>
       <li>When we jam the witnesses as well, HydroWitness still warns (10 of 10, median 30 s), but only because a Witness Node went silent. It cannot tell what the pumps are doing, so it reaches red in 0 of 10 runs with a forged screen, and in 10 of 10 when the screen replays old data (the repeated sequence gives it away).</li>
     </ul>
     <p class="fine rv">The plain panel does well where the screen goes dark, because a missing signal is something it was built to notice. It sees nothing on a frozen screen, a replay or a forgery until the tank itself falls low, and a forged screen never shows that. On the replay, the flat-line check fires only because our simulated attacker's recording runs out after 30 minutes and the screen then freezes. A replay that kept going would not trigger it. All of this is a simulation: the plant, the attacks and the Witness Nodes are simulated, and the nodes' error rates are our assumptions, not measurements. The settings, every run and how to repeat them are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/evaluation.md"><code>results/evaluation.md</code></a> in the repository.</p>
+
+    <div class="rv" style="margin-top:44px" id="batadal">
+      <h3>Public third-party water-cyberattack benchmark (BATADAL)</h3>
+      <p>To test against attacks we did not write, we ran HydroWitness's consistency rules on all three official BATADAL C-Town datasets (Taormina et al., 2018), calibrated strictly on the 365 clean days of Dataset 03 with the held-out test set untouched until final scoring. Because BATADAL contains SCADA telemetry only (no physical Witness Nodes, no operator readings, and no demand meters), only 5 of our 7 rules run.</p>
+    </div>
+    <div class="tbl-wrap rv">
+      <table class="tbl">
+        <caption>Official BATADAL metrics (attacks detected, combined score S, and false-positive hours). C-Town is itself a hydraulic simulation and includes no physical Witness Nodes.</caption>
+        <thead><tr><th scope="col">Dataset</th><th scope="col" class="hl">HydroWitness (SCADA rules only)</th><th scope="col">Plain alarm panel</th><th scope="col" class="hl">HydroWitness + alarm panel</th></tr></thead>
+        <tbody>
+          <tr><td>Dataset 03 (365 clean days)</td><td class="num hl">0 FP<br><span class="fine">in 8,761 normal h</span></td><td class="num">0 FP<br><span class="fine">in 8,761 normal h</span></td><td class="num hl">0 FP<br><span class="fine">in 8,761 normal h</span></td></tr>
+          <tr><td>Dataset 04 (7 development attacks)</td><td class="num hl">6 of 7<br><span class="fine">S=0.622 · 1 FP h</span></td><td class="num">7 of 7<br><span class="fine">S=0.551 · 5 FP h</span></td><td class="num hl">7 of 7<br><span class="fine">S=0.816 · 5 FP h</span></td></tr>
+          <tr><td>Held-out test (7 unseen attacks)</td><td class="num hl">5 of 7<br><span class="fine">S=0.625 · 1 FP h</span></td><td class="num">7 of 7<br><span class="fine">S=0.633 · 3 FP h</span></td><td class="num hl">7 of 7<br><span class="fine">S=0.766 · 3 FP h</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout-box rv">
+      <p>Real blind spot caught and fixed on BATADAL: Initial BATADAL dataset04 run found that ConsistencyChecker._observe_replay checked only the joint (tank_level, pressure, demand) tuple, so partial-channel tank-level replays (Attacks 1, 2, 6, 7) slipped past while downstream pressure stayed live. Adding a single-channel non-trivial tank-level replay check (&gt;= 0.5 ft travel, &gt;= 5 distinct readings) raised dataset04 detection from 3 of 7 (TPR 10.0%) to 6 of 7 (TPR 46.5%) with 0 false positives across 365 clean days in dataset03. (Dataset 04: 3 of 7, S=0.354 → 6 of 7, S=0.622). Full breakdown, rules fired, misses and dataset SHA-256 checksums are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/batadal.md"><code>results/batadal.md</code></a>.</p>
+    </div>
 
     <div class="rv" style="margin-top:36px" id="how-sure">
         <h3>How sure are we?</h3>
         <p>A count like "0 of 200" is not a rate. Each number below comes with an exact 95% interval, computed from the saved results, and says what it does not cover. The intervals cover sampling luck inside the simulation only. They do not cover the gap between a simulated plant and a real one.</p>
         <ul class="list">
           <li>The clock against EPANET: on 200 randomized systems inside the clock&#x27;s stated assumptions, its worst case promised more time than the simulator&#x27;s truth in 0 of them. A sample of 200 cannot prove the rate is zero: the honest statement is that it is below 1.8% with 95% confidence.</li>
-          <li>Attack runs with nobody walking to the pump: HydroWitness warned in 120 of 120 (95% interval 97.0% to 100.0%); the plain alarm panel in 40 of 120 (95% interval 25.0% to 42.5%); the panel with a flat-line check in 80 of 120 (95% interval 57.5% to 75.0%). Each scenario is one plant and one attack script we wrote, run on different noise seeds, so these runs are less independent than the count suggests, and an attacker we did not think of is not in them.</li>
-          <li>False alarms: on 434 simulated healthy site-days (400 of them in a long study on seeds the tuning never saw, half on a 30 ft tank that cycles its pumps hard), HydroWitness raised 0 false amber and 0 false red. That rules out a false warning more often than about once in 118 site-days, and no further. A real plant has noise this simulation does not.</li>
+          <li>Adaptive worst-case demand fitting: when real demand exceeds the configured peak and 5-minute tank readings keep arriving, fitting the observed tank drawdown cut unsafe cases among those 40 stressed EPANET systems from 12 of 40 down to 3 of 40 (95% interval 1.6% to 20.4%). With only a single stale reading (no recent fall to fit), 8 of 40 stay unsafe.</li>
+          <li>Attack runs with nobody walking to the pump: HydroWitness warned in 210 of 210 (95% interval 98.3% to 100.0%); the plain alarm panel in 60 of 210 (95% interval 22.6% to 35.2%); the panel with a flat-line check in 120 of 210 (95% interval 50.2% to 63.9%). Each scenario is one plant and one attack script we wrote, run on different noise seeds, so these runs are less independent than the count suggests, and an attacker we did not think of is not in them.</li>
+          <li>False alarms: on 446 simulated healthy site-days (400 of them in a long study on seeds the tuning never saw, half on a 30 ft tank that cycles its pumps hard), HydroWitness raised 0 false amber and 0 false red. That rules out a false warning more often than about once in 121 site-days, and no further. A real plant has noise this simulation does not.</li>
           <li>Setup errors: if the elevations typed at setup are off by the amounts we assumed (our assumptions, not measurements), about 10% of sites would start with a worst case that promises more time than the truth. A setup allowance of 2 ft cuts that to 3.5% and 4 ft to 1.0%, at the price of a shorter countdown. That is why the setup asks for elevations to be checked twice.</li>
           <li>Public water-cyberattack benchmark (BATADAL, SCADA-only — no Witness Nodes in the dataset): 0 false alarms in 365 clean days; HydroWitness&#x27;s consistency rules alone caught 6 of 7 development attacks (S=0.622) and 5 of 7 held-out test attacks (S=0.625); paired with a plain tank/pressure alarm panel, 7 of 7 held-out attacks (S=0.766, 3 FP hours in 1682 normal hours). C-Town is itself a simulation, and BATADAL does not exercise the physical Witness Node. Full breakdown, rules fired, misses and input checksums are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/batadal.md"><code>results/batadal.md</code></a>.</li>
           <li>We also listed what we have not shown: no recorded real-pump test, no real SCADA connection, no operator interviews or independent review yet. The list, with how each item would be closed, is in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/LIMITATIONS.md"><code>docs/LIMITATIONS.md</code></a>, and the claim-by-claim evidence is in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/VALIDATION_MATRIX.md"><code>docs/VALIDATION_MATRIX.md</code></a>.</li>
@@ -204,7 +285,7 @@
     <div class="rv" style="margin-top:36px">
         <h3>Also tested</h3>
         <ul class="list">
-          <li>587 automated tests pass, covering the clock, the rules, the trust light, message signing, the log, the BATADAL runner and the dashboard.</li>
+          <li>598 automated tests pass, covering the clock, the rules, the trust light, message signing, the log, the BATADAL runner and the dashboard.</li>
           <li>The clock was checked against the EPANET hydraulic simulator on 310 randomized systems. Its worst case was never later than the true time in normal conditions. If real demand is far above the configured peak, it can be late (8 of 40 stress cases), so the dashboard states the demand it assumes.</li>
           <li>Private alert delivery, wrong-token rejection, real server stop/restart outage queuing with delayed retry, and unacknowledged-RED escalation were verified live against a real private <code>ntfy</code> v2.38.4 server (<code>results/ntfy_live.md</code>). The Emergency view opens by itself while an alert is waiting or the server can't be reached. A Witness Node that loses the server buffers signed events in a local ring buffer and backfills them on reconnect (host-tested; physical ESP32 flash test pending).</li>
           <li>Automated fuzz testing (thousands of random and hostile inputs against the countdown, the trust light and the web interface) found two real defects that ordinary tests had missed: an absurdly large tank level crashed the display text, and a malformed request body caused a server error. Both are fixed, and tests guard them.</li>

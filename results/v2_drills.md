@@ -14,6 +14,8 @@
 | Valve closed out of sight | yes | 5/5 | 0/5 | 180 s / 180 s | - / - | {'amber': 5} | 0 |
 | Power outage that looks like an attack | no | 5/5 | 5/5 | 20 s / 30 s | 125 s / 125 s | {'red': 5} | 0 |
 | Power outage that looks like an attack | yes | 5/5 | 5/5 | 20 s / 30 s | 125 s / 125 s | {'red': 5} | 0 |
+| Dual-pump forgery (two witnesses corroborate) | no | 4/5 | 5/5 | 15 s / 15 s | 20 s / 30 s | {'red': 5} | 0 |
+| Dual-pump forgery (two witnesses corroborate) | yes | 4/5 | 5/5 | 15 s / 15 s | 20 s / 30 s | {'red': 5} | 0 |
 
 Normal operation, full system with two nodes: 10 site-days, 0 false amber, 0 false red, while the pumps really started or stopped 33 times. The nodes sent 785 state-change messages, most of them brief 'unsure' blips from their modelled sensor noise.
 Consistency rules alone: 20 site-days, 0 false rule episodes .

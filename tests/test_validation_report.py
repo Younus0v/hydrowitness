@@ -5,10 +5,11 @@ from hydrowitness.sim import validation_report as R
 
 def test_report_covers_every_scenario_with_and_without_an_operator():
     d = R.drills(seeds=1, after_attack_s=300.0)
-    assert len(d) == 12
-    # the screen-lies scenarios reach red on their own; the careful forgery and the hidden valve do not (honest limits)
+    assert len(d) == 14
+    # the screen-lies and two-witness scenarios reach red on their own; single-pump forgery and hidden valve stay amber
     assert d["frozen_screen|no operator"]["reached_red"] == 1
     assert d["colorado_style|no operator"]["reached_red"] == 1
+    assert d["two_witness_corroboration|no operator"]["reached_red"] == 1
     assert d["forced_off_spoofed|no operator"]["reached_red"] == 0 and d["forced_off_spoofed|no operator"]["reached_amber"] == 1
     assert d["hidden_valve_closure|no operator"]["reached_red"] == 0
     assert all(v["false_alarms_before_attack"] == 0 for v in d.values())

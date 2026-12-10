@@ -29,6 +29,7 @@ BATADAL = ROOT / "results" / "batadal.json"
 
 # The team's public contact address. To change it, edit this line, then run `python tools/build_site.py`.
 EMAIL = "hydrowitness@gmail.com"
+SITE_URL = "https://hydrowitness.vercel.app"
 
 PAGES = [  # file, menu label
     ("index.html", "Home"),
@@ -45,6 +46,7 @@ ROWS = [
     ("Replayed data", "replay|no operator"),
     ("Alarms off, remote access cut, pump cycles changed", "colorado_style|no operator"),
     ("Power outage that looks like an attack", "power_loss_lookalike|no operator"),
+    ("Dual-pump forgery (two witnesses corroborate)", "two_witness_corroboration|no operator"),
     ("Pumps forced off behind a careful forgery", "forced_off_spoofed|operator"),
     ("A valve closed out of sight", "hidden_valve_closure|no operator"),
 ]
@@ -77,6 +79,7 @@ EVAL_ROWS = [
     ("Replayed data", "replay|no operator"),
     ("Alarms off, remote access cut, pump cycles changed", "colorado_style|no operator"),
     ("Power outage that looks like an attack", "power_loss_lookalike|no operator"),
+    ("Dual-pump forgery (two witnesses corroborate)", "two_witness_corroboration|no operator"),
     ("Pumps forced off behind a careful forgery", "forced_off_spoofed|no operator"),
     ("A valve closed out of sight", "hidden_valve_closure|no operator"),
 ]
@@ -106,7 +109,7 @@ def evaluation_fields() -> dict[str, str]:
         d = s["attacks"][key]["detection"]
         red = d["hydrowitness_red"]
         red_txt = "no red" if not red["detected"] else f"red in {_secs(red['median_s'])}"
-        rows.append(f'<tr><td>{html.escape(label)}</td><td class="num">{_got(d["hydrowitness_warned"])}<br><span class="fine">{red_txt}</span></td>'
+        rows.append(f'<tr><td>{html.escape(label)}</td><td class="num hl">{_got(d["hydrowitness_warned"])}<br><span class="fine">{red_txt}</span></td>'
                     f'<td class="num">{_got(d["alarm"])}</td><td class="num">{_got(d["alarm_flatline"])}</td></tr>')
     t = s["totals"]
     n_runs = t["attack_runs_without_operator"]
@@ -116,7 +119,9 @@ def evaluation_fields() -> dict[str, str]:
               f"raised an alarm in {al_hit}, and the panel with the flat-line check in {fl_hit}.")
     n = s["normal_operation"]
     hw_false = n["hydrowitness_false_amber"] + n["hydrowitness_false_red"]
-    false = (f"On a healthy simulated plant, {n['site_days']:g} site-days across two tank sizes, with pumps really starting or stopping "
+    n_plants = len(c.get("normal", {}).get("plants") or ("demo", "small"))
+    plant_word = {2: "two plant profiles", 3: "three plant profiles"}.get(n_plants, f"{n_plants} plant profiles")
+    false = (f"On a healthy simulated plant, {n['site_days']:g} site-days across {plant_word}, with pumps really starting or stopping "
              f"{n['pump_state_changes']} times: HydroWitness raised {hw_false} false warnings, the plain alarm panel {n['alarm_false']}, and the panel with "
              f"the flat-line check {n['alarm_flatline_false']}.")
     k = _sum_countdown(t["countdown"], n["countdown"])
@@ -137,10 +142,46 @@ def evaluation_fields() -> dict[str, str]:
         "EVAL_TABLE": "\n          ".join(rows), "EVAL_MISSED_TEXT": html.escape(missed), "EVAL_FALSE_TEXT": html.escape(false),
         "EVAL_COUNTDOWN_TEXT": html.escape(countdown, quote=False), "EVAL_FAILURE_TEXT": html.escape(failure),
         "EVAL_RUNS_PER_ROW": str(s["attacks"][EVAL_ROWS[0][1]]["detection"]["runs"]),
+        "EVAL_PLANTS": str(len(c.get("attack_plants") or ("demo", "small"))),
         "EVAL_SEEDS": str(len(c["seeds"])), "EVAL_HORIZON_MIN": f"{c['attack_horizon_s'] / 60:g}",
+        "EVAL_ATTACK_TOTAL": str(n_runs), "EVAL_HW_HIT": str(hw_hit), "EVAL_ALARM_HIT": str(al_hit),
         "EVAL_LOW_LEVEL_FT": f"{c['alarm_panel']['low_level_ft']:g}", "EVAL_LOW_PSI": f"{c['alarm_panel']['low_pressure_psi']:g}",
         "EVAL_NO_DATA_S": f"{c['alarm_panel']['no_data_after_s']:g}", "EVAL_FLAT_S": f"{c['alarm_panel']['flat_line_after_s']:g}",
     }
+
+
+def _batadal_cell(split: dict, is_normal: bool) -> str:
+    if is_normal:
+        return f"{split['fp']} FP<br><span class=\"fine\">in {split['normal_hours']:,} normal h</span>"
+    s_txt = f"S={split['s_total']:.3f}" if split.get("s_total") is not None else "S=n/a"
+    return (f"{split['attacks_detected']} of {split['attacks_total']}<br>"
+            f"<span class=\"fine\">{s_txt} · {split['fp']} FP h</span>")
+
+
+def batadal_fields() -> dict[str, str]:
+    raw = json.loads(BATADAL.read_text(encoding="utf-8"))
+    sys_ = raw["systems"]
+    splits = [
+        ("Dataset 03 (365 clean days)", "dataset03_normal", True),
+        ("Dataset 04 (7 development attacks)", "dataset04_dev", False),
+        ("Held-out test (7 unseen attacks)", "test_heldout", False),
+    ]
+    rows = []
+    for label, key, is_norm in splits:
+        rows.append(
+            f'<tr><td>{html.escape(label)}</td>'
+            f'<td class="num hl">{_batadal_cell(sys_["hydrowitness_scada_only"][key], is_norm)}</td>'
+            f'<td class="num">{_batadal_cell(sys_["alarm_panel"][key], is_norm)}</td>'
+            f'<td class="num hl">{_batadal_cell(sys_["hydrowitness_plus_alarm_panel"][key], is_norm)}</td></tr>'
+        )
+    df = raw["defect_found_and_fixed"]
+    before, after = df["dataset04_before"], df["dataset04_after"]
+    defect = (
+        f"Real blind spot caught and fixed on BATADAL: {df['summary']} "
+        f"(Dataset 04: {before['attacks_detected']} of {before['attacks_total']}, S={before['s_total']:.3f} → "
+        f"{after['attacks_detected']} of {after['attacks_total']}, S={after['s_total']:.3f})."
+    )
+    return {"BATADAL_TABLE": "\n          ".join(rows), "BATADAL_DEFECT": html.escape(defect)}
 
 
 def _ci_text(c: dict) -> str:
@@ -188,8 +229,27 @@ def rigor_fields() -> dict[str, str]:
                f"paired with a plain tank/pressure alarm panel, {bcomb['attacks_detected']} of {bcomb['attacks_total']} held-out attacks "
                f"(S={bcomb['s_total']:.3f}, {bcomb['fp']} FP hours in {bcomb['normal_hours']} normal hours). "
                f"C-Town is itself a simulation, and BATADAL does not exercise the physical Witness Node.")
+    ad = st["v1_clock_vs_epanet"].get("adaptive_stress_demand")
+    sd_stale = st["v1_clock_vs_epanet"]["families"]["stress_demand"]["unsafe"]
+    if ad:
+        pk, ap = ad["peak_only_unsafe"], ad["adaptive_unsafe"]
+        adaptive = (f"Adaptive worst-case demand fitting: when real demand exceeds the configured peak and 5-minute tank readings keep arriving, "
+                    f"fitting the observed tank drawdown cut unsafe cases among those {ap['n']} stressed EPANET systems from {pk['k']} of {pk['n']} "
+                    f"down to {_ci_text(ap)}. With only a single stale reading (no recent fall to fit), {sd_stale['k']} of {sd_stale['n']} stay unsafe.")
+    else:
+        adaptive = f"With only a single reading under extreme demand above configured peak, {sd_stale['k']} of {sd_stale['n']} stressed systems are unsafe."
+    v1_total = sum(f["unsafe"]["n"] for f in st["v1_clock_vs_epanet"]["families"].values())
+    cd_scored = st["countdown"]["checkpoints_scored"]
+    cd_bad = st["countdown"]["bound_failures_checkpoint"]["k"]
+    metrics_strip = "\n      ".join([
+        f'<div class="m-cell"><b>{fa["false_amber"] + fa["false_red"]} / {fa["site_days"]:g}</b><span>false alarms in simulated healthy site-days</span></div>',
+        f'<div class="m-cell"><b>{hw["k"]} / {hw["n"]}</b><span>simulated attack runs warned (no operator)</span></div>',
+        f'<div class="m-cell"><b>{v1_total}</b><span>randomized EPANET systems tested ({cd_scored - cd_bad:,}/{cd_scored:,} bounds held)</span></div>',
+        f'<div class="m-cell"><b>{bcomb["attacks_detected"]} / {bcomb["attacks_total"]}</b><span>held-out BATADAL attacks caught w/ alarm panel (S={bcomb["s_total"]:.3f})</span></div>',
+    ])
     return {"RIGOR_V1": html.escape(v1), "RIGOR_ATTACKS": html.escape(attacks), "RIGOR_FALSE": html.escape(false),
-            "RIGOR_FALSE_SHORT": html.escape(short), "RIGOR_SETUP": html.escape(setup), "RIGOR_BATADAL": html.escape(batadal)}
+            "RIGOR_FALSE_SHORT": html.escape(short), "RIGOR_SETUP": html.escape(setup), "RIGOR_BATADAL": html.escape(batadal),
+            "RIGOR_ADAPTIVE": html.escape(adaptive), "METRICS_STRIP": metrics_strip}
 
 
 def hardware_status() -> str:
@@ -230,15 +290,17 @@ def foot_links() -> str:
 
 def build() -> dict[str, str]:
     layout = (SRC / "_layout.html").read_text(encoding="utf-8")
-    EVAL, HW_STATUS = {**evaluation_fields(), **rigor_fields()}, hardware_status()
+    EVAL, HW_STATUS = {**evaluation_fields(), **batadal_fields(), **rigor_fields()}, hardware_status()
     out: dict[str, str] = {}
     for file, _ in PAGES:
         meta, body = parse((SRC / file).read_text(encoding="utf-8"))
         scripts = "".join(f'\n<script src="{s.strip()}"></script>' for s in meta.get("scripts", "").split(",") if s.strip())
+        og_url = SITE_URL + ("/" if file == "index.html" else "/" + file)
         page = layout
         for key, value in {
             "TITLE": html.escape(meta["title"], quote=False),
             "DESCRIPTION": html.escape(meta["description"]),
+            "OG_URL": og_url,
             "NAV": nav(file),
             "FOOT_LINKS": foot_links(),
             "SCRIPTS": scripts,

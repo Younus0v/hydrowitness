@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   var frame = document.getElementById("app"), full = document.getElementById("full"), op = document.getElementById("op");
+  var label = document.getElementById("frame-label");
   var chips = document.querySelectorAll("#chips [data-scen]");
   if (!frame || !op) return;
   var scen = "frozen_screen";
@@ -10,7 +11,11 @@
     var url = "demo/app.html?scenario=" + encodeURIComponent(scen) + (op.checked ? "&op=1" : "");
     frame.src = url;
     full.href = url;
-    Array.prototype.forEach.call(chips, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-scen") === scen)); });
+    Array.prototype.forEach.call(chips, function (b) {
+      var active = b.getAttribute("data-scen") === scen;
+      b.setAttribute("aria-pressed", String(active));
+      if (active && label) label.textContent = b.textContent + (op.checked ? " (+ scripted operator)" : "");
+    });
   }
   Array.prototype.forEach.call(chips, function (b) {
     b.addEventListener("click", function () { scen = b.getAttribute("data-scen"); go(); });
@@ -29,9 +34,9 @@
       if (Math.abs(h - lastH) > 1) { lastH = h; frame.style.height = h + "px"; }
     } catch (e) { /* if it cannot be measured, the stylesheet's height stays */ }
   }
-  // Measure on the next frame, outside the observer's own callback. Resizing the frame from inside the callback is what makes
-  // a browser report "ResizeObserver loop completed with undelivered notifications".
-  function fit() { if (!queued) queued = window.requestAnimationFrame(measure); }
+  // Measure in the next task, outside ResizeObserver's paint cycle, so resizing the iframe never triggers
+  // "ResizeObserver loop completed with undelivered notifications".
+  function fit() { if (!queued) queued = window.setTimeout(measure, 16); }
   frame.addEventListener("load", function () {
     fit();
     try {

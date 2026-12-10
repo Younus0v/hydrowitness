@@ -60,7 +60,7 @@ description: HydroWitness reads what the plant says and what the pumps do, compa
       <h2>4. A small box that listens to the pump.</h2>
       <p>The Witness Node clamps onto a pump motor. An accelerometer and a microphone tell it whether the pump is running. At install it learns that pump's own signature in a short calibration, with the pump off and then on.</p>
       <p>It reports on or off to the server in a signed message that can't be forged or replayed. It has no pressure sensor and no connection to the plant.</p>
-      <p>It is built from off-the-shelf parts: an ESP32 board, an MPU6050 accelerometer, an INMP441 microphone, a button, three lights and a buzzer.</p>
+      <p>It is built from off-the-shelf parts: an ESP32 board, an MPU6050 accelerometer, a GY-SPH0645LM4H (or INMP441) microphone, a button, three lights and a buzzer.</p>
     </div>
     <figure class="fig rv" style="margin-top:32px">
       <img src="assets/img/witness_node.webp" width="1232" height="550" loading="lazy" decoding="async" alt="Two illustrations. Left: a pump motor with a small box clamped to its bare metal body by a hose clamp, with a microphone port on the box, three lights and a button on its lid, and a 5 volt USB adapter in a wall socket. Right: the inside of the box with the ESP32 board, the GY-521 accelerometer and the INMP441 microphone wired to it, three LEDs with resistors, a button, a buzzer and a transistor.">
@@ -83,7 +83,7 @@ description: HydroWitness reads what the plant says and what the pumps do, compa
     <div class="night rv" style="margin-top:28px">
       <div class="head" style="margin-bottom:24px">
         <h2>Drill Mode: practise before it matters.</h2>
-        <p>Six attack drills run against the real engines on a simulated plant, so a team can watch what each one looks like and rehearse what to do. You can run them in your browser.</p>
+        <p>Seven attack drills run against the real engines on a simulated plant, so a team can watch what each one looks like and rehearse what to do. You can run them in your browser.</p>
       </div>
       <div class="cta"><a class="btn on-night" href="demo.html">Open the demo</a></div>
     </div>
@@ -110,6 +110,54 @@ description: HydroWitness reads what the plant says and what the pumps do, compa
         </tbody>
       </table>
     </div>
+    <div class="rv" style="margin-top:36px">
+      <h3>How HydroWitness compares to OT security and plant monitors</h3>
+      <p class="fine" style="margin:0 0 14px">Every vendor price below is either published or marked <b>Quote needed</b> (no number is guessed). HydroWitness figures are targets and simulated results, never field measurements. Full vendor sources are in <code>docs/COMPETITORS.md</code>.</p>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <caption>Sourced comparison across OT network monitors, Level-0 electrical monitors, cellular alarm dialers, and HydroWitness.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Dimension</th>
+              <th scope="col" class="hl">HydroWitness (target)</th>
+              <th scope="col">Network OT monitors (Dragos, Nozomi, Claroty)</th>
+              <th scope="col">Level-0 signal monitor (SIGA)</th>
+              <th scope="col">Cellular alarm dialers (Sensaphone, RACO)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Hardware / entry cost</td>
+              <td class="hl">Node parts about $19–$40 (projected, no receipts yet) + any PC; target $199/node (untested)</td>
+              <td>Quote needed (Dragos Community Defense waives software for eligible utilities; hardware not published)</td>
+              <td>Quote needed (industrial PC + DAQ)</td>
+              <td>$1,616.95 + $299.40/yr (Sensaphone); $2,495 (RACO)</td>
+            </tr>
+            <tr>
+              <td>Control cabinet or network tap needed?</td>
+              <td class="hl">No — clamps onto the outside of the pump motor</td>
+              <td>Yes — switch mirror port (SPAN) or network tap</td>
+              <td>Yes — electrical taps inside the control cabinet</td>
+              <td>Yes — wired into plant control signals</td>
+            </tr>
+            <tr>
+              <td>Detects forged SCADA pump status?</td>
+              <td class="hl">Yes in simulation ({{EVAL_HW_HIT}}/{{EVAL_ATTACK_TOTAL}} attack runs vs. {{EVAL_ALARM_HIT}}/{{EVAL_ATTACK_TOTAL}} plain alarm panel)</td>
+              <td>Not its purpose (watches network traffic, not physical pumps)</td>
+              <td>Likely yes (not tested by us)</td>
+              <td>No — believes the wired/SCADA signal</td>
+            </tr>
+            <tr>
+              <td>Tested on real plants?</td>
+              <td class="hl"><b>No</b> (simulation + ESP32 bench boot only; real-pump test next)</td>
+              <td>Vendor claims (not checked by us)</td>
+              <td>Vendor claims (not checked by us)</td>
+              <td>Yes (mature commercial products)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
     <div class="cols" style="margin-top:36px">
       <div class="rv">
         <h3>What a small system can buy today</h3>
@@ -122,7 +170,7 @@ description: HydroWitness reads what the plant says and what the pumps do, compa
       </div>
       <div class="rv">
         <h3>How a town would pay, and what it could save</h3>
-        <p>At $199, a node is small enough for many towns to buy on a purchase card without a bidding process. Limits differ from town to town, and we have not checked any yet.</p>
+        <p>At $199, a node sits well below typical municipal micro-purchase and purchase-card thresholds — across five published US town and water-district policies we checked (<code>docs/PROCUREMENT_THRESHOLDS.md</code>), single-purchase limits without formal quotes ranged from $1,000 to $10,000. Limits still differ from town to town.</p>
         <p>An illustration, not a result: if a warning got someone to a pump in time to avoid replacing it, and that replacement costs $8,000 or more (our assumption), the saving would cover a starter pack of three nodes ($597) more than ten times over.</p>
       </div>
     </div>

@@ -115,7 +115,7 @@ def test_a_different_seed_is_actually_a_different_run():
     assert a["checks"] != b["checks"]
 
 
-@pytest.mark.parametrize("sid", ["frozen_screen", "forced_off_spoofed", "colorado_style", "replay", "power_loss_lookalike"])
+@pytest.mark.parametrize("sid", ["frozen_screen", "forced_off_spoofed", "colorado_style", "replay", "power_loss_lookalike", "two_witness_corroboration"])
 def test_hydrowitness_times_here_are_the_saved_v2_drill_times(sid):
     """The evaluation drives the same drills, so its detection times are the ones saved in results/v2_drills.json."""
     r = E.run_attack(sid, 1, False, horizon_s=900.0, check_every_s=900.0)
@@ -181,20 +181,21 @@ def test_committed_config_writes_down_every_setting_and_the_limits(committed):
 def test_committed_summary_counts_add_up_from_its_own_runs(committed):
     runs = committed["runs"]["attacks"]
     s = committed["summary"]
-    assert s["totals"]["attack_runs"] == len(runs) == 6 * 2 * 2 * len(committed["config"]["seeds"])
+    assert s["totals"]["attack_runs"] == len(runs) == 7 * 2 * len(E.PLANTS) * len(committed["config"]["seeds"])
     for key, a in s["attacks"].items():
         group = [r for r in runs if r["scenario"] == a["scenario"] and r["operator"] is a["operator"]]
         assert a["detection"] == E.summarize_detection(group) and a["countdown"] == E.summarize_countdown(group), key
     assert s["totals"]["countdown"] == E.summarize_countdown(runs)
 
 
-@pytest.mark.parametrize("pick", [("forced_off_spoofed", 1, False, "demo"), ("hidden_valve_closure", 2, True, "small"), ("replay", 3, False, "demo")])
+@pytest.mark.parametrize("pick", [("forced_off_spoofed", 1, False, "demo"), ("hidden_valve_closure", 2, True, "small"),
+                                  ("replay", 3, False, "demo"), ("two_witness_corroboration", 1, False, "booster")])
 def test_committed_runs_reproduce_exactly(committed, pick):
     """Re-run a few of the saved runs from their seeds and compare every field."""
     sid, seed, op, plant = pick
     c = committed["config"]
     saved = next(r for r in committed["runs"]["attacks"] if (r["scenario"], r["seed"], r["operator"], r["plant"]) == pick)
-    again = E.run_attack(sid, seed, op, horizon_s=c["attack_horizon_s"], check_every_s=c["countdown_checkpoint_every_s"], small_tank=plant == "small")
+    again = E.run_attack(sid, seed, op, horizon_s=c["attack_horizon_s"], check_every_s=c["countdown_checkpoint_every_s"], plant=plant)
     assert json.dumps(again, sort_keys=True) == json.dumps(saved, sort_keys=True)
 
 

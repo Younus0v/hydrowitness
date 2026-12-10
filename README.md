@@ -30,8 +30,8 @@ are verified in CI (`--no-browser --selftest`) on Windows, macOS and Linux.
 
 | part | status |
 |---|---|
-| server: Time-to-Trouble clock, seven consistency rules, trust engine, node verification, evidence log, playbook, private alerts with a retry queue, API, dashboard with an offline Emergency view | built; 587 automated tests pass, including property-based fuzz tests |
-| simulated plant, simulated Witness Node, six attack drills, false-alarm runs | built; results below |
+| server: Time-to-Trouble clock, seven consistency rules, trust engine, node verification, evidence log, playbook, private alerts with a retry queue, API, dashboard with an offline Emergency view | built; 598 automated tests pass, including property-based fuzz tests |
+| simulated plant, simulated Witness Node, seven attack drills across three plant profiles, false-alarm runs | built; results below |
 | clock against EPANET hydraulics (310 randomized systems) | done; results below |
 | exact confidence intervals, a setup-error sensitivity analysis, a long false-alarm study (400 simulated site-days), and public BATADAL SCADA-only benchmark (14 attacks, 365 clean days) | done; `results/statistics.md`, `results/sensitivity.md`, `results/long_normal.md`, `results/batadal.md` |
 | Witness Node signal processing, classifier, install calibration, button/LED/buzzer logic, message signing | built in portable C++; run against the Python reference and synthetic pumps on a normal computer |
@@ -42,16 +42,18 @@ are verified in CI (`--no-browser --selftest`) on Windows, macOS and Linux.
 
 ## See it in a browser, no install
 
-The website's **Demo** page (`site/demo/`) runs the real dashboard from recordings of the real engines playing each
-drill on the simulated plant. You can pick a drill, tick the scripted operator, pause, skip and change the speed.
-Breaking things yourself and typing in your own readings need the downloadable version (Quick start above).
+The website's **Demo** page (`site/demo/`) runs the real dashboard from recordings of the real engines playing all seven
+drills on the simulated plant, layered with an in-browser interactive sandbox. You can pick a drill, enter operator readings
+(for example, confirming Pump 2 stopped on *Forged screen* to push Amber to Red), check off Lockout Playbook steps, verify
+the growing SHA-256 hash chain, pause, skip and change the speed — with nothing leaving your browser.
+Injecting custom faults into the plant or connecting a real Witness Node needs the downloadable version (Quick start above).
 To host it, see `site/README.md` (Vercel with Root Directory `site`, or Netlify with Publish directory `site`).
 
 ## Run it
 
 ```
 pip install -r requirements.txt
-python3 -m pytest tests -q -n 4                              # 587 tests (1 more is optional and needs a real ntfy server), about 1 to 3 minutes (needs g++ for the firmware tests)
+python3 -m pytest tests -q -n 4                              # 598 tests (1 more is optional and needs a real ntfy server), about 1 to 3 minutes (needs g++ for the firmware tests)
 python3 tools/verify_all.py                                  # one command: tests, and that the reports and website match the saved results
 HYDROWITNESS_TOKEN=choose-a-long-random-token uvicorn hydrowitness.api:app --port 8000
 ```
@@ -100,13 +102,14 @@ floor.
 | alarms off, remote access cut, pump cycles changed | amber 50 s, red 80 s, no operator needed |
 | replayed old data | red in 50 s |
 | power outage that looks like an attack | red in about 2 minutes with a "backup power" explanation card |
-| pumps forced off behind a **careful forgery** | amber within 30 s; **red only when an operator looks** (about 2 minutes) |
+| pumps forced off behind a **careful forgery** (1 pump) | amber within 30 s; **red when an operator looks** (about 2 minutes) |
+| dual-pump forgery (**two witnesses corroborate**) | amber in 15 s, **red in 20 s without an operator** (two independent nodes corroborate) |
 | a valve closed out of sight | amber (customers) in 3 minutes; **never red** (customer reports can't make red alone, by design) |
-| healthy plant | 0 false alarms in 434 simulated healthy site-days (95% upper bound: about one false warning in 118 site-days); details below |
+| healthy plant | 0 false alarms in 446 simulated healthy site-days (95% upper bound: about one false warning in 121 site-days); details below |
 
 ## How sure are we, and what is still missing
 
-Every count above has an exact 95% interval in `results/statistics.md` (for example, 0 unsafe in 200 EPANET systems inside the clock's assumptions means the true rate is below 1.8%, not zero). Across all 434 simulated healthy site-days (400 of them in a long study on seeds the tuning never saw) there were 0 false amber and 0 false red, which rules out a false warning more often than about once in 118 site-days, and no further. A wrong typed elevation moves the countdown: under the setup errors we assumed, about 1 site in 10 would start with an optimistic worst case, and the optional `setup_uncertainty_ft` allowance cuts that (`results/sensitivity.md`). Fuzz testing found two real bugs, both fixed. **All of this is simulation.**
+Every count above has an exact 95% interval in `results/statistics.md` (for example, 0 unsafe in 200 EPANET systems inside the clock's assumptions means the true rate is below 1.8%, not zero). Across all 446 simulated healthy site-days (400 of them in a long study on seeds the tuning never saw, plus 36 across 3 plant profiles in evaluation and 10 in drills) there were 0 false amber and 0 false red, which rules out a false warning more often than about once in 121 site-days, and no further. A wrong typed elevation moves the countdown: under the setup errors we assumed, about 1 site in 10 would start with an optimistic worst case, and the optional `setup_uncertainty_ft` allowance cuts that (`results/sensitivity.md`). Fuzz testing found two real bugs, both fixed. **All of this is simulation.**
 
 | document | what it is |
 |---|---|
@@ -134,7 +137,7 @@ firmware/witness_node/   Arduino sketch plus portable C++ core; firmware/host_te
 training/                node_reference.py (the one definition of what the node computes), train_classifier.py (the V3 analysis), synth.py,
                          measure.py (record and report real measurement sessions: bench, development, evaluation)
 measurements/            one folder per real recording session; today only a bench boot log, no pump
-tests/                   587 tests (one optional), including tests/test_properties.py (Hypothesis fuzzing; HW_FUZZ_EXAMPLES=3000 for a deep run)
+tests/                   598 tests (one optional), including tests/test_properties.py (Hypothesis fuzzing; HW_FUZZ_EXAMPLES=3000 for a deep run)
 results/                 saved validation, evaluation, statistics, sensitivity, long-study and measurement output
 docs/                    INTERFACES.md, WIRING.md, HARDWARE_STAGE.md, and the evidence documents listed above
 .github/workflows/       CI: runs tools/verify_all.py on every push

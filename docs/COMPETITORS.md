@@ -40,5 +40,5 @@ price have not been tested with a buyer (see `docs/FINANCIAL_MODEL.md`).
 |---|---|---|---|---|
 | Hardware cost to a small utility | Node parts about $19 to $40 (**unverified**, no receipts) plus any computer; target price $199/node (**untested**) | Quote needed; hardware you supply (Dragos program) | Quote needed | $1,616.95 + $299.40/yr (Sensaphone) |
 | Needs a cabinet or network tap | No: clamps on the outside of the pump | Yes (mirror port or tap) | Yes (signal taps) | Wiring to inputs |
-| Detects forged SCADA status | Yes in simulation (120/120 attack runs, panel baseline 40/120) | Not its purpose | Likely yes (**not tested by us**) | No |
+| Detects forged SCADA status | Yes in simulation (210/210 attack runs across 3 plant profiles, panel baseline 60/210) | Not its purpose | Likely yes (**not tested by us**) | No |
 | Tested on real plants | **No** | Vendor claims, not checked | Vendor claims, not checked | Yes (mature products) |

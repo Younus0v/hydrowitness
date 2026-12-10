@@ -3,7 +3,7 @@
 <head>
 <script src="shim.js"></script>
 <script src="compare.js" defer></script>
-<style id="webdemo-style">#enter,#drill .row + h3,#drill .row + h3 + .row,#drill .attack-grid,[data-act="pb-start"],[data-act="pb-step"],[data-act="ack"],[data-act="enter-reading"],[data-act="focus-level"]{display:none !important}</style>
+<style id="webdemo-style">#drill .row + h3,#drill .row + h3 + .row,#drill .attack-grid{display:none !important}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -273,7 +273,7 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
 </style>
 </head>
 <body data-state="none">
-<div id="webdemo-note" style="padding:.55rem 1rem;font:500 .9rem/1.4 system-ui,sans-serif;background:Canvas;color:CanvasText;border-bottom:1px solid GrayText"><b>Web demo.</b> This page replays recorded runs of the real HydroWitness engines on a simulated plant. Pick a drill with the buttons above this frame on the Demo page, and tick the box under them first if you want a scripted operator to check the pump. Breaking things yourself and entering your own readings need the downloadable version.</div>
+<div id="webdemo-note" style="padding:.55rem 1rem;font:500 .9rem/1.4 system-ui,sans-serif;background:Canvas;color:CanvasText;border-bottom:1px solid GrayText"><b>Web demo (in-browser sandbox).</b> The plant and SCADA feed replay recorded runs of the real engines, and nothing leaves your browser. You can enter operator readings (try confirming Pump 2 stopped on <i>Forged screen</i> to push Amber to Red), check off Lockout Playbook steps, acknowledge alerts, and verify the growing SHA-256 evidence log. Injecting custom faults into the plant needs the downloadable version.</div>
 <a class="skip" href="#main">Skip to the trust state</a>
 <a class="skip" href="#nextcheck" style="top:2.4rem">Skip to the next useful check</a>
 
@@ -441,6 +441,7 @@ const FLAG = {
 };
 function flagText(f) {
   if (f.startsWith("node_silent:")) return "Witness Node " + f.split(":")[1] + " has gone quiet.";
+  if (f.startsWith("corroborated:")) return "Independent witnesses (" + f.split(":")[1] + ") corroborate each other against the screen.";
   return FLAG[f] || f;
 }
 const RUNNING = v => (v ? "running" : "stopped");
@@ -912,7 +913,7 @@ function renderDrill(s) {
   res.push(`<p>${attack}.</p>`);
   if (d.attack_started) {
     res.push(`<p>First amber: <b>${m.first_amber_s == null ? "not reached" : m.first_amber_s + " s"}</b>. First red: <b>${m.first_red_s == null ? "not reached" : m.first_red_s + " s"}</b>.</p>`);
-    if (m.first_red_s == null && m.first_amber_s != null) res.push(`<p class="muted small">Red needs a second witness. One witness alone is not enough to override the screen. Start this drill again with the scripted operator ticked to add one.</p>`);
+    if (m.first_red_s == null && m.first_amber_s != null) res.push(`<p class="muted small">Red needs a second witness. One witness alone is not enough to override the screen. Enter what you see in the panel above (or tick the scripted operator) to add one.</p>`);
     if (m.false_alarms_before_attack) res.push(`<p class="small" style="color:var(--alarm)">${m.false_alarms_before_attack} state change(s) happened before anything was broken.</p>`);
   }
   const tl = d.timeline.slice(0, 6).map(x => `<li><time class="num">+${Math.round(x.after_attack_s)} s</time><div>${esc(x.label)}</div></li>`).join("");

@@ -18,17 +18,20 @@ A system counts as unsafe when the displayed worst case promised more time than 
 
 Zero failures in the sample does not mean zero in the world: the upper end of the interval is what these systems cannot rule out. The demand-stress family fails by design and is the honest limit: when real demand is far above the configured peak, the countdown is too optimistic.
 
+Adaptive drawdown fitting on those same demand-stress scenarios when 5-minute tank readings continue arriving (0.15 ft noise): peak-only unsafe 12 of 40 (30.0%; 95% CI 16.6% to 46.5%); adaptive worst case 3 of 40 (7.5%; 95% CI 1.6% to 20.4%).
+
 ## 2. Attack detection (simulated plants, no operator walking to the pump)
 
 | scenario | runs | HydroWitness warned | HydroWitness reached red | alarm panel | alarm panel + flat-line rule |
 |---|---|---|---|---|---|
-| frozen_screen | 20 | 20 of 20 (100.0%; 95% CI 83.2% to 100.0%) | 20 of 20 (100.0%; 95% CI 83.2% to 100.0%) | 0 of 20 (0.0%; 95% CI 0.0% to 16.8%) | 20 of 20 (100.0%; 95% CI 83.2% to 100.0%) |
-| forced_off_spoofed | 20 | 20 of 20 (100.0%; 95% CI 83.2% to 100.0%) | 0 of 20 (0.0%; 95% CI 0.0% to 16.8%) | 0 of 20 (0.0%; 95% CI 0.0% to 16.8%) | 0 of 20 (0.0%; 95% CI 0.0% to 16.8%) |
-| colorado_style | 20 | 20 of 20 (100.0%; 95% CI 83.2% to 100.0%) | 20 of 20 (100.0%; 95% CI 83.2% to 100.0%) | 20 of 20 (100.0%; 95% CI 83.2% to 100.0%) | 20 of 20 (100.0%; 95% CI 83.2% to 100.0%) |
-| replay | 20 | 20 of 20 (100.0%; 95% CI 83.2% to 100.0%) | 20 of 20 (100.0%; 95% CI 83.2% to 100.0%) | 0 of 20 (0.0%; 95% CI 0.0% to 16.8%) | 20 of 20 (100.0%; 95% CI 83.2% to 100.0%) |
-| hidden_valve_closure | 20 | 20 of 20 (100.0%; 95% CI 83.2% to 100.0%) | 0 of 20 (0.0%; 95% CI 0.0% to 16.8%) | 0 of 20 (0.0%; 95% CI 0.0% to 16.8%) | 0 of 20 (0.0%; 95% CI 0.0% to 16.8%) |
-| power_loss_lookalike | 20 | 20 of 20 (100.0%; 95% CI 83.2% to 100.0%) | 20 of 20 (100.0%; 95% CI 83.2% to 100.0%) | 20 of 20 (100.0%; 95% CI 83.2% to 100.0%) | 20 of 20 (100.0%; 95% CI 83.2% to 100.0%) |
-| **all six scenarios** | 120 | **120 of 120 (100.0%; 95% CI 97.0% to 100.0%)** | | 40 of 120 (33.3%; 95% CI 25.0% to 42.5%) | 80 of 120 (66.7%; 95% CI 57.5% to 75.0%) |
+| frozen_screen | 30 | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) | 0 of 30 (0.0%; 95% CI 0.0% to 11.6%) | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) |
+| forced_off_spoofed | 30 | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) | 0 of 30 (0.0%; 95% CI 0.0% to 11.6%) | 0 of 30 (0.0%; 95% CI 0.0% to 11.6%) | 0 of 30 (0.0%; 95% CI 0.0% to 11.6%) |
+| colorado_style | 30 | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) |
+| replay | 30 | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) | 0 of 30 (0.0%; 95% CI 0.0% to 11.6%) | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) |
+| hidden_valve_closure | 30 | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) | 0 of 30 (0.0%; 95% CI 0.0% to 11.6%) | 0 of 30 (0.0%; 95% CI 0.0% to 11.6%) | 0 of 30 (0.0%; 95% CI 0.0% to 11.6%) |
+| power_loss_lookalike | 30 | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) |
+| two_witness_corroboration | 30 | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) | 30 of 30 (100.0%; 95% CI 88.4% to 100.0%) | 0 of 30 (0.0%; 95% CI 0.0% to 11.6%) | 0 of 30 (0.0%; 95% CI 0.0% to 11.6%) |
+| **all 7 scenarios** | 210 | **210 of 210 (100.0%; 95% CI 98.3% to 100.0%)** | | 60 of 210 (28.6%; 95% CI 22.6% to 35.2%) | 120 of 210 (57.1%; 95% CI 50.2% to 63.9%) |
 
 With 10 to 20 runs per scenario the intervals are wide: 20 of 20 only shows the true rate is probably above 83%. Seeds change the noise and message delays, not the plant or the attack script, so more seeds would add little evidence. More plants, pumps and attack variants would.
 
@@ -44,15 +47,15 @@ Witness-failure conditions (nodes jammed):
 
 | source | site-days | false amber | false red |
 |---|---|---|---|
-| evaluation: normal operation | 24 | 0 | 0 |
+| evaluation: normal operation | 36 | 0 | 0 |
 | drills: normal operation | 10 | 0 | 0 |
 | long study (seeds 1000+) | 400 | 0 | 0 |
-| **total** | **434** | **0** | **0** |
+| **total** | **446** | **0** | **0** |
 
-With 0 false amber and 0 false red in 434 simulated site-days, the 95% upper bounds are 0.008 false amber and 0.008 false red per site-day (about one every 118 and 118 site-days). To bound the rate below 0.01 per site-day with no events you need about 369 clean site-days. A real plant will add noise this simulation does not have, so the first real site-days matter more than more simulated ones.
+With 0 false amber and 0 false red in 446 simulated site-days, the 95% upper bounds are 0.008 false amber and 0.008 false red per site-day (about one every 121 and 121 site-days). To bound the rate below 0.01 per site-day with no events you need about 369 clean site-days. A real plant will add noise this simulation does not have, so the first real site-days matter more than more simulated ones.
 
 ## 4. Countdown never promising more time than the simulated truth
 
-- Checkpoints scored: 2400. Checkpoints where the worst case was later than the truth: 0 of 2400 (0.0%; 95% CI 0.0% to 0.2%).
-- Runs with a scored checkpoint: 242. Runs where the bound failed at least once: 0 of 242 (0.0%; 95% CI 0.0% to 1.5%).
+- Checkpoints scored: 4320. Checkpoints where the worst case was later than the truth: 0 of 4320 (0.0%; 95% CI 0.0% to 0.1%).
+- Runs with a scored checkpoint: 408. Runs where the bound failed at least once: 0 of 408 (0.0%; 95% CI 0.0% to 0.9%).
 - Checkpoints inside one run are strongly correlated, so the checkpoint interval is optimistic. The run-level interval is the one to quote.

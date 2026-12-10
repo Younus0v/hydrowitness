@@ -39,7 +39,7 @@ def test_committed_demo_files_are_a_fresh_run_of_the_engines(built):
 
 def test_every_drill_has_a_recording_with_and_without_the_operator(built):
     ids = {s for s in W.SCENARIOS if s not in W.SKIP}
-    assert ids == {"frozen_screen", "forced_off_spoofed", "colorado_style", "replay", "hidden_valve_closure", "power_loss_lookalike"}
+    assert ids == {"frozen_screen", "forced_off_spoofed", "colorado_style", "replay", "hidden_valve_closure", "power_loss_lookalike", "two_witness_corroboration"}
     for sid in ids:
         for op in (False, True):
             assert f"rec/{W.rec_name(sid, op)}" in built
@@ -100,9 +100,10 @@ def test_the_shim_answers_only_from_recordings():
     assert "DecompressionStream" in shim and "web_demo: true" in shim and "read_only: true" in shim
     # nothing that would reach another site or change a plant
     assert "http://" not in shim and "https://" not in shim and "XMLHttpRequest" not in shim
-    for route in ("/api/state", "/api/profile", "/api/drill/scenarios", "/api/drill/start", "/api/drill/step", "/api/drill/control", "/api/log/verify"):
+    for route in ("/api/state", "/api/profile", "/api/drill/scenarios", "/api/drill/start", "/api/drill/step", "/api/drill/control",
+                  "/api/log/verify", "/api/manual", "/api/playbook/start", "/api/playbook/step/", "/api/ack"):
         assert route in shim
-    assert "NOT_HERE" in shim and "downloadable version" in shim
+    assert "sha256" in shim and "NOT_HERE" in shim and "downloadable version" in shim
 
 
 # ---- the comparison column: what the simulation says really happened -----------------------------------------------

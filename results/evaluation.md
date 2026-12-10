@@ -2,37 +2,40 @@
 
 Everything below is a simulation. The plant, the screen's lies and the Witness Nodes are simulated, the nodes' error rates are assumptions, and the firmware has so far only booted on a real board, not watched a real pump. **This evaluation uses no real measurements.** Same seeds, same numbers: regenerate with `python -m hydrowitness.sim.evaluation`.
 
-Seeds 1 to 10, on two tank sizes (the demo tank and a small one that holds hours of water instead of days), 60 minutes allowed after the start of each attack, software 0.1.0.
+Seeds 1 to 10, across 3 simulated small-utility plant profiles (elevated tower (70 ft tank), rapid-cycling small tank (30 ft tank), ground storage + booster station (45 ft tank, higher headloss)), 60 minutes allowed after the start of each attack, software 0.1.0.
 
 ## Did anything notice? (detected runs, with median / max delay after the attack began)
 
 | scenario | operator walks to the pump | HydroWitness warned | HydroWitness red | Alarm panel | Alarm panel + flat-line check |
 |---|---|---|---|---|---|
-| Frozen screen (PLC lockout) | no | 20/20 (65 s / 65 s) | 20/20 (95 s / 95 s) | 0/20 | 20/20 (300 s / 300 s) |
-| Frozen screen (PLC lockout) | yes | 20/20 (65 s / 65 s) | 20/20 (95 s / 95 s) | 0/20 | 20/20 (300 s / 300 s) |
-| Pumps forced off behind a careful forgery | no | 20/20 (20 s / 30 s) | 0/20 | 0/20 | 0/20 |
-| Pumps forced off behind a careful forgery | yes | 20/20 (20 s / 30 s) | 20/20 (120 s / 120 s) | 0/20 | 0/20 |
-| Alarms off, remote access cut, pump cycles changed | no | 20/20 (50 s / 50 s) | 20/20 (80 s / 80 s) | 20/20 (125 s / 125 s) | 20/20 (125 s / 125 s) |
-| Alarms off, remote access cut, pump cycles changed | yes | 20/20 (50 s / 50 s) | 20/20 (80 s / 80 s) | 20/20 (125 s / 125 s) | 20/20 (125 s / 125 s) |
-| Replayed data | no | 20/20 (50 s / 50 s) | 20/20 (50 s / 50 s) | 0/20 | 20/20 (2100 s / 2100 s) |
-| Replayed data | yes | 20/20 (50 s / 50 s) | 20/20 (50 s / 50 s) | 0/20 | 20/20 (2100 s / 2100 s) |
-| Valve closed out of sight | no | 20/20 (180 s / 180 s) | 0/20 | 0/20 | 0/20 |
-| Valve closed out of sight | yes | 20/20 (180 s / 180 s) | 0/20 | 0/20 | 0/20 |
-| Power outage that looks like an attack | no | 20/20 (20 s / 30 s) | 20/20 (125 s / 125 s) | 20/20 (125 s / 125 s) | 20/20 (125 s / 125 s) |
-| Power outage that looks like an attack | yes | 20/20 (20 s / 30 s) | 20/20 (125 s / 125 s) | 20/20 (125 s / 125 s) | 20/20 (125 s / 125 s) |
+| Frozen screen (PLC lockout) | no | 30/30 (65 s / 65 s) | 30/30 (95 s / 95 s) | 0/30 | 30/30 (300 s / 300 s) |
+| Frozen screen (PLC lockout) | yes | 30/30 (65 s / 65 s) | 30/30 (95 s / 95 s) | 0/30 | 30/30 (300 s / 300 s) |
+| Pumps forced off behind a careful forgery | no | 30/30 (20 s / 30 s) | 0/30 | 0/30 | 0/30 |
+| Pumps forced off behind a careful forgery | yes | 30/30 (20 s / 30 s) | 30/30 (120 s / 120 s) | 0/30 | 0/30 |
+| Alarms off, remote access cut, pump cycles changed | no | 30/30 (50 s / 50 s) | 30/30 (80 s / 80 s) | 30/30 (125 s / 125 s) | 30/30 (125 s / 125 s) |
+| Alarms off, remote access cut, pump cycles changed | yes | 30/30 (50 s / 50 s) | 30/30 (80 s / 80 s) | 30/30 (125 s / 125 s) | 30/30 (125 s / 125 s) |
+| Replayed data | no | 30/30 (50 s / 50 s) | 30/30 (50 s / 50 s) | 0/30 | 30/30 (2100 s / 2100 s) |
+| Replayed data | yes | 30/30 (50 s / 50 s) | 30/30 (50 s / 50 s) | 0/30 | 30/30 (2100 s / 2100 s) |
+| Valve closed out of sight | no | 30/30 (180 s / 180 s) | 0/30 | 0/30 | 0/30 |
+| Valve closed out of sight | yes | 30/30 (180 s / 180 s) | 0/30 | 0/30 | 0/30 |
+| Power outage that looks like an attack | no | 30/30 (20 s / 30 s) | 30/30 (125 s / 125 s) | 30/30 (125 s / 125 s) | 30/30 (125 s / 125 s) |
+| Power outage that looks like an attack | yes | 30/30 (20 s / 30 s) | 30/30 (125 s / 125 s) | 30/30 (125 s / 125 s) | 30/30 (125 s / 125 s) |
+| Dual-pump forgery (two witnesses corroborate) | no | 30/30 (15 s / 20 s) | 30/30 (20 s / 30 s) | 0/30 | 0/30 |
+| Dual-pump forgery (two witnesses corroborate) | yes | 30/30 (15 s / 20 s) | 30/30 (20 s / 30 s) | 0/30 | 0/30 |
 
-Across the 120 runs where nobody walks to the pump, HydroWitness raised nothing in 0, the alarm panel in 80, and the alarm panel with the flat-line check in 40.
+Across the 210 runs where nobody walks to the pump, HydroWitness raised nothing in 0, the alarm panel in 150, and the alarm panel with the flat-line check in 90.
 
 The alarm panel's alarms in these runs were: no_data.
 
 Reading the table:
 - On the replay, the flat-line check fires at 2100 s only because the simulated attacker's 30-minute recording runs out and the screen then freezes. A replay that kept going would not trigger it.
 - On the closed valve, HydroWitness's warning (180 s) comes only from the four scripted customer calls. The alarm panel has no way to receive them, though a dispatcher would hear them anyway. Customer calls alone can never turn the light red, so it stays amber, by design.
-- On the careful forgery, HydroWitness warns because a Witness Node disagrees with the screen. It reaches red only when a person has looked at the pump, which is why the table has an operator column.
+- On the single-pump careful forgery, HydroWitness warns because one Witness Node disagrees with the screen. It reaches red only when a person looks at the pump, which is why the table has an operator column.
+- On the dual-pump forgery, two independent Witness Nodes contradict the screen simultaneously and corroborate each other into red without waiting for an operator.
 
 ## False alarms on a healthy plant
 
-24 simulated site-days with two nodes, an honest screen and 67 real pump starts and stops (two tank sizes).
+36 simulated site-days with two nodes, an honest screen and 103 real pump starts and stops (3 plant profiles).
 
 | | alarms or warnings | per site-day |
 |---|---|---|
@@ -46,23 +49,27 @@ HydroWitness's expected-case countdown against the simulated plant's own answer 
 
 | scenario | operator | checkpoints | unavailable | not modelled | scored | worst case held | early | close | late | median error (h) | worst late (h) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Frozen screen (PLC lockout) | no | 240 | 0 | 0 | 240 | 240/240 | 0 | 240 | 0 | -0.7 | 0.0 |
-| Frozen screen (PLC lockout) | yes | 240 | 0 | 0 | 240 | 240/240 | 0 | 240 | 0 | -0.7 | 0.0 |
-| Pumps forced off behind a careful forgery | no | 240 | 0 | 0 | 240 | 240/240 | 0 | 240 | 0 | -0.7 | 0.0 |
-| Pumps forced off behind a careful forgery | yes | 240 | 0 | 0 | 240 | 240/240 | 0 | 240 | 0 | -0.7 | 0.0 |
-| Alarms off, remote access cut, pump cycles changed | no | 240 | 0 | 0 | 240 | 240/240 | 50 | 190 | 0 | -1.4 | 0.0 |
-| Alarms off, remote access cut, pump cycles changed | yes | 240 | 0 | 0 | 240 | 240/240 | 35 | 205 | 0 | -1.2 | 0.0 |
-| Replayed data | no | 240 | 0 | 0 | 240 | 240/240 | 0 | 240 | 0 | -0.9 | 0.0 |
-| Replayed data | yes | 240 | 0 | 0 | 240 | 240/240 | 0 | 240 | 0 | -0.9 | 0.0 |
-| Valve closed out of sight | no | 240 | 0 | 240 | 0 | 0/0 | 0 | 0 | 0 | - | - |
-| Valve closed out of sight | yes | 240 | 0 | 240 | 0 | 0/0 | 0 | 0 | 0 | - | - |
-| Power outage that looks like an attack | no | 240 | 0 | 0 | 240 | 240/240 | 0 | 240 | 0 | -0.7 | 0.0 |
-| Power outage that looks like an attack | yes | 240 | 0 | 0 | 240 | 240/240 | 0 | 240 | 0 | -0.7 | 0.0 |
-| **All attack runs** | | 2880 | 0 | 480 | 2400 | 2400/2400 | 85 | 2315 | 0 | -1.2 | 0.0 |
-| **Attack runs, demo tank** | | 1440 | 0 | 240 | 1200 | 1200/1200 | 0 | 1200 | 0 | -1.6 | 0.0 |
-| **Attack runs, small tank** | | 1440 | 0 | 240 | 1200 | 1200/1200 | 85 | 1115 | 0 | -0.3 | 0.0 |
+| Frozen screen (PLC lockout) | no | 360 | 0 | 0 | 360 | 360/360 | 0 | 360 | 0 | -0.9 | 0.0 |
+| Frozen screen (PLC lockout) | yes | 360 | 0 | 0 | 360 | 360/360 | 0 | 360 | 0 | -0.9 | 0.0 |
+| Pumps forced off behind a careful forgery | no | 360 | 0 | 0 | 360 | 360/360 | 0 | 360 | 0 | -0.9 | 0.0 |
+| Pumps forced off behind a careful forgery | yes | 360 | 0 | 0 | 360 | 360/360 | 0 | 360 | 0 | -0.9 | 0.0 |
+| Alarms off, remote access cut, pump cycles changed | no | 360 | 0 | 0 | 360 | 360/360 | 101 | 259 | 0 | -1.5 | 0.0 |
+| Alarms off, remote access cut, pump cycles changed | yes | 360 | 0 | 0 | 360 | 360/360 | 79 | 281 | 0 | -1.3 | 0.0 |
+| Replayed data | no | 360 | 0 | 0 | 360 | 360/360 | 0 | 360 | 0 | -1.1 | 0.0 |
+| Replayed data | yes | 360 | 0 | 0 | 360 | 360/360 | 0 | 360 | 0 | -1.1 | 0.0 |
+| Valve closed out of sight | no | 360 | 0 | 360 | 0 | 0/0 | 0 | 0 | 0 | - | - |
+| Valve closed out of sight | yes | 360 | 0 | 360 | 0 | 0/0 | 0 | 0 | 0 | - | - |
+| Power outage that looks like an attack | no | 360 | 0 | 0 | 360 | 360/360 | 0 | 360 | 0 | -0.9 | 0.0 |
+| Power outage that looks like an attack | yes | 360 | 0 | 0 | 360 | 360/360 | 0 | 360 | 0 | -0.9 | 0.0 |
+| Dual-pump forgery (two witnesses corroborate) | no | 360 | 0 | 0 | 360 | 360/360 | 0 | 360 | 0 | -0.9 | 0.0 |
+| Dual-pump forgery (two witnesses corroborate) | yes | 360 | 0 | 0 | 360 | 360/360 | 0 | 360 | 0 | -0.9 | 0.0 |
+| **All attack runs** | | 5040 | 0 | 720 | 4320 | 4320/4320 | 180 | 4140 | 0 | -1.0 | 0.0 |
+| **Attack runs, demo tank** | | 1680 | 0 | 240 | 1440 | 1440/1440 | 0 | 1440 | 0 | -1.6 | 0.0 |
+| **Attack runs, small tank** | | 1680 | 0 | 240 | 1440 | 1440/1440 | 85 | 1355 | 0 | -0.3 | 0.0 |
+| **Attack runs, booster station** | | 1680 | 0 | 240 | 1440 | 1440/1440 | 95 | 1345 | 0 | -1.0 | 0.0 |
 | **Healthy plant, demo tank** | | 144 | 0 | 0 | 144 | 144/144 | 0 | 144 | 0 | -1.0 | 0.0 |
 | **Healthy plant, small tank** | | 144 | 0 | 0 | 144 | 144/144 | 0 | 144 | 0 | -0.3 | 0.0 |
+| **Healthy plant, booster station** | | 144 | 0 | 0 | 144 | 144/144 | 2 | 142 | 0 | -0.8 | 0.0 |
 
 ## Failure conditions: attacks built to break HydroWitness
 
@@ -101,8 +108,9 @@ When the witnesses are jammed, HydroWitness's warning is "a Witness Node went si
   "seeds_per_plant": 6,
   "step_s": 10.0,
   "plants": [
-   "demo tank (70 ft)",
-   "small tank (30 ft)"
+   "elevated tower (70 ft tank)",
+   "rapid-cycling small tank (30 ft tank)",
+   "ground storage + booster station (45 ft tank, higher headloss)"
   ]
  },
  "witness_node_error_model": {

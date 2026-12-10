@@ -11,6 +11,7 @@ Scenarios (1-3 are the Must set, 4-6 the Should set):
   4 replay                  the screen replays data recorded 30 minutes earlier
   5 hidden_valve_closure    a valve closes out of sight; only customers notice
   6 power_loss_lookalike    a power outage that looks like an attack
+  7 two_witness_corroboration  both pumps forced off behind a forgery; two nodes corroborate into red
 """
 from __future__ import annotations
 
@@ -107,6 +108,16 @@ def _scenarios() -> dict[str, Scenario]:
                                                   [n.lose_mains() for n in r.nodes.values()])),
          Event(300, "Operator reads the sight glass and sees Pump 2 stopped",
                lambda r: _manual(r, "pump_running", False, "P2"), operator=True)])
+
+    s["two_witness_corroboration"] = Scenario(
+        "two_witness_corroboration", "Dual-pump forgery (two witnesses corroborate)",
+        "Both pumps are forced off while a careful forgery claims both are running. Two independent Witness Nodes corroborate each other into red without an operator walking out.",
+        [Event(0, "Forgery starts (P1 and P2 claimed running) while both pumps are forced off",
+               lambda r: (r.view.spoof({"P1": True, "P2": True}), r.sys.force_pump("P1", False), r.sys.force_pump("P2", False))),
+         Event(120, "Operator walks to Pump 2 and confirms it is stopped",
+               lambda r: _manual(r, "pump_running", False, "P2"), operator=True)],
+        expect_red_without_operator=True)
+
     s["free_play"] = Scenario(
         "free_play", "Free play (you trigger the attacks)",
         "A healthy plant. Use the attack buttons to break it in any order and watch HydroWitness react.",
