@@ -308,6 +308,22 @@ def summarize(rows: list[dict]) -> dict:
 def markdown(summary: dict, n: int, seed: int) -> str:
     lines = ["# V1: Time-to-Trouble clock against EPANET hydraulics", "",
              f"{n} randomized systems, seed {seed}. EPANET via WNTR, Hazen-Williams, 5-minute steps, 48-hour horizon.", "",
+             "## Methods, scope, and uncertainty handling", "",
+             "- **Hydraulic ground truth (WNTR/EPANET):** Each scenario generates a randomized single-tank, single-pressure-zone small water system "
+             "(elevated tank, pump curve, two series mains, and a critical service junction) and runs a 48-hour demand-driven EPANET simulation via WNTR "
+             "(Hazen-Williams headloss, 5-minute hydraulic/report steps) to find the true minutes until critical-point pressure first drops below 20 psi.",
+             "- **Scope boundary (single tank / single zone):** V1 models one storage tank serving one critical pressure zone (matching many rural utilities "
+             "serving under 3,300 people). Multi-tank and multi-pressure-zone networks are not modelled by this clock (see `docs/LIMITATIONS.md` L24).",
+             "- **No calibrated digital twin assumed:** Small utilities rarely have calibrated EPANET models. HydroWitness computes an auditable "
+             "static-head plus conservative friction-margin bound from tank geometry, elevations, and configured peak/diurnal demand — not a digital twin. "
+             "Demand and operational uncertainty are bounded via (1) a two-number range (worst-case configured peak + adaptive observed-drawdown fitting vs. "
+             "expected diurnal demand), (2) zero credited pump inflow in the worst case unless an independent witness confirms flow (0.8x rated flow when "
+             "confirmed), and (3) a configurable `setup_uncertainty_ft` elevation allowance (`results/sensitivity.md`).",
+             "- **Scenario families:** `model_check` (pumps off, exact demand/margin — isolates structural error); `nominal_off` (pumps off, demand within "
+             "configured peak); `nominal_pump` (confirmed pump inflow credited at 0.8x rated); `stress_margin` (configured headloss margin 30–70% too low); "
+             "`stress_demand` (real demand 1.3–2.0x typical, exceeding configured peak — main break/fire flow); `stress_pump` (worn pump delivering less "
+             "than rated). Stress families exist to measure where the clock stops being conservative.", "",
+             "## Results", "",
              "Unsafe = the displayed worst case was later than the true time to 20 psi by more than one step (5 min), or the clock "
              "said \"not falling\" when it fell below 20 psi. Expected-case error is (displayed - true) / true: negative means the "
              "clock was more pessimistic than reality; positive means optimistic. Scored only where the true time is between "

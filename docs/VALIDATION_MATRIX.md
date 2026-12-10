@@ -16,7 +16,7 @@ Intervals are exact 95% intervals from `results/statistics.md`. They cover sampl
 
 | # | claim | evidence | status | what it does not show |
 |---|---|---|---|---|
-| A1 | The worst-case countdown is not later than the true time, under the clock's stated assumptions | V1 against EPANET: 0 unsafe of 200 randomized systems inside the assumptions (95% interval 0.0% to 1.8%). `results/v1_wntr_validation.md`, `results/statistics.md` §1 | Supported in simulation | EPANET is itself a model. 200 systems are not every system. Real tanks, valves and pipes have things we did not model |
+| A1 | The worst-case countdown is not later than the true time, under the clock's stated assumptions | V1 against EPANET: 0 unsafe of 200 randomized systems inside the assumptions (95% interval 0.0% to 1.8%). `results/v1_wntr_validation.md`, `results/statistics.md` §1; externally reviewed Dec 11, 2026 (`docs/industry/EXTERNAL_REVIEWS.md`) | Supported in simulation | EPANET is itself a model. Single-tank/single-zone scope only (L24). Real tanks, valves and pipes have things we did not model |
 | A2 | It can be late when real demand is far above the configured peak | 8 of 40 stressed systems (20%; 95% interval 9.1% to 35.6%) | Supported in simulation; **a stated limit, shown on screen**. With a tank reading every 5 minutes the adaptive worst case cuts unsafe cases from 12 to 3 of 40 (simulated readings; the 3 had under 5 minutes of history or a fall inside the noise) | How often real demand exceeds the peak at a real site; real tank-level noise |
 | A3 | Across all simulated runs, the worst case was never later than the simulated truth | 0 of 4,320 scored checkpoints; 0 of 408 runs (95% interval 0.0% to 0.9%). Checkpoints in one run are correlated, so quote the run-level figure | Supported in simulation | Same as A1 |
 | A4 | The expected-case countdown is close to the truth on normal days | V1: about 0% bias, 8% typical error with pumps off | Supported in simulation | Real demand patterns |
@@ -66,7 +66,7 @@ Intervals are exact 95% intervals from `results/statistics.md`. They cover sampl
 |---|---|---|---|---|
 | E1 | Cyberattacks on small water systems are real | Aliquippa (Nov 2023), Muleshoe (Jan 2024), Colorado (Aug 2026), Oldsmar (2021); EPA's May 2024 alert: over 70% of systems inspected since Sept 2023 in violation of basic requirements. `docs/RESEARCH_BASIS.md` | Sourced | That HydroWitness would have helped in any of them |
 | E2 | Smallest systems have no legal push to assess cyber risk | AWIA §2013 applies above 3,300 people | Sourced | |
-| E3 | Operators want this | **No interviews, surveys or letters exist** | **Not tested** | `docs/industry/` is the plan |
+| E3 | Operators want this | First external hydraulic-researcher review received Dec 11, 2026 (`docs/industry/EXTERNAL_REVIEWS.md`); **0 operator interviews, survey responses, or utility letters exist yet** (13 outreach emails delivered Dec 10) | **Not tested** (operator demand); hydraulic clock externally reviewed | `docs/industry/OUTREACH_LOG.csv` tracks live outreach |
 | E4 | A utility will pilot it | None has agreed | **Not tested** | |
 | E5 | Prices and market size | Internal projections | **Not tested.** Say "plan", never "result" | |
 

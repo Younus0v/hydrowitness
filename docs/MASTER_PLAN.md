@@ -2,8 +2,8 @@
 
 Dates: **freeze Dec 28**, submit **Jan 5**, deadline **Jan 7 2027, 11:59 PM CT**. Status words: **DONE** (finished and checked by tests, CI or a written source), **DRAFTED** (document ready, a person must act), **BUILD** (needs the physical node or a real pump), **PEOPLE** (needs outside people), **OUT** (cannot be finished by the team in this time; say so openly).
 
-## Done now (24)
-5, 9, 10, 11, 12, 13, 15 (SCADA-only BATADAL benchmark in `results/batadal.md`; Witness Nodes not present in BATADAL), 18 (sourced elevation error in `results/sensitivity.md`), 26, 28, 29, 32 (scoped: systems with storage only), 33 (verified live against real private `ntfy v2.38.4` in `results/ntfy_live.md`), 34, 35 (2-hour soak verified flat memory and intact log in `results/soak.md`; low-power SBC still noted as limit), 36, 39, 40, 48, 52, 53, 54, 55, 56.
+## Done now (25)
+5, 9, 10, 11, 12, 13, 15 (SCADA-only BATADAL benchmark in `results/batadal.md`; Witness Nodes not present in BATADAL), 18 (sourced elevation error in `results/sensitivity.md`), 26, 28, 29, 32 (scoped: systems with storage only), 33 (verified live against real private `ntfy v2.38.4` in `results/ntfy_live.md`), 34, 35 (2-hour soak verified flat memory and intact log in `results/soak.md`; low-power SBC still noted as limit), 36, 39, 40, 43 (written hydraulic-clock engineering review received Dec 11 from a national-lab WNTR maintainer, logged anonymized in `docs/industry/EXTERNAL_REVIEWS.md` with all 3 critiques addressed; attribution permission & additional cyber/operator reviews still sought), 48, 52, 53, 54, 55, 56.
 
 ## Code finished, one human step left (6)
 | # | What is built | Human step, owner, date |
@@ -14,14 +14,13 @@ Dates: **freeze Dec 28**, submit **Jan 5**, deadline **Jan 7 2027, 11:59 PM CT**
 | 30 | Escalation to Red needs two independent witnesses | Needs a second node on the same pump: hardware teammate, Dec 26 |
 | 1, 3, 4 | Bench attack suite, one-way receiver, spoof protocol | Run them on the bench with the real node: hardware teammate, Dec 26 |
 
-## Drafted, a person must act (11)
+## Drafted, a person must act (10)
 | # | Document | Action, owner, date |
 |---|---|---|
 | 23 | `docs/HARDWARE_V2_SPEC.md` | Order and build the board only if funded; otherwise state it as a plan: Younus decides Dec 15 |
 | 37 | `docs/PROVISIONAL_PATENT_DRAFT.md` | Show an attorney or file it yourselves before any more public disclosure: Younus, Dec 20 |
 | 41, 47 | Ten-question written survey (`docs/industry/SURVEY.md`, live anonymous Google Form) | 9 emails delivered Dec 10 to rural water associations & university EFCs (`OUTREACH_LOG.csv`); follow up Dec 15, close Dec 26 |
 | 42 | Letter template (`docs/industry/OUTREACH.md`) | Request one letter once replies arrive from outreach or local mentor: Younus, Dec 14–26 |
-| 43 | Review request (`docs/industry/TARGETS_AND_PLAYBOOK.md`) | 4 of 5 emails delivered Dec 10 to WNTR/BATADAL researchers (1 bounced, logged in `OUTREACH_LOG.csv`); follow up Dec 15 |
 | 44 | `docs/PROCUREMENT_THRESHOLDS.md` (5 verified town/water-district policies) | 6 rural water association contacts emailed Dec 10 (`OUTREACH_LOG.csv`); awaiting reply to document engagement |
 | 45, 46 | `docs/FINANCIAL_MODEL.md`, `docs/UNIT_ECONOMICS.md` | Replace assumptions with receipts and survey results: hardware teammate gives receipts Dec 20; update the model the same day |
 | 49 | `docs/PROJECT_BRIEF_DRAFT.md`, `docs/LEAN_CANVAS.md` | Paste the official questions; write the team lines; record the video: Younus, Dec 26 |
