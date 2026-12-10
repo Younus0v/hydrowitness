@@ -1,6 +1,6 @@
 # Industry kit: how to get real feedback from the people who run small water systems
 
-**Status: initial outreach sent on Dec 10, 2026 (14 emails sent with adult coach CC'd: 13 delivered, 1 bounced; anonymous Google Form live). First independent hydraulic engineering review received Dec 11, 2026 (logged anonymized in `EXTERNAL_REVIEWS.md`; attribution permission requested).** Nothing in this folder reports a result from utility operators yet: no operator interview, survey response, pilot or letter of support exists yet. Every contact is logged anonymously in `OUTREACH_LOG.csv` (names stay private unless the person agrees to be named) and website claims only change after real responses arrive.
+**Status: outreach sent across two waves on Dec 10–11, 2026 (30 emails sent with adult coach CC'd: 28 delivered, 2 bounced; anonymous Google Form live). First independent hydraulic engineering review received Dec 11, 2026 (logged anonymized in `EXTERNAL_REVIEWS.md`; attribution permission requested).** Nothing in this folder reports a result from utility operators yet: no operator interview, survey response, pilot or letter of support exists yet. Every contact is logged anonymously in `OUTREACH_LOG.csv` (names stay private unless the person agrees to be named) and website claims only change after real responses arrive.
 
 | file | use it to |
 |---|---|
@@ -10,7 +10,7 @@
 | `OUTREACH.md` | Emails to operators, rural water associations, university and professional reviewers, and a letter-of-support request |
 | `TARGETS_AND_PLAYBOOK.md` | Outreach targets (state rural water associations, EFCs, and BATADAL/WNTR research groups), anonymous Google Form setup, and copy-paste emails |
 | `EXTERNAL_REVIEWS.md` | Anonymized log of written external technical reviews and the concrete repo changes made in response |
-| `OUTREACH_LOG.csv` | Live outreach log (14 initial emails sent Dec 10, 2026; 1 external hydraulic review received Dec 11, 12 awaiting replies, 1 bounced) |
+| `OUTREACH_LOG.csv` | Live outreach log (30 emails sent Dec 10–11, 2026: 1 external hydraulic review received, 27 delivered awaiting replies, 2 bounced) |
 
 ## Rules the whole team follows
 
