@@ -520,7 +520,11 @@ static void sense_task(void*) {
         if (e == ESP_OK && got >= 4) {
           const int n = (int)(got / 4);
           for (int i = 0; i < n && mic_fill < hw::MIC_N; i++)
-            micbuf[mic_fill++] = (float)(i2sraw[i] >> 8) * (1.0f / 8388608.0f);   // 24-bit sample in the top of a 32-bit slot
+            #if MIC_TYPE == 1
+            micbuf[mic_fill++] = (float)(i2sraw[i] >> 14) * (1.0f / 131072.0f);    // SPH0645: 18-bit sample in the top of a 32-bit slot
+#else
+            micbuf[mic_fill++] = (float)(i2sraw[i] >> 8) * (1.0f / 8388608.0f);    // INMP441: 24-bit sample in the top of a 32-bit slot
+#endif
         } else {
           mic_errs++;
           if (millis() - start > EPOCH_DEADLINE_MS) { mic_ok = false; break; }

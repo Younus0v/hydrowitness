@@ -101,3 +101,8 @@ reads it, doubles it, and reports mains lost when the rail stays under `MAINS_LO
 Button: **hold 3 s** to start (or cancel) calibration; **short press** to confirm the lights are right, to silence an
 alarm, or to say "the pump is running now" during calibration. Red and amber alternating every quarter
 second, forever, is a fatal configuration error (placeholder secret, no sensor found, no memory): read the serial monitor.
+
+## Using an SPH0645LM4H microphone instead of the INMP441
+The firmware was written for the INMP441. If you cannot get one, the GY-SPH0645LM4H board is the same kind of part (I2S digital microphone) and can be used with one change: set `#define MIC_TYPE 1` in `config.h`. Wire it like the INMP441: BCLK to GPIO14, LRCL to GPIO15, DOUT to GPIO32, 3V to 3V3, GND to GND, and SEL to GND (left channel). The sample width differs (18 bits against 24), which the setting handles.
+
+**Not yet checked on a bench.** This microphone is known to differ slightly from the I2S standard in timing, so the first thing to do is run the microphone check in `docs/HARDWARE_STAGE.md` (turn `dump on`, tap the box, confirm the `F,...,m,...` rows change a lot). If it reads silence, also try `MIC_USE_RIGHT_SLOT 1`. If the numbers look wrong, report it before trusting any result recorded with it, and write the microphone type into every measurement record.

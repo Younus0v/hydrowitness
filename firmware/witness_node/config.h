@@ -8,6 +8,7 @@
 #define MAINS_HZ           60            // 50 or 60: which supply frequency's hum the node watches
 #define HEARTBEAT_S        10            // one heartbeat per this many seconds; state changes go out immediately
 #define SERVER_URL         "http://192.168.50.10:8000/api/node"   // the HydroWitness server's node endpoint
+#define MIC_TYPE           0             // 0 = INMP441 (the part the firmware was written for). 1 = SPH0645LM4H (18-bit samples; NOT yet checked on a bench, see docs/WIRING.md)
 #define USE_MTLS           0             // 1 (with USE_TLS 1): also present this node's own certificate, NODE_CERT_PEM and NODE_KEY_PEM from secrets.h
 #define BACKFILL_URL       SERVER_URL "/backfill"   // where events saved during an outage are sent afterwards
 #define USE_TLS            0             // 1: https, trusting only SERVER_CA_PEM from secrets.h (untested, see README)
