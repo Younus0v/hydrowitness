@@ -9,7 +9,7 @@ The node only listens. There is no connection to any pump, valve, PLC or control
 |---|---|
 | ESP32 DevKit V1, 30-pin | the 38-pin boards have the same GPIO numbers; check the silkscreen, not the pin position |
 | GY-521 (MPU6050) | accelerometer, I2C. Leave AD0 unconnected (address 0x68). If the node prints `WHO_AM_I is 0x72`, the module carries a different chip: see "Stage 7 progress" in `docs/HARDWARE_STAGE.md` |
-| INMP441 | I2S MEMS microphone breakout |
+| GY-SPH0645LM4H (or INMP441) | I2S MEMS microphone breakout. Current team build uses **GY-SPH0645LM4H** (`#define MIC_TYPE 1` in `firmware/witness_node/config.h`); INMP441 remains supported with `MIC_TYPE 0` |
 | 6 mm tactile button | one |
 | LEDs: green, amber, red + three 330 ohm resistors | |
 | active piezo buzzer | **active** (has its own oscillator), 3.3 V or 5 V type |
@@ -24,11 +24,11 @@ The node only listens. There is no connection to any pump, valve, PLC or control
 | I2C SDA | GPIO21 | GY-521 SDA |
 | I2C SCL | GPIO22 | GY-521 SCL |
 | 3.3 V, GND | 3V3, GND | GY-521 VCC, GND |
-| I2S bit clock | GPIO14 | INMP441 SCK |
-| I2S word select | GPIO15 | INMP441 WS |
-| I2S data in | GPIO32 | INMP441 SD |
-| 3.3 V, GND | 3V3, GND | INMP441 VDD, GND |
-| channel select | | INMP441 **L/R to GND** (left slot) |
+| I2S bit clock | GPIO14 | SPH0645 **BCLK** (or INMP441 SCK) |
+| I2S word select | GPIO15 | SPH0645 **LRCL** (or INMP441 WS) |
+| I2S data in | GPIO32 | SPH0645 **DOUT** (or INMP441 SD) |
+| 3.3 V, GND | 3V3, GND | SPH0645 **3V**, **GND** (or INMP441 VDD, GND) |
+| channel select | | SPH0645 **SEL to GND** (or INMP441 L/R to GND) for left slot; if `dump` reads silence, set `MIC_USE_RIGHT_SLOT 1` in `config.h` |
 | button | GPIO4 | other side of the button to GND (internal pull-up is used) |
 | green LED | GPIO25 | through 330 ohm to the LED, other leg to GND |
 | amber LED | GPIO26 | same |
@@ -69,9 +69,10 @@ reads it, doubles it, and reports mains lost when the rail stays under `MAINS_LO
    housing, as close to the bearings as you can, with the hose clamp pulled tight. Paint, plastic shrouds and
    loose sheet metal all swallow vibration. The board must not rattle in the box: foam or hot glue it down. Any
    orientation works (the three axes are used separately).
-2. **Microphone:** drill a 4 mm port in the box wall facing the pump and put the INMP441's hole behind it, with a
+2. **Microphone:** drill a 4 mm port in the box wall facing the pump and put the SPH0645/INMP441 port behind it, with a
    thin foam ring so sound goes in and wind does not. Keep it away from the box's own LEDs and buzzer (it should
-   hear the pump, not itself).
+   hear the pump, not itself). If using the **GY-SPH0645LM4H**, set `#define MIC_TYPE 1` in `firmware/witness_node/config.h`
+   before flashing (18-bit I2S samples; the firmware removes the SPH0645's DC offset automatically in `hw_dsp.h`).
 3. **Away from the wall:** a node pressed against a wall hears the building's other machines too.
 4. **One node per pump,** each with its own key and its own calibration.
 5. Install only with the permission of the system's operator, and never open or touch an energized motor

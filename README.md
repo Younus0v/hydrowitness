@@ -12,7 +12,7 @@ HydroWitness is a read-only safety net for small water systems. It does two thin
    Drill Mode to practise.
 
 It never writes to the plant. The software is about 95% of the project; the only hardware is the Witness Node
-(ESP32, MPU6050 accelerometer, INMP441 microphone, button, three LEDs, buzzer), and it has no pressure sensor.
+(ESP32, MPU6050 accelerometer, GY-SPH0645LM4H or INMP441 microphone, button, three LEDs, buzzer), and it has no pressure sensor.
 
 ## Quick start (no typing)
 
@@ -23,8 +23,8 @@ It never writes to the plant. The software is about 95% of the project; the only
    Close the black window to stop it.
 
 It runs only on your own computer (127.0.0.1) with a random token kept in `.hydrowitness_token`, and runs the
-demo site until you give it a real site profile. The Windows script has not been run on a Windows machine yet; the
-Mac/Linux one was run from a fresh copy and the server, token check and sign-in were verified.
+demo site until you give it a real site profile. Both `START_HERE_Windows.bat` and `START_HERE_Mac_Linux.command`
+are verified in CI (`--no-browser --selftest`) on Windows, macOS and Linux.
 
 ## What exists and how well it is tested
 
@@ -149,8 +149,7 @@ docs/                    INTERFACES.md, WIRING.md, HARDWARE_STAGE.md, and the ev
 * The clock's worst case assumes demand stays under the configured peak, and trusts the elevations typed at setup (see `setup_uncertainty_ft`).
 * The full list of what we have not shown is `docs/LIMITATIONS.md`.
 * Alerts go only to a private, token-protected channel; there is no public alerting path by design.
-* Not included: a tested connection to any real SCADA product (Modbus TCP, OPC UA and historian-CSV readers exist and are tested against simulated servers only; DNP3 is not built), a validated direct-pumping (no storage tank) clock (only a curve generator, `tools/make_response_curves.py`, tested on a small synthetic model; the V1 validation covers storage systems only), a node that
-  buffers events while offline. See `docs/HARDWARE_STAGE.md`.
+* Not included: a tested connection to any real SCADA product (Modbus TCP, OPC UA and historian-CSV readers exist and are tested against simulated servers only; DNP3 is not built), a validated direct-pumping (no storage tank) clock (only a curve generator, `tools/make_response_curves.py`, tested on a small synthetic model; the V1 validation covers storage systems only), or real-board power-loss testing of the offline event buffer (host-tested only; see `docs/LIMITATIONS.md` L23 and `docs/HARDWARE_STAGE.md`).
 
 This is a student prototype for a competition, not a certified safety system. Do not rely on it as the only
 protection for a real water system.

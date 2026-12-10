@@ -46,6 +46,70 @@ def free_port() -> int:
 
 
 def rss_kb(pid: int) -> int:
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            class _PMC(ctypes.Structure):
+                _fields_ = [
+                    ("cb", wintypes.DWORD),
+                    ("PageFaultCount", wintypes.DWORD),
+                    ("PeakWorkingSetSize", ctypes.c_size_t),
+                    ("WorkingSetSize", ctypes.c_size_t),
+                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                    ("PagefileUsage", ctypes.c_size_t),
+                    ("PeakPagefileUsage", ctypes.c_size_t),
+                ]
+
+            class _PE32(ctypes.Structure):
+                _fields_ = [
+                    ("dwSize", wintypes.DWORD),
+                    ("cntUsage", wintypes.DWORD),
+                    ("th32ProcessID", wintypes.DWORD),
+                    ("th32DefaultHeapID", ctypes.c_void_p),
+                    ("th32ModuleID", wintypes.DWORD),
+                    ("cntThreads", wintypes.DWORD),
+                    ("th32ParentProcessID", wintypes.DWORD),
+                    ("pcPriClassBase", ctypes.c_long),
+                    ("dwFlags", wintypes.DWORD),
+                    ("szExeFile", ctypes.c_char * 260),
+                ]
+
+            k32, psapi = ctypes.windll.kernel32, ctypes.windll.psapi
+            pids = {pid}
+            snap = k32.CreateToolhelp32Snapshot(0x00000002, 0)
+            if snap != -1:
+                try:
+                    pe = _PE32()
+                    pe.dwSize = ctypes.sizeof(_PE32)
+                    if k32.Process32First(snap, ctypes.byref(pe)):
+                        while True:
+                            if pe.th32ParentProcessID in pids:
+                                pids.add(int(pe.th32ProcessID))
+                            if not k32.Process32Next(snap, ctypes.byref(pe)):
+                                break
+                finally:
+                    k32.CloseHandle(snap)
+
+            total = 0
+            for p in pids:
+                handle = k32.OpenProcess(0x0400 | 0x0010, False, p)
+                if not handle:
+                    continue
+                try:
+                    pmc = _PMC()
+                    pmc.cb = ctypes.sizeof(_PMC)
+                    if psapi.GetProcessMemoryInfo(handle, ctypes.byref(pmc), pmc.cb):
+                        total += int(pmc.WorkingSetSize // 1024)
+                finally:
+                    k32.CloseHandle(handle)
+            return total
+        except Exception:
+            return 0
     try:
         for line in Path(f"/proc/{pid}/status").read_text().splitlines():
             if line.startswith("VmRSS:"):

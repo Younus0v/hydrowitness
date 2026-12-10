@@ -14,4 +14,8 @@ To run the same client against a real server (about ten minutes, needs Docker or
    `python -m pytest tests/test_ntfy_delivery.py -q`. The last test, which is skipped otherwise, sends one real alert and one with a wrong token.
 4. Open the topic in the ntfy app on a phone and confirm the alert arrived with the title and priority shown.
 
-Record the date and ntfy version in `docs/VALIDATION_MATRIX.md` when it passes. Until then the matrix says "tested against a stand-in only".
+Record the date and ntfy version in `docs/VALIDATION_MATRIX.md` when it passes.
+
+## Verified live run (Dec 10 2026)
+
+`python3 tools/verify_ntfy_live.py --ntfy <path-to-ntfy>` passed all 5 checks against the real **ntfy version 2.38.4** server binary in `deny-all` private mode (user + per-topic `rw` ACL + bearer token), including `tests/test_ntfy_delivery.py` (7 passed, 0 skipped), verbatim readback of AMBER (`priority=4`) and RED (`priority=5`) messages from ntfy's cache, unacknowledged-RED escalation, and a real process stop/restart outage with outbox queuing and delayed retry. Full report: `results/ntfy_live.md`. Remaining real-world gap: delivery over public TLS to a mobile app on a cellular network.

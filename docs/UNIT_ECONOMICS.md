@@ -4,7 +4,7 @@
 
 | Line | Per node | Label | What replaces it |
 |---|---|---|---|
-| Parts (ESP32, genuine MPU6050, INMP441, LEDs, buzzer, button, power parts) | about $40 delivered at about 100 units | ASSUMPTION | The receipts from the teammate ordering the first set (`docs/WIRING.md` parts list) and a bulk quote |
+| Parts (ESP32, genuine MPU6050, GY-SPH0645LM4H, LEDs, buzzer, button, power parts) | about $40 delivered at about 100 units | ASSUMPTION | The receipts from the teammate ordering the first set (`docs/WIRING.md` parts list) and a bulk quote |
 | PCB fabrication and assembly | included in the $35 assembly + enclosure line | ASSUMPTION | A quote from a board house for the v2 design (`docs/HARDWARE_V2_SPEC.md`) |
 | IP65/NEMA 4X enclosure, cable gland, mounting clamp | included in the $35 line | ASSUMPTION | A catalogue price and a quote |
 | Radio/safety compliance (FCC, UL) | startup cost $5,000 in the model, not per unit | NEEDS BUYER INPUT | A test-lab quote. Using a pre-certified ESP32 module may reduce testing; ask the lab |

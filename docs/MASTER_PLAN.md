@@ -3,16 +3,15 @@
 Dates: **freeze Dec 28**, submit **Jan 5**, deadline **Jan 7 2027, 11:59 PM CT**. Status words: **DONE** (finished and checked by tests, CI or a written source), **DRAFTED** (document ready, a person must act), **BUILD** (needs the physical node or a real pump), **PEOPLE** (needs outside people), **OUT** (cannot be finished by the team in this time; say so openly).
 
 ## Done now (23)
-5, 9, 10, 11, 12, 13, 15 (SCADA-only BATADAL benchmark in `results/batadal.md`; Witness Nodes not present in BATADAL), 18 (sourced elevation error in `results/sensitivity.md`), 26, 28, 29, 32 (scoped: systems with storage only), 33 (against a stand-in server; the run against a real ntfy server is on Younus's list below), 34, 36, 39, 40, 48, 52, 53, 54, 55, 56.
+5, 9, 10, 11, 12, 13, 15 (SCADA-only BATADAL benchmark in `results/batadal.md`; Witness Nodes not present in BATADAL), 18 (sourced elevation error in `results/sensitivity.md`), 26, 28, 29, 32 (scoped: systems with storage only), 33 (verified live against real private `ntfy v2.38.4` in `results/ntfy_live.md`), 34, 36, 39, 40, 48, 52, 53, 54, 55, 56.
 
-## Code finished, one human step left (7)
+## Code finished, one human step left (6)
 | # | What is built | Human step, owner, date |
 |---|---|---|
 | 6 | HTTPS, mutual TLS, key rotation and revocation | Test with the real ESP32: hardware teammate, Dec 24 |
 | 7 | Plan, fuse checker | Burn fuses on a board that can be lost: hardware teammate, Dec 26 |
 | 27 | Modbus TCP, OPC UA, historian CSV readers | Run against any real or lab PLC: Younus, Dec 22. DNP3 is not built and is listed as a limit |
 | 30 | Escalation to Red needs two independent witnesses | Needs a second node on the same pump: hardware teammate, Dec 26 |
-| 33 | Alert delivery | Run `docs/NTFY_TESTING.md` against a real ntfy server: Younus, Dec 12 |
 | 1, 3, 4 | Bench attack suite, one-way receiver, spoof protocol | Run them on the bench with the real node: hardware teammate, Dec 26 |
 
 ## Drafted, a person must act (11)
@@ -23,7 +22,7 @@ Dates: **freeze Dec 28**, submit **Jan 5**, deadline **Jan 7 2027, 11:59 PM CT**
 | 41, 47 | Ten-question written survey (`docs/industry/SURVEY.md`) | Send to rural water associations and any operator contact; target 10 answers: business teammate, send Dec 12, close Dec 26 |
 | 42 | Letter template (`docs/industry/OUTREACH.md`) | Request one letter from any utility, association or mentor: Younus, Dec 14, collect by Dec 26 |
 | 43 | Review request in the outreach kit | Ask one operator, hydraulic engineer or security professional to read it: Younus, Dec 14 |
-| 44 | `docs/PROCUREMENT_THRESHOLDS.md` | Add one rural water association contact: business teammate, Dec 20 |
+| 44 | `docs/PROCUREMENT_THRESHOLDS.md` (5 verified town/water-district policies) | Add documented engagement with at least one rural water association: Younus/Arnat, Dec 20 |
 | 45, 46 | `docs/FINANCIAL_MODEL.md`, `docs/UNIT_ECONOMICS.md` | Replace assumptions with receipts and survey results: hardware teammate gives receipts Dec 20; I update the model the same day |
 | 49 | `docs/PROJECT_BRIEF_DRAFT.md`, `docs/LEAN_CANVAS.md` | Paste the official questions; write the team lines; record the video: Younus, Dec 26 |
 | 50 | None | Send names, photos, school, coach, contributions; I build the Team page: Younus, Dec 12 |
