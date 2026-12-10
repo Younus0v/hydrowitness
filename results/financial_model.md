@@ -26,7 +26,7 @@
 | startup_compliance | 5000.0 | NEEDS BUYER INPUT | radio/safety compliance testing; a lab quote is needed |
 | startup_legal_ip | 3000.0 | NEEDS BUYER INPUT | attorney quote needed for a provisional patent and company set-up |
 | overhead_per_year | [4000.0, 8000.0, 15000.0] | ASSUMPTION | software accounts, insurance, website; founders unpaid |
-| us_community_water_systems | 51000 | SOURCED | EPA SDWIS / CRS (checked Dec 2026): ~51,000 US community water systems (>92% serve <=10,000; ~81-84% serve <=3,300, exempt from AWIA §2013) |
+| us_community_water_systems | 51000 | SOURCED | EPA SDWIS / CRS (checked Dec 2026): ~51,000 US community water systems (>92% serve <=10,000; ~81-84% serve <=3,300, exempt from AWIA Section 2013) |
 | us_small_cws_under_3300_share | 0.81 | SOURCED | conservative lower bound of EPA SDWIS / CRS ~81-84% share serving <=3,300; share with pumped storage is unmeasured |
 
 ## Startup capital: $9,500

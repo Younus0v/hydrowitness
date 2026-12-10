@@ -35,7 +35,7 @@ A = {
     "startup_compliance":    (5000.0, "NEEDS BUYER INPUT", "radio/safety compliance testing; a lab quote is needed"),
     "startup_legal_ip":      (3000.0, "NEEDS BUYER INPUT", "attorney quote needed for a provisional patent and company set-up"),
     "overhead_per_year":     ([4000.0, 8000.0, 15000.0], "ASSUMPTION", "software accounts, insurance, website; founders unpaid"),
-    "us_community_water_systems": (51000, "SOURCED", "EPA SDWIS / CRS (checked Dec 2026): ~51,000 US community water systems (>92% serve <=10,000; ~81-84% serve <=3,300, exempt from AWIA §2013)"),
+    "us_community_water_systems": (51000, "SOURCED", "EPA SDWIS / CRS (checked Dec 2026): ~51,000 US community water systems (>92% serve <=10,000; ~81-84% serve <=3,300, exempt from AWIA Section 2013)"),
     "us_small_cws_under_3300_share": (0.81, "SOURCED", "conservative lower bound of EPA SDWIS / CRS ~81-84% share serving <=3,300; share with pumped storage is unmeasured"),
 }
 V = {k: v[0] for k, v in A.items()}
@@ -145,11 +145,14 @@ def main(argv=None):
     js, md = json.dumps(data, indent=1, sort_keys=True) + "\n", render(res)
     pj, pm = os.path.join(ROOT, "results", "financial_model.json"), os.path.join(ROOT, "results", "financial_model.md")
     if "--check" in a:
-        ok = os.path.exists(pj) and open(pj).read() == js and os.path.exists(pm) and open(pm).read() == md
+        ok = (os.path.exists(pj) and open(pj, encoding="utf-8").read() == js
+              and os.path.exists(pm) and open(pm, encoding="utf-8").read() == md)
         print("results/financial_model.* is up to date" if ok else "results/financial_model.* is out of date: run tools/financial_model.py")
         return 0 if ok else 1
-    open(pj, "w").write(js)
-    open(pm, "w").write(md)
+    with open(pj, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(js)
+    with open(pm, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(md)
     print("written", pj, pm)
     return 0
 

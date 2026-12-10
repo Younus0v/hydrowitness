@@ -14,8 +14,8 @@ SITE = ROOT / "site"
 PAGES = ["index", "how-it-works", "technology", "demo", "team", "contact"]
 HTML = {p: (SITE / f"{p}.html").read_text(encoding="utf-8") for p in PAGES}
 ALL = "\n".join(HTML.values())
-V2 = json.loads((ROOT / "results" / "v2_drills.json").read_text())
-V1_MD = (ROOT / "results" / "v1_wntr_validation.md").read_text()
+V2 = json.loads((ROOT / "results" / "v2_drills.json").read_text(encoding="utf-8"))
+V1_MD = (ROOT / "results" / "v1_wntr_validation.md").read_text(encoding="utf-8")
 
 
 def _builder():

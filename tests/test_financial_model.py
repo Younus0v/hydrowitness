@@ -22,7 +22,7 @@ def test_arithmetic_adds_up():
 
 def test_every_input_is_labelled_and_no_unsupported_market_size_is_used():
     assert {v[1] for v in fm.A.values()} <= {"SOURCED", "ASSUMPTION", "NEEDS BUYER INPUT"}
-    text = open(os.path.join(os.path.dirname(fm.__file__), "..", "results", "financial_model.md")).read()
+    text = open(os.path.join(os.path.dirname(fm.__file__), "..", "results", "financial_model.md"), encoding="utf-8").read()
     assert "38.28" not in text.split("**not used**")[1].split("\n\n")[1]
 
 

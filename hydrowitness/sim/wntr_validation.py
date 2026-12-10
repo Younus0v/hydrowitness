@@ -315,13 +315,13 @@ def markdown(summary: dict, n: int, seed: int) -> str:
              "- **Scope boundary (single tank / single zone):** V1 models one storage tank serving one critical pressure zone (matching many rural utilities "
              "serving under 3,300 people). Multi-tank and multi-pressure-zone networks are not modelled by this clock (see `docs/LIMITATIONS.md` L24).",
              "- **No calibrated digital twin assumed:** Small utilities rarely have calibrated EPANET models. HydroWitness computes an auditable "
-             "static-head plus conservative friction-margin bound from tank geometry, elevations, and configured peak/diurnal demand — not a digital twin. "
+             "static-head plus conservative friction-margin bound from tank geometry, elevations, and configured peak/diurnal demand, not a digital twin. "
              "Demand and operational uncertainty are bounded via (1) a two-number range (worst-case configured peak + adaptive observed-drawdown fitting vs. "
              "expected diurnal demand), (2) zero credited pump inflow in the worst case unless an independent witness confirms flow (0.8x rated flow when "
              "confirmed), and (3) a configurable `setup_uncertainty_ft` elevation allowance (`results/sensitivity.md`).",
-             "- **Scenario families:** `model_check` (pumps off, exact demand/margin — isolates structural error); `nominal_off` (pumps off, demand within "
-             "configured peak); `nominal_pump` (confirmed pump inflow credited at 0.8x rated); `stress_margin` (configured headloss margin 30–70% too low); "
-             "`stress_demand` (real demand 1.3–2.0x typical, exceeding configured peak — main break/fire flow); `stress_pump` (worn pump delivering less "
+             "- **Scenario families:** `model_check` (pumps off, exact demand/margin; isolates structural error); `nominal_off` (pumps off, demand within "
+             "configured peak); `nominal_pump` (confirmed pump inflow credited at 0.8x rated); `stress_margin` (configured headloss margin 30-70% too low); "
+             "`stress_demand` (real demand 1.3-2.0x typical, exceeding configured peak: main break/fire flow); `stress_pump` (worn pump delivering less "
              "than rated). Stress families exist to measure where the clock stops being conservative.", "",
              "## Results", "",
              "Unsafe = the displayed worst case was later than the true time to 20 psi by more than one step (5 min), or the clock "
@@ -362,9 +362,9 @@ def run(n: int = sum(FAMILIES.values()), seed: int = 7, out_dir: Optional[str] =
     result = {"n": len(rows), "seed": seed, "summary": summary, "scenarios": rows}
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
-        with open(os.path.join(out_dir, "v1_wntr_validation.json"), "w") as fh:
+        with open(os.path.join(out_dir, "v1_wntr_validation.json"), "w", encoding="utf-8", newline="\n") as fh:
             json.dump(result, fh, indent=1)
-        with open(os.path.join(out_dir, "v1_wntr_validation.md"), "w") as fh:
+        with open(os.path.join(out_dir, "v1_wntr_validation.md"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(markdown(summary, len(rows), seed))
     return result
 
