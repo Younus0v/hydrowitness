@@ -1,9 +1,9 @@
 {
  "schema": 1,
  "machine": {
-  "cpus": 2,
-  "python": "3.13.18",
-  "platform": "Linux-6.18.44-fc-v470-x86_64-with-glibc2.39"
+  "cpus": 12,
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0"
  },
  "realistic_rate": {
   "scada_hz": 0.2,
@@ -14,176 +14,176 @@
  "levels": [
   {
    "multiplier": 1.0,
-   "seconds": 30.0,
+   "seconds": 2400.0,
    "dashboard_pollers": 1,
-   "rss_kb_start": 60664,
-   "rss_kb_end": 61364,
-   "rss_kb_peak": 61364,
+   "rss_kb_start": 62904,
+   "rss_kb_end": 35032,
+   "rss_kb_peak": 66072,
    "kinds": {
-    "node_NA": {
-     "requests": 3,
-     "median_ms": 5.96,
-     "p95_ms": 7.07,
-     "p99_ms": 7.07,
-     "max_ms": 7.07,
+    "node_NB": {
+     "requests": 237,
+     "median_ms": 16.09,
+     "p95_ms": 29.38,
+     "p99_ms": 335.2,
+     "max_ms": 504.32,
      "status_codes": {
-      "200": 3
+      "200": 237
      },
      "connection_failures": 0
     },
-    "node_NB": {
-     "requests": 3,
-     "median_ms": 5.86,
-     "p95_ms": 8.21,
-     "p99_ms": 8.21,
-     "max_ms": 8.21,
+    "node_NA": {
+     "requests": 237,
+     "median_ms": 15.39,
+     "p95_ms": 29.53,
+     "p99_ms": 335.16,
+     "max_ms": 486.63,
      "status_codes": {
-      "200": 3
+      "200": 237
      },
      "connection_failures": 0
     },
     "scada": {
-     "requests": 6,
-     "median_ms": 4.28,
-     "p95_ms": 9.35,
-     "p99_ms": 9.35,
-     "max_ms": 9.35,
+     "requests": 470,
+     "median_ms": 16.84,
+     "p95_ms": 28.71,
+     "p99_ms": 119.32,
+     "max_ms": 619.77,
      "status_codes": {
-      "200": 6
+      "200": 470
      },
      "connection_failures": 0
     },
     "dashboard_poll": {
-     "requests": 15,
-     "median_ms": 3.81,
-     "p95_ms": 7.58,
-     "p99_ms": 7.58,
-     "max_ms": 7.58,
+     "requests": 1171,
+     "median_ms": 5.4,
+     "p95_ms": 9.45,
+     "p99_ms": 20.41,
+     "max_ms": 589.02,
      "status_codes": {
-      "200": 15
+      "200": 1171
      },
      "connection_failures": 0
     }
    },
-   "evidence_log_bytes_added": 1050
+   "evidence_log_bytes_added": 4554
+  },
+  {
+   "multiplier": 10.0,
+   "seconds": 2400.0,
+   "dashboard_pollers": 1,
+   "rss_kb_start": 35032,
+   "rss_kb_end": 66808,
+   "rss_kb_peak": 66808,
+   "kinds": {
+    "node_NA": {
+     "requests": 2174,
+     "median_ms": 4.04,
+     "p95_ms": 13.12,
+     "p99_ms": 20.76,
+     "max_ms": 1451.04,
+     "status_codes": {
+      "200": 2174
+     },
+     "connection_failures": 1
+    },
+    "node_NB": {
+     "requests": 2175,
+     "median_ms": 4.38,
+     "p95_ms": 12.86,
+     "p99_ms": 20.91,
+     "max_ms": 1449.96,
+     "status_codes": {
+      "200": 2175
+     },
+     "connection_failures": 0
+    },
+    "dashboard_poll": {
+     "requests": 10856,
+     "median_ms": 13.09,
+     "p95_ms": 27.2,
+     "p99_ms": 36.53,
+     "max_ms": 1789.02,
+     "status_codes": {
+      "200": 10856
+     },
+     "connection_failures": 1
+    },
+    "scada": {
+     "requests": 4345,
+     "median_ms": 6.92,
+     "p95_ms": 23.51,
+     "p99_ms": 34.18,
+     "max_ms": 1791.59,
+     "status_codes": {
+      "200": 4345
+     },
+     "connection_failures": 1
+    }
+   },
+   "evidence_log_bytes_added": 3157
   },
   {
    "multiplier": 20.0,
-   "seconds": 30.0,
+   "seconds": 2400.0,
    "dashboard_pollers": 2,
-   "rss_kb_start": 61364,
-   "rss_kb_end": 62664,
-   "rss_kb_peak": 62664,
+   "rss_kb_start": 66808,
+   "rss_kb_end": 47080,
+   "rss_kb_peak": 79040,
    "kinds": {
-    "node_NA": {
-     "requests": 60,
-     "median_ms": 4.52,
-     "p95_ms": 10.41,
-     "p99_ms": 11.53,
-     "max_ms": 11.53,
-     "status_codes": {
-      "200": 60
-     },
-     "connection_failures": 0
-    },
     "node_NB": {
-     "requests": 60,
-     "median_ms": 4.08,
-     "p95_ms": 9.62,
-     "p99_ms": 9.74,
-     "max_ms": 9.74,
+     "requests": 3868,
+     "median_ms": 6.9,
+     "p95_ms": 55.87,
+     "p99_ms": 89.31,
+     "max_ms": 1229.54,
      "status_codes": {
-      "200": 60
-     },
-     "connection_failures": 0
-    },
-    "scada": {
-     "requests": 120,
-     "median_ms": 4.06,
-     "p95_ms": 10.06,
-     "p99_ms": 13.44,
-     "max_ms": 13.74,
-     "status_codes": {
-      "200": 120
+      "200": 3868
      },
      "connection_failures": 0
     },
     "dashboard_poll": {
-     "requests": 300,
-     "median_ms": 4.17,
-     "p95_ms": 8.97,
-     "p99_ms": 11.37,
-     "max_ms": 13.92,
+     "requests": 19324,
+     "median_ms": 39.62,
+     "p95_ms": 80.39,
+     "p99_ms": 114.6,
+     "max_ms": 1323.79,
      "status_codes": {
-      "200": 300
+      "200": 19324
      },
-     "connection_failures": 0
-    }
-   },
-   "evidence_log_bytes_added": 642
-  },
-  {
-   "multiplier": 100.0,
-   "seconds": 30.0,
-   "dashboard_pollers": 10,
-   "rss_kb_start": 62664,
-   "rss_kb_end": 65484,
-   "rss_kb_peak": 65484,
-   "kinds": {
-    "node_NB": {
-     "requests": 300,
-     "median_ms": 4.46,
-     "p95_ms": 17.05,
-     "p99_ms": 26.59,
-     "max_ms": 36.12,
-     "status_codes": {
-      "200": 300
-     },
-     "connection_failures": 0
+     "connection_failures": 1
     },
     "scada": {
-     "requests": 600,
-     "median_ms": 3.9,
-     "p95_ms": 28.54,
-     "p99_ms": 40.09,
-     "max_ms": 44.25,
+     "requests": 7732,
+     "median_ms": 6.67,
+     "p95_ms": 58.5,
+     "p99_ms": 92.77,
+     "max_ms": 1355.96,
      "status_codes": {
-      "200": 600
+      "200": 7732
      },
-     "connection_failures": 0
-    },
-    "dashboard_poll": {
-     "requests": 1500,
-     "median_ms": 24.42,
-     "p95_ms": 36.21,
-     "p99_ms": 39.43,
-     "max_ms": 43.04,
-     "status_codes": {
-      "200": 1500
-     },
-     "connection_failures": 0
+     "connection_failures": 1
     },
     "node_NA": {
-     "requests": 300,
-     "median_ms": 5.67,
-     "p95_ms": 22.89,
-     "p99_ms": 34.44,
-     "max_ms": 41.03,
+     "requests": 3868,
+     "median_ms": 6.86,
+     "p95_ms": 53.91,
+     "p99_ms": 87.14,
+     "max_ms": 1223.45,
      "status_codes": {
-      "200": 300
+      "200": 3868
      },
      "connection_failures": 0
     }
    },
-   "evidence_log_bytes_added": 363
+   "evidence_log_bytes_added": 2836
   }
  ],
  "evidence_log_verifies": {
   "ok": true,
   "bad_at": null,
   "message": "chain intact",
-  "records": 6,
-  "head_hash": "f7441dde3e1b2ef7097f877d3aa0fceadfb856880c64833e3a8650e2f9c11f90"
+  "records": 30,
+  "head_hash": "5c35a278db77ff20ff74493199c880e8e7e09606a9475675cc515ba95d72293e"
  },
  "server_alive_at_end": true
 }

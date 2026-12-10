@@ -1,6 +1,6 @@
 # Industry kit: how to get real feedback from the people who run small water systems
 
-**Status: drafts for the team to use. Nothing in this folder reports a result.** No interview, survey, pilot or letter of support exists yet. When one does, record it in `OUTREACH_LOG.csv` (names stay private unless the person agrees to be named) and only then change a claim on the website.
+**Status: initial outreach sent on Dec 10, 2026 (14 emails sent with adult coach CC'd: 13 delivered, 1 bounced; anonymous Google Form live; 0 replies received yet).** No interview, survey response, pilot or letter of support exists yet. Every contact is logged in `OUTREACH_LOG.csv` (names stay private unless the person agrees to be named) and website claims only change after real responses arrive.
 
 | file | use it to |
 |---|---|
@@ -8,7 +8,8 @@
 | `SURVEY.md` | Send the same ten written questions (including price and approval limits) to many operators (a form or an email reply) |
 | `PILOT_PROPOSAL.md` | Offer a small utility a read-only, no-cost "shadow mode" trial |
 | `OUTREACH.md` | Emails to operators, rural water associations, university and professional reviewers, and a letter-of-support request |
-| `OUTREACH_LOG.csv` | An empty log. One row per contact, so we never claim more than we have |
+| `TARGETS_AND_PLAYBOOK.md` | Outreach targets (state rural water associations, EFCs, and BATADAL/WNTR research groups), anonymous Google Form setup, and copy-paste emails |
+| `OUTREACH_LOG.csv` | Live outreach log (14 initial emails sent Dec 10, 2026; 13 delivered, 1 bounced, awaiting replies) |
 
 ## Rules the whole team follows
 

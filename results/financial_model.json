@@ -110,8 +110,13 @@
   },
   "us_community_water_systems": {
    "label": "SOURCED",
-   "note": "EPA SAB fact sheet: 'over 44,000 community water systems'; the split by size was not available to us",
-   "value": 44000
+   "note": "EPA SDWIS / CRS (checked Dec 2026): ~51,000 US community water systems (>92% serve <=10,000; ~81-84% serve <=3,300, exempt from AWIA \u00a72013)",
+   "value": 51000
+  },
+  "us_small_cws_under_3300_share": {
+   "label": "SOURCED",
+   "note": "conservative lower bound of EPA SDWIS / CRS ~81-84% share serving <=3,300; share with pumped storage is unmeasured",
+   "value": 0.81
   }
  },
  "scenarios": {

@@ -76,6 +76,7 @@ def main(argv=None) -> int:
     run("sensitivity analysis is current", [PY, "tools/sensitivity.py", "--check"], results)
     run("BATADAL benchmark report matches saved data", [PY, "tools/batadal_eval.py", "--check"], results)
     run("live ntfy report matches saved data", [PY, "tools/verify_ntfy_live.py", "--check"], results)
+    run("financial model matches saved data", [PY, "tools/financial_model.py", "--check"], results)
 
     print("\n" + "=" * 60)
     for label, ok, secs in results:
