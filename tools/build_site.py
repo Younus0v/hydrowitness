@@ -25,6 +25,7 @@ EVALUATION = ROOT / "results" / "evaluation.json"
 MEASUREMENTS = ROOT / "results" / "measurements.json"
 STATISTICS = ROOT / "results" / "statistics.json"
 SENSITIVITY = ROOT / "results" / "sensitivity.json"
+BATADAL = ROOT / "results" / "batadal.json"
 
 # The team's public contact address. To change it, edit this line, then run `python tools/build_site.py`.
 EMAIL = "hydrowitness@gmail.com"
@@ -175,8 +176,20 @@ def rigor_fields() -> dict[str, str]:
              f"{r0['rate']:.0%} of sites would start with a worst case that promises more time than the truth. A setup allowance of 2 ft cuts that to "
              f"{r2['rate']:.1%} and 4 ft to {r4['rate']:.1%}, at the price of a shorter countdown. That is why the setup asks for elevations to be checked twice.")
     short = f"{fa['false_amber'] + fa['false_red']} false alarms in {fa['site_days']:g} simulated healthy site-days"
+    bt = json.loads(BATADAL.read_text(encoding="utf-8"))["systems"]
+    bn = bt["hydrowitness_scada_only"]["dataset03_normal"]
+    bd = bt["hydrowitness_scada_only"]["dataset04_dev"]
+    btest = bt["hydrowitness_scada_only"]["test_heldout"]
+    bcomb = bt["hydrowitness_plus_alarm_panel"]["test_heldout"]
+    batadal = (f"Public water-cyberattack benchmark (BATADAL, SCADA-only — no Witness Nodes in the dataset): "
+               f"{bn['fp']} false alarms in {bn['days']:.0f} clean days; HydroWitness's consistency rules alone caught "
+               f"{bd['attacks_detected']} of {bd['attacks_total']} development attacks (S={bd['s_total']:.3f}) and "
+               f"{btest['attacks_detected']} of {btest['attacks_total']} held-out test attacks (S={btest['s_total']:.3f}); "
+               f"paired with a plain tank/pressure alarm panel, {bcomb['attacks_detected']} of {bcomb['attacks_total']} held-out attacks "
+               f"(S={bcomb['s_total']:.3f}, {bcomb['fp']} FP hours in {bcomb['normal_hours']} normal hours). "
+               f"C-Town is itself a simulation, and BATADAL does not exercise the physical Witness Node.")
     return {"RIGOR_V1": html.escape(v1), "RIGOR_ATTACKS": html.escape(attacks), "RIGOR_FALSE": html.escape(false),
-            "RIGOR_FALSE_SHORT": html.escape(short), "RIGOR_SETUP": html.escape(setup)}
+            "RIGOR_FALSE_SHORT": html.escape(short), "RIGOR_SETUP": html.escape(setup), "RIGOR_BATADAL": html.escape(batadal)}
 
 
 def hardware_status() -> str:

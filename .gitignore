@@ -26,3 +26,6 @@ temp.bin
 
 *.whl
 *.tar.gz
+
+# External public benchmark CSVs (download from https://www.batadal.net/data.html)
+data/batadal/

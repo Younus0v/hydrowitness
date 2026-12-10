@@ -70,7 +70,7 @@ def test_the_only_outside_links_are_cited_sources_and_our_own_repository():
     urls = set(re.findall(r'href="(https?://[^"]+)"', ALL))
     ours = {u for u in urls if u == REPO or u.startswith(REPO + "/") or u.startswith(REPO + "#")}
     assert {u.split("/blob/main/")[1] for u in ours if "/blob/main/" in u} <= {
-        "docs/LIMITATIONS.md", "docs/VALIDATION_MATRIX.md", "docs/WIRING.md", "results/evaluation.md"}
+        "docs/LIMITATIONS.md", "docs/VALIDATION_MATRIX.md", "docs/WIRING.md", "results/evaluation.md", "results/batadal.md"}
     assert f"{REPO}/archive/refs/heads/main.zip" in ours and REPO in ours
     assert urls - ours == {
         "https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply",
@@ -375,6 +375,18 @@ def test_the_setup_sentence_follows_the_sensitivity_file(tmp_path, monkeypatch):
     monkeypatch.setattr(b, "SENSITIVITY", p)
     page = _text(b.build()["technology.html"])
     assert "cuts that to 12.3%" in page and "our assumptions, not measurements" in page
+
+
+def test_the_batadal_sentence_follows_the_batadal_file(tmp_path, monkeypatch):
+    b = _builder()
+    bt = json.loads((ROOT / "results" / "batadal.json").read_text(encoding="utf-8"))
+    bt["systems"]["hydrowitness_scada_only"]["test_heldout"].update(attacks_detected=4, s_total=0.512)
+    p = tmp_path / "batadal.json"
+    p.write_text(json.dumps(bt))
+    monkeypatch.setattr(b, "BATADAL", p)
+    page = _text(b.build()["technology.html"])
+    assert "4 of 7 held-out test attacks (S=0.512)" in page and "results/batadal.md" in page
+    assert "5 of 7 held-out test attacks (S=0.625)" in _text(HTML["technology"])
 
 
 def test_the_homepage_leads_with_incidents_we_address_and_pages_agree_with_each_other():

@@ -229,3 +229,35 @@ def test_honest_noisy_data_never_looks_like_a_replay(profile):
         sys.step()
         chk.ingest(view.snapshot(), True)
         assert "replay" not in fired(chk, sys.t)
+
+
+def test_partial_channel_tank_level_replay_fires_even_when_pressure_stays_live(profile):
+    """Found by BATADAL dataset04 (Attacks 1, 2, 6, 7): replaying only tank_level_ft while pressure stays live."""
+    chk = ConsistencyChecker(profile, replay_k=10)
+    levels = [18.0, 18.2, 18.5, 18.9, 19.1, 19.4, 19.8, 20.0, 20.3, 20.6,
+              20.4, 20.1, 19.7, 19.2, 18.8, 18.5]
+    t = T0
+    for i, lv in enumerate(levels):
+        chk.ingest(ScadaSnapshot(t=t, tank_level_ft=lv, pressure_psi=25.0 + 0.13 * i), learn=True)
+        assert "replay" not in fired(chk, t)
+        t += 3600.0
+    # Replay the first 10 levels while pressure keeps moving on a new trajectory.
+    hit = False
+    for j in range(10):
+        chk.ingest(ScadaSnapshot(t=t, tank_level_ft=levels[j], pressure_psi=31.0 + 0.17 * j), learn=False)
+        if "replay" in fired(chk, t):
+            hit = True
+        t += 3600.0
+    assert hit
+
+
+def test_quantized_full_tank_bobbing_does_not_trigger_single_channel_replay(profile):
+    """A full tank oscillating by 0.03 ft around overflow (like C-Town Tank T6) is not a replay."""
+    chk = ConsistencyChecker(profile, replay_k=10)
+    pat = [18.04, 18.01, 18.04, 17.98, 18.04, 18.01, 17.98, 18.04, 18.01, 18.04]
+    t = T0
+    for rep in range(4):
+        for j, lv in enumerate(pat):
+            chk.ingest(ScadaSnapshot(t=t, tank_level_ft=lv, pressure_psi=25.0 + 0.2 * (rep * 10 + j)), learn=True)
+            assert "replay" not in fired(chk, t)
+            t += 3600.0

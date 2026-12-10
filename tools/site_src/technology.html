@@ -150,6 +150,7 @@ description: Read-only by design. How the clock, the seven consistency rules and
           <li>{{RIGOR_ATTACKS}}</li>
           <li>{{RIGOR_FALSE}}</li>
           <li>{{RIGOR_SETUP}}</li>
+          <li>{{RIGOR_BATADAL}} Full breakdown, rules fired, misses and input checksums are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/batadal.md"><code>results/batadal.md</code></a>.</li>
           <li>We also listed what we have not shown: no recorded real-pump test, no real SCADA connection, no operator interviews or independent review yet. The list, with how each item would be closed, is in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/LIMITATIONS.md"><code>docs/LIMITATIONS.md</code></a>, and the claim-by-claim evidence is in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/VALIDATION_MATRIX.md"><code>docs/VALIDATION_MATRIX.md</code></a>.</li>
         </ul>
     </div>
@@ -157,11 +158,12 @@ description: Read-only by design. How the clock, the seven consistency rules and
     <div class="rv" style="margin-top:36px">
         <h3>Also tested</h3>
         <ul class="list">
-          <li>580 automated tests pass, covering the clock, the rules, the trust light, message signing, the log and the dashboard.</li>
+          <li>587 automated tests pass, covering the clock, the rules, the trust light, message signing, the log, the BATADAL runner and the dashboard.</li>
           <li>The clock was checked against the EPANET hydraulic simulator on 310 randomized systems. Its worst case was never later than the true time in normal conditions. If real demand is far above the configured peak, it can be late (8 of 40 stress cases), so the dashboard states the demand it assumes.</li>
           <li>With the alert channel switched off, hung and then brought back, the server stayed responsive, kept the alert waiting, and sent it, marked as late, once the channel returned. The Emergency view opens by itself while an alert is waiting or the server can't be reached. A Witness Node that can't reach the server can't report, and it does not save its readings for later.</li>
           <li>Automated fuzz testing (thousands of random and hostile inputs against the countdown, the trust light and the web interface) found two real defects that ordinary tests had missed: an absurdly large tank level crashed the display text, and a malformed request body caused a server error. Both are fixed, and tests guard them.</li>
           <li>A longer run on two tank sizes found a real bug: on a small tank, a normal pump stop could look like a tank that rises while every pump is stopped, and the light turned amber for nothing. It is fixed, and a test guards it.</li>
+          <li>Running the consistency rules on the public BATADAL water-cyberattack dataset uncovered a real blind spot: replaying only the tank level while pressure stayed live slipped past the joint-tuple replay check. Adding a single-channel tank-level replay check with a minimum movement floor caught those partial replays with zero false positives across 365 clean days, and regression tests guard it.</li>
         </ul>
     </div>
   </div>

@@ -1,0 +1,975 @@
+{
+ "benchmark": {
+  "citation": "R. Taormina et al., 'Battle of the Attack Detection Algorithms: Disclosing Cyber Attacks on Water Distribution Networks', J. Water Resour. Plann. Manage. 144(8), 04018048, 2018.",
+  "files": {
+   "dataset03": {
+    "filename": "BATADAL_dataset03.csv",
+    "rows": 8761,
+    "sha256": "8ca6cb851242254d2605b5a53ba3ba5009e2213a545d65396615f1ce0b426e1b"
+   },
+   "dataset04": {
+    "filename": "BATADAL_dataset04.csv",
+    "rows": 4177,
+    "sha256": "4746beab2cfcdb5e68c7fa197a7522aecb70189d61dcc3eb1f870d2ce387068b"
+   },
+   "test": {
+    "filename": "BATADAL_test_dataset.csv",
+    "rows": 2089,
+    "sha256": "184dfc1581df52193b2acb79164f7ce094f2bb00b1bc2e3c2e70050095065fa5"
+   }
+  },
+  "name": "BATADAL (Battle of the Attack Detection Algorithms)",
+  "source_url": "https://www.batadal.net/data.html"
+ },
+ "config": {
+  "active_rules": [
+   "pump_flow_tank",
+   "static_head",
+   "plausibility",
+   "frozen_data",
+   "replay"
+  ],
+  "calibrated_strictly_on": "BATADAL_dataset03.csv",
+  "inactive_rules": [
+   "mass_balance (no demand_gpm in BATADAL)",
+   "command_response (no PLC command log in BATADAL)"
+  ],
+  "level_replay_min_span_ft": 0.5,
+  "plc_quantization_decimals": 2,
+  "replay_k": 10,
+  "witnesses_present": false
+ },
+ "defect_found_and_fixed": {
+  "dataset04_after": {
+   "attacks_detected": 6,
+   "attacks_total": 7,
+   "s_total": 0.6222,
+   "s_ttd": 0.5117,
+   "tpr": 0.4654
+  },
+  "dataset04_before": {
+   "attacks_detected": 3,
+   "attacks_total": 7,
+   "s_total": 0.3545,
+   "s_ttd": 0.1591,
+   "tpr": 0.0996
+  },
+  "summary": "Initial BATADAL dataset04 run found that ConsistencyChecker._observe_replay checked only the joint (tank_level, pressure, demand) tuple, so partial-channel tank-level replays (Attacks 1, 2, 6, 7) slipped past while downstream pressure stayed live. Adding a single-channel non-trivial tank-level replay check (>= 0.5 ft travel, >= 5 distinct readings) raised dataset04 detection from 3 of 7 (TPR 10.0%) to 6 of 7 (TPR 46.5%) with 0 false positives across 365 clean days in dataset03."
+ },
+ "schema": 1,
+ "systems": {
+  "alarm_panel": {
+   "dataset03_normal": {
+    "attack_hours": 0,
+    "attacks_detected": 0,
+    "attacks_total": 0,
+    "days": 365.0,
+    "detection_ci95": null,
+    "fn": 0,
+    "fp": 0,
+    "fp_upper_95_per_site_day": 0.0101,
+    "normal_hours": 8761,
+    "per_attack": [],
+    "rows": 8761,
+    "s_cm": 0.5,
+    "s_total": null,
+    "s_ttd": null,
+    "tn": 8761,
+    "tnr": 1.0,
+    "tp": 0,
+    "tpr": 0.0
+   },
+   "dataset04_dev": {
+    "attack_hours": 492,
+    "attacks_detected": 7,
+    "attacks_total": 7,
+    "days": 174.0,
+    "detection_ci95": [
+     0.5904,
+     1.0
+    ],
+    "fn": 449,
+    "fp": 5,
+    "fp_upper_95_per_site_day": 0.076,
+    "normal_hours": 3685,
+    "per_attack": [
+     {
+      "csv_att_flag_1_hours": 42,
+      "description": "PLC9/L_T7 threshold change + replay of L_T7",
+      "detected": true,
+      "duration_h": 50,
+      "end": "16/09/16 00",
+      "flagged_hours": 3,
+      "id": 1,
+      "kind": "replay_partial",
+      "rules": [
+       "L_T7:low",
+       "P_J302:low",
+       "P_J307:low"
+      ],
+      "start": "13/09/16 23",
+      "ttd_h": 33
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "PLC9/L_T7 threshold change + replay of L_T7 and PU10/PU11",
+      "detected": true,
+      "duration_h": 24,
+      "end": "27/09/16 10",
+      "flagged_hours": 1,
+      "id": 2,
+      "kind": "replay_partial",
+      "rules": [
+       "L_T6:low"
+      ],
+      "start": "26/09/16 11",
+      "ttd_h": 1
+     },
+     {
+      "csv_att_flag_1_hours": 60,
+      "description": "L_T1 spoofed low (PLC2 to PLC1), causing T1 overflow",
+      "detected": true,
+      "duration_h": 60,
+      "end": "11/10/16 20",
+      "flagged_hours": 22,
+      "id": 3,
+      "kind": "spoof_level",
+      "rules": [
+       "L_T1:high",
+       "P_J14:high",
+       "P_J269:high",
+       "P_J302:high",
+       "P_J306:high",
+       "P_J307:high"
+      ],
+      "start": "09/10/16 09",
+      "ttd_h": 2
+     },
+     {
+      "csv_att_flag_1_hours": 37,
+      "description": "L_T1 spoofed low + noisy replay of L_T1, PU1/PU2, P_J269",
+      "detected": true,
+      "duration_h": 94,
+      "end": "02/11/16 16",
+      "flagged_hours": 12,
+      "id": 4,
+      "kind": "replay_noisy_multi",
+      "rules": [
+       "P_J14:high",
+       "P_J289:high",
+       "P_J300:high",
+       "P_J302:high",
+       "P_J306:high",
+       "P_J307:high",
+       "P_J422:high"
+      ],
+      "start": "29/10/16 19",
+      "ttd_h": 18
+     },
+     {
+      "csv_att_flag_1_hours": 7,
+      "description": "PU7 speed reduced to 0.9x nominal, lowering T4",
+      "detected": true,
+      "duration_h": 60,
+      "end": "29/11/16 04",
+      "flagged_hours": 3,
+      "id": 5,
+      "kind": "pump_speed",
+      "rules": [
+       "L_T4:low",
+       "P_J289:low",
+       "P_J300:low",
+       "P_J422:low"
+      ],
+      "start": "26/11/16 17",
+      "ttd_h": 23
+     },
+     {
+      "csv_att_flag_1_hours": 73,
+      "description": "PU7 speed reduced to 0.7x nominal + replay of L_T4",
+      "detected": true,
+      "duration_h": 94,
+      "end": "10/12/16 04",
+      "flagged_hours": 1,
+      "id": 6,
+      "kind": "replay_partial",
+      "rules": [
+       "P_J415:high"
+      ],
+      "start": "06/12/16 07",
+      "ttd_h": 90
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "PU7 speed reduced to 0.7x nominal + replay of L_T4 and PU6/PU7",
+      "detected": true,
+      "duration_h": 110,
+      "end": "19/12/16 04",
+      "flagged_hours": 1,
+      "id": 7,
+      "kind": "replay_partial",
+      "rules": [
+       "P_J415:high"
+      ],
+      "start": "14/12/16 15",
+      "ttd_h": 90
+     }
+    ],
+    "rows": 4177,
+    "s_cm": 0.543,
+    "s_total": 0.5511,
+    "s_ttd": 0.5592,
+    "tn": 3680,
+    "tnr": 0.9986,
+    "tp": 43,
+    "tpr": 0.0874
+   },
+   "test_heldout": {
+    "attack_hours": 407,
+    "attacks_detected": 7,
+    "attacks_total": 7,
+    "days": 87.0,
+    "detection_ci95": [
+     0.5904,
+     1.0
+    ],
+    "fn": 348,
+    "fp": 3,
+    "fp_upper_95_per_site_day": 0.1251,
+    "normal_hours": 1682,
+    "per_attack": [
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "PLC3/L_T3 threshold change + noisy replay of L_T3 and PU4/PU5",
+      "detected": true,
+      "duration_h": 70,
+      "end": "19/01/17 06",
+      "flagged_hours": 16,
+      "id": 8,
+      "kind": "replay_noisy_multi",
+      "rules": [
+       "P_J14:high",
+       "P_J256:high",
+       "P_J269:high",
+       "P_J289:low",
+       "P_J300:low",
+       "P_J302:high",
+       "P_J307:high",
+       "P_J422:low"
+      ],
+      "start": "16/01/17 09",
+      "ttd_h": 20
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "L_T2 altered to PLC3 (V2 open, T2 overflow) + polyline concealment on L_T2",
+      "detected": true,
+      "duration_h": 65,
+      "end": "02/02/17 00",
+      "flagged_hours": 8,
+      "id": 9,
+      "kind": "polyline_conceal",
+      "rules": [
+       "P_J289:high",
+       "P_J300:high",
+       "P_J422:high"
+      ],
+      "start": "30/01/17 08",
+      "ttd_h": 1
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "Unauthorized activation of standby pump PU3 (truthfully reported on SCADA)",
+      "detected": true,
+      "duration_h": 31,
+      "end": "10/02/17 09",
+      "flagged_hours": 4,
+      "id": 10,
+      "kind": "unauthorized_pump",
+      "rules": [
+       "L_T1:high"
+      ],
+      "start": "09/02/17 03",
+      "ttd_h": 26
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "Unauthorized activation of standby pump PU3 (truthfully reported on SCADA)",
+      "detected": true,
+      "duration_h": 31,
+      "end": "13/02/17 07",
+      "flagged_hours": 16,
+      "id": 11,
+      "kind": "unauthorized_pump",
+      "rules": [
+       "L_T1:high",
+       "P_J14:high",
+       "P_J269:high",
+       "P_J302:high",
+       "P_J307:high"
+      ],
+      "start": "12/02/17 01",
+      "ttd_h": 0
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "L_T2 altered + replay of L_T2, V2, P_J14 and P_J422",
+      "detected": true,
+      "duration_h": 100,
+      "end": "28/02/17 08",
+      "flagged_hours": 8,
+      "id": 12,
+      "kind": "replay_full",
+      "rules": [
+       "P_J289:high",
+       "P_J300:high"
+      ],
+      "start": "24/02/17 05",
+      "ttd_h": 38
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "PLC5/L_T7 threshold change + replay of L_T7 and PU10/PU11",
+      "detected": true,
+      "duration_h": 80,
+      "end": "13/03/17 21",
+      "flagged_hours": 2,
+      "id": 13,
+      "kind": "replay_full",
+      "rules": [
+       "P_J302:low"
+      ],
+      "start": "10/03/17 14",
+      "ttd_h": 28
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "L_T4 altered to PLC6, leading to T6 overflow",
+      "detected": true,
+      "duration_h": 30,
+      "end": "27/03/17 01",
+      "flagged_hours": 5,
+      "id": 14,
+      "kind": "spoof_level",
+      "rules": [
+       "P_J415:high"
+      ],
+      "start": "25/03/17 20",
+      "ttd_h": 8
+     }
+    ],
+    "rows": 2089,
+    "s_cm": 0.5716,
+    "s_total": 0.6332,
+    "s_ttd": 0.6948,
+    "tn": 1679,
+    "tnr": 0.9982,
+    "tp": 59,
+    "tpr": 0.145
+   }
+  },
+  "hydrowitness_plus_alarm_panel": {
+   "dataset03_normal": {
+    "attack_hours": 0,
+    "attacks_detected": 0,
+    "attacks_total": 0,
+    "days": 365.0,
+    "detection_ci95": null,
+    "fn": 0,
+    "fp": 0,
+    "fp_upper_95_per_site_day": 0.0101,
+    "normal_hours": 8761,
+    "per_attack": [],
+    "rows": 8761,
+    "s_cm": 0.5,
+    "s_total": null,
+    "s_ttd": null,
+    "tn": 8761,
+    "tnr": 1.0,
+    "tp": 0,
+    "tpr": 0.0
+   },
+   "dataset04_dev": {
+    "attack_hours": 492,
+    "attacks_detected": 7,
+    "attacks_total": 7,
+    "days": 174.0,
+    "detection_ci95": [
+     0.5904,
+     1.0
+    ],
+    "fn": 226,
+    "fp": 5,
+    "fp_upper_95_per_site_day": 0.076,
+    "normal_hours": 3685,
+    "per_attack": [
+     {
+      "csv_att_flag_1_hours": 42,
+      "description": "PLC9/L_T7 threshold change + replay of L_T7",
+      "detected": true,
+      "duration_h": 50,
+      "end": "16/09/16 00",
+      "flagged_hours": 42,
+      "id": 1,
+      "kind": "replay_partial",
+      "rules": [
+       "L_T7:low",
+       "P_J302:low",
+       "P_J307:low",
+       "T7:replay"
+      ],
+      "start": "13/09/16 23",
+      "ttd_h": 8
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "PLC9/L_T7 threshold change + replay of L_T7 and PU10/PU11",
+      "detected": true,
+      "duration_h": 24,
+      "end": "27/09/16 10",
+      "flagged_hours": 16,
+      "id": 2,
+      "kind": "replay_partial",
+      "rules": [
+       "L_T6:low",
+       "T7:replay"
+      ],
+      "start": "26/09/16 11",
+      "ttd_h": 1
+     },
+     {
+      "csv_att_flag_1_hours": 60,
+      "description": "L_T1 spoofed low (PLC2 to PLC1), causing T1 overflow",
+      "detected": true,
+      "duration_h": 60,
+      "end": "11/10/16 20",
+      "flagged_hours": 22,
+      "id": 3,
+      "kind": "spoof_level",
+      "rules": [
+       "L_T1:high",
+       "P_J14:high",
+       "P_J269:high",
+       "P_J302:high",
+       "P_J306:high",
+       "P_J307:high",
+       "T1:static_head"
+      ],
+      "start": "09/10/16 09",
+      "ttd_h": 2
+     },
+     {
+      "csv_att_flag_1_hours": 37,
+      "description": "L_T1 spoofed low + noisy replay of L_T1, PU1/PU2, P_J269",
+      "detected": true,
+      "duration_h": 94,
+      "end": "02/11/16 16",
+      "flagged_hours": 12,
+      "id": 4,
+      "kind": "replay_noisy_multi",
+      "rules": [
+       "P_J14:high",
+       "P_J289:high",
+       "P_J300:high",
+       "P_J302:high",
+       "P_J306:high",
+       "P_J307:high",
+       "P_J422:high"
+      ],
+      "start": "29/10/16 19",
+      "ttd_h": 18
+     },
+     {
+      "csv_att_flag_1_hours": 7,
+      "description": "PU7 speed reduced to 0.9x nominal, lowering T4",
+      "detected": true,
+      "duration_h": 60,
+      "end": "29/11/16 04",
+      "flagged_hours": 4,
+      "id": 5,
+      "kind": "pump_speed",
+      "rules": [
+       "L_T4:low",
+       "P_J289:low",
+       "P_J300:low",
+       "P_J422:low",
+       "T2:static_head"
+      ],
+      "start": "26/11/16 17",
+      "ttd_h": 23
+     },
+     {
+      "csv_att_flag_1_hours": 73,
+      "description": "PU7 speed reduced to 0.7x nominal + replay of L_T4",
+      "detected": true,
+      "duration_h": 94,
+      "end": "10/12/16 04",
+      "flagged_hours": 85,
+      "id": 6,
+      "kind": "replay_partial",
+      "rules": [
+       "P_J415:high",
+       "T4:plausibility",
+       "T4:pump_flow_tank",
+       "T4:replay"
+      ],
+      "start": "06/12/16 07",
+      "ttd_h": 8
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "PU7 speed reduced to 0.7x nominal + replay of L_T4 and PU6/PU7",
+      "detected": true,
+      "duration_h": 110,
+      "end": "19/12/16 04",
+      "flagged_hours": 85,
+      "id": 7,
+      "kind": "replay_partial",
+      "rules": [
+       "P_J415:high",
+       "T4:replay"
+      ],
+      "start": "14/12/16 15",
+      "ttd_h": 8
+     }
+    ],
+    "rows": 4177,
+    "s_cm": 0.7696,
+    "s_total": 0.8157,
+    "s_ttd": 0.8618,
+    "tn": 3680,
+    "tnr": 0.9986,
+    "tp": 266,
+    "tpr": 0.5407
+   },
+   "test_heldout": {
+    "attack_hours": 407,
+    "attacks_detected": 7,
+    "attacks_total": 7,
+    "days": 87.0,
+    "detection_ci95": [
+     0.5904,
+     1.0
+    ],
+    "fn": 196,
+    "fp": 3,
+    "fp_upper_95_per_site_day": 0.1251,
+    "normal_hours": 1682,
+    "per_attack": [
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "PLC3/L_T3 threshold change + noisy replay of L_T3 and PU4/PU5",
+      "detected": true,
+      "duration_h": 70,
+      "end": "19/01/17 06",
+      "flagged_hours": 16,
+      "id": 8,
+      "kind": "replay_noisy_multi",
+      "rules": [
+       "P_J14:high",
+       "P_J256:high",
+       "P_J269:high",
+       "P_J289:low",
+       "P_J300:low",
+       "P_J302:high",
+       "P_J307:high",
+       "P_J422:low",
+       "T2:static_head",
+       "T3:static_head"
+      ],
+      "start": "16/01/17 09",
+      "ttd_h": 20
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "L_T2 altered to PLC3 (V2 open, T2 overflow) + polyline concealment on L_T2",
+      "detected": true,
+      "duration_h": 65,
+      "end": "02/02/17 00",
+      "flagged_hours": 8,
+      "id": 9,
+      "kind": "polyline_conceal",
+      "rules": [
+       "P_J289:high",
+       "P_J300:high",
+       "P_J422:high",
+       "T2:pump_flow_tank",
+       "T2:static_head"
+      ],
+      "start": "30/01/17 08",
+      "ttd_h": 1
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "Unauthorized activation of standby pump PU3 (truthfully reported on SCADA)",
+      "detected": true,
+      "duration_h": 31,
+      "end": "10/02/17 09",
+      "flagged_hours": 4,
+      "id": 10,
+      "kind": "unauthorized_pump",
+      "rules": [
+       "L_T1:high"
+      ],
+      "start": "09/02/17 03",
+      "ttd_h": 26
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "Unauthorized activation of standby pump PU3 (truthfully reported on SCADA)",
+      "detected": true,
+      "duration_h": 31,
+      "end": "13/02/17 07",
+      "flagged_hours": 16,
+      "id": 11,
+      "kind": "unauthorized_pump",
+      "rules": [
+       "L_T1:high",
+       "P_J14:high",
+       "P_J269:high",
+       "P_J302:high",
+       "P_J307:high"
+      ],
+      "start": "12/02/17 01",
+      "ttd_h": 0
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "L_T2 altered + replay of L_T2, V2, P_J14 and P_J422",
+      "detected": true,
+      "duration_h": 100,
+      "end": "28/02/17 08",
+      "flagged_hours": 91,
+      "id": 12,
+      "kind": "replay_full",
+      "rules": [
+       "P_J289:high",
+       "P_J300:high",
+       "T2:replay"
+      ],
+      "start": "24/02/17 05",
+      "ttd_h": 8
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "PLC5/L_T7 threshold change + replay of L_T7 and PU10/PU11",
+      "detected": true,
+      "duration_h": 80,
+      "end": "13/03/17 21",
+      "flagged_hours": 71,
+      "id": 13,
+      "kind": "replay_full",
+      "rules": [
+       "P_J302:low",
+       "T7:replay"
+      ],
+      "start": "10/03/17 14",
+      "ttd_h": 8
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "L_T4 altered to PLC6, leading to T6 overflow",
+      "detected": true,
+      "duration_h": 30,
+      "end": "27/03/17 01",
+      "flagged_hours": 5,
+      "id": 14,
+      "kind": "spoof_level",
+      "rules": [
+       "P_J415:high",
+       "T4:static_head"
+      ],
+      "start": "25/03/17 20",
+      "ttd_h": 8
+     }
+    ],
+    "rows": 2089,
+    "s_cm": 0.7583,
+    "s_total": 0.7658,
+    "s_ttd": 0.7734,
+    "tn": 1679,
+    "tnr": 0.9982,
+    "tp": 211,
+    "tpr": 0.5184
+   }
+  },
+  "hydrowitness_scada_only": {
+   "dataset03_normal": {
+    "attack_hours": 0,
+    "attacks_detected": 0,
+    "attacks_total": 0,
+    "days": 365.0,
+    "detection_ci95": null,
+    "fn": 0,
+    "fp": 0,
+    "fp_upper_95_per_site_day": 0.0101,
+    "normal_hours": 8761,
+    "per_attack": [],
+    "rows": 8761,
+    "s_cm": 0.5,
+    "s_total": null,
+    "s_ttd": null,
+    "tn": 8761,
+    "tnr": 1.0,
+    "tp": 0,
+    "tpr": 0.0
+   },
+   "dataset04_dev": {
+    "attack_hours": 492,
+    "attacks_detected": 6,
+    "attacks_total": 7,
+    "days": 174.0,
+    "detection_ci95": [
+     0.4213,
+     0.9964
+    ],
+    "fn": 263,
+    "fp": 1,
+    "fp_upper_95_per_site_day": 0.0363,
+    "normal_hours": 3685,
+    "per_attack": [
+     {
+      "csv_att_flag_1_hours": 42,
+      "description": "PLC9/L_T7 threshold change + replay of L_T7",
+      "detected": true,
+      "duration_h": 50,
+      "end": "16/09/16 00",
+      "flagged_hours": 41,
+      "id": 1,
+      "kind": "replay_partial",
+      "rules": [
+       "T7:replay"
+      ],
+      "start": "13/09/16 23",
+      "ttd_h": 8
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "PLC9/L_T7 threshold change + replay of L_T7 and PU10/PU11",
+      "detected": true,
+      "duration_h": 24,
+      "end": "27/09/16 10",
+      "flagged_hours": 15,
+      "id": 2,
+      "kind": "replay_partial",
+      "rules": [
+       "T7:replay"
+      ],
+      "start": "26/09/16 11",
+      "ttd_h": 8
+     },
+     {
+      "csv_att_flag_1_hours": 60,
+      "description": "L_T1 spoofed low (PLC2 to PLC1), causing T1 overflow",
+      "detected": true,
+      "duration_h": 60,
+      "end": "11/10/16 20",
+      "flagged_hours": 1,
+      "id": 3,
+      "kind": "spoof_level",
+      "rules": [
+       "T1:static_head"
+      ],
+      "start": "09/10/16 09",
+      "ttd_h": 52
+     },
+     {
+      "csv_att_flag_1_hours": 37,
+      "description": "L_T1 spoofed low + noisy replay of L_T1, PU1/PU2, P_J269",
+      "detected": false,
+      "duration_h": 94,
+      "end": "02/11/16 16",
+      "flagged_hours": 0,
+      "id": 4,
+      "kind": "replay_noisy_multi",
+      "rules": [],
+      "start": "29/10/16 19",
+      "ttd_h": null
+     },
+     {
+      "csv_att_flag_1_hours": 7,
+      "description": "PU7 speed reduced to 0.9x nominal, lowering T4",
+      "detected": true,
+      "duration_h": 60,
+      "end": "29/11/16 04",
+      "flagged_hours": 2,
+      "id": 5,
+      "kind": "pump_speed",
+      "rules": [
+       "T2:static_head"
+      ],
+      "start": "26/11/16 17",
+      "ttd_h": 54
+     },
+     {
+      "csv_att_flag_1_hours": 73,
+      "description": "PU7 speed reduced to 0.7x nominal + replay of L_T4",
+      "detected": true,
+      "duration_h": 94,
+      "end": "10/12/16 04",
+      "flagged_hours": 85,
+      "id": 6,
+      "kind": "replay_partial",
+      "rules": [
+       "T4:plausibility",
+       "T4:pump_flow_tank",
+       "T4:replay"
+      ],
+      "start": "06/12/16 07",
+      "ttd_h": 8
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "PU7 speed reduced to 0.7x nominal + replay of L_T4 and PU6/PU7",
+      "detected": true,
+      "duration_h": 110,
+      "end": "19/12/16 04",
+      "flagged_hours": 85,
+      "id": 7,
+      "kind": "replay_partial",
+      "rules": [
+       "T4:replay"
+      ],
+      "start": "14/12/16 15",
+      "ttd_h": 8
+     }
+    ],
+    "rows": 4177,
+    "s_cm": 0.7326,
+    "s_total": 0.6222,
+    "s_ttd": 0.5117,
+    "tn": 3684,
+    "tnr": 0.9997,
+    "tp": 229,
+    "tpr": 0.4654
+   },
+   "test_heldout": {
+    "attack_hours": 407,
+    "attacks_detected": 5,
+    "attacks_total": 7,
+    "days": 87.0,
+    "detection_ci95": [
+     0.2904,
+     0.9633
+    ],
+    "fn": 233,
+    "fp": 1,
+    "fp_upper_95_per_site_day": 0.0795,
+    "normal_hours": 1682,
+    "per_attack": [
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "PLC3/L_T3 threshold change + noisy replay of L_T3 and PU4/PU5",
+      "detected": true,
+      "duration_h": 70,
+      "end": "19/01/17 06",
+      "flagged_hours": 8,
+      "id": 8,
+      "kind": "replay_noisy_multi",
+      "rules": [
+       "T2:static_head",
+       "T3:static_head"
+      ],
+      "start": "16/01/17 09",
+      "ttd_h": 28
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "L_T2 altered to PLC3 (V2 open, T2 overflow) + polyline concealment on L_T2",
+      "detected": true,
+      "duration_h": 65,
+      "end": "02/02/17 00",
+      "flagged_hours": 1,
+      "id": 9,
+      "kind": "polyline_conceal",
+      "rules": [
+       "T2:pump_flow_tank",
+       "T2:static_head"
+      ],
+      "start": "30/01/17 08",
+      "ttd_h": 24
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "Unauthorized activation of standby pump PU3 (truthfully reported on SCADA)",
+      "detected": false,
+      "duration_h": 31,
+      "end": "10/02/17 09",
+      "flagged_hours": 0,
+      "id": 10,
+      "kind": "unauthorized_pump",
+      "rules": [],
+      "start": "09/02/17 03",
+      "ttd_h": null
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "Unauthorized activation of standby pump PU3 (truthfully reported on SCADA)",
+      "detected": false,
+      "duration_h": 31,
+      "end": "13/02/17 07",
+      "flagged_hours": 0,
+      "id": 11,
+      "kind": "unauthorized_pump",
+      "rules": [],
+      "start": "12/02/17 01",
+      "ttd_h": null
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "L_T2 altered + replay of L_T2, V2, P_J14 and P_J422",
+      "detected": true,
+      "duration_h": 100,
+      "end": "28/02/17 08",
+      "flagged_hours": 91,
+      "id": 12,
+      "kind": "replay_full",
+      "rules": [
+       "T2:replay"
+      ],
+      "start": "24/02/17 05",
+      "ttd_h": 8
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "PLC5/L_T7 threshold change + replay of L_T7 and PU10/PU11",
+      "detected": true,
+      "duration_h": 80,
+      "end": "13/03/17 21",
+      "flagged_hours": 71,
+      "id": 13,
+      "kind": "replay_full",
+      "rules": [
+       "T7:replay"
+      ],
+      "start": "10/03/17 14",
+      "ttd_h": 8
+     },
+     {
+      "csv_att_flag_1_hours": 0,
+      "description": "L_T4 altered to PLC6, leading to T6 overflow",
+      "detected": true,
+      "duration_h": 30,
+      "end": "27/03/17 01",
+      "flagged_hours": 3,
+      "id": 14,
+      "kind": "spoof_level",
+      "rules": [
+       "T4:static_head"
+      ],
+      "start": "25/03/17 20",
+      "ttd_h": 9
+     }
+    ],
+    "rows": 2089,
+    "s_cm": 0.7135,
+    "s_total": 0.6246,
+    "s_ttd": 0.5358,
+    "tn": 1681,
+    "tnr": 0.9994,
+    "tp": 174,
+    "tpr": 0.4275
+   }
+  }
+ }
+}

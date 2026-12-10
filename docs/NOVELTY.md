@@ -8,7 +8,7 @@ Prior work that overlaps, then what we claim. Sources were read for the first tw
    attack can do versus time between false alarms), tests on a water-treatment testbed and 200 GB of Modbus captures from a large US water facility.
    *Overlap:* the idea that physics plus statistics can detect spoofed readings, and thinking in terms of "how much damage can a stealthy attacker still do".
 2. **SIGA Level-0 monitoring** (vendor documents, read): independent monitoring of raw electrical signals instead of network traffic. *Overlap:* an independent physical source.
-3. **BATADAL (Taormina et al., 2018), the Battle of the Attack Detection Algorithms** (not re-read): a water-distribution attack-detection benchmark. *Overlap:* the problem area. We have not run it (the data could not be downloaded here).
+3. **BATADAL (Taormina et al., 2018), the Battle of the Attack Detection Algorithms**: a water-distribution attack-detection benchmark on the simulated C-Town network. *Overlap:* the problem area (SCADA-based cyber-physical attack detection). We ran HydroWitness's SCADA-only consistency rules on all three official BATADAL datasets (`results/batadal.md`): 0 false alarms in 365 clean days, 6/7 dev (`S=0.622`) and 5/7 held-out test (`S=0.625`) alone, and 7/7 on both splits (`S=0.766` test) paired with standard threshold alarms. BATADAL has no physical Witness Nodes, which highlights why HydroWitness adds out-of-band pump sensing for coordinated multi-channel replays (such as BATADAL Attack 4).
 
 ## What we claim, and only this
 * **We do not claim a new detection algorithm or a new theory.** The consistency rules use ordinary mass balance and signal logic.

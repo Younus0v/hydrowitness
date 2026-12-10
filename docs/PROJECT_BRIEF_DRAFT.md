@@ -7,7 +7,7 @@
 3. **How does it work?** [see `docs/ARCHITECTURE.md`, summarize in your words] Signed messages, a rule-based trust engine, a worst-case and expected-case time-to-trouble clock, and a hash-chained evidence log.
 4. **What is new?** `docs/NOVELTY.md`: not a new algorithm; a small-system design combining an independent per-pump witness, a trust state and an adaptive worst-case clock at low cost.
 5. **Who is it for?** Small US community water systems with pumped storage; `docs/LEAN_CANVAS.md`.
-6. **What have you tested?** Simulation only: 310 EPANET systems (0/200 unsafe within assumptions), 120/120 attack runs detected against 40/120 for a panel-only baseline, 0 false amber or red in 434 simulated site-days; 576 automated tests. **No real-pump results yet.** [TEAM: add bench results when they exist]
+6. **What have you tested?** Simulation only: 310 EPANET systems (0/200 unsafe within assumptions), 120/120 attack runs detected against 40/120 for a panel-only baseline, 0 false amber or red in 434 simulated site-days; public BATADAL water-cyberattack benchmark (SCADA-only, no Witness Nodes: 0 false alarms in 365 clean days, 6/7 dev and 5/7 held-out test attacks alone, 7/7 on both splits paired with standard threshold alarms, S=0.766 held-out test); 587 automated tests. **No real-pump results yet.** [TEAM: add bench results when they exist]
 7. **What are the limits?** `docs/LIMITATIONS.md`: simulation only, no real-pump data, cannot detect chemical dosing, hidden valve closures not detected.
 8. **Business model?** `docs/LICENSING.md` and `docs/FINANCIAL_MODEL.md`; prices untested.
 9. **Who is on the team and what does each do?** [TEAM]

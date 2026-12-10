@@ -30,10 +30,10 @@ Mac/Linux one was run from a fresh copy and the server, token check and sign-in 
 
 | part | status |
 |---|---|
-| server: Time-to-Trouble clock, seven consistency rules, trust engine, node verification, evidence log, playbook, private alerts with a retry queue, API, dashboard with an offline Emergency view | built; 580 automated tests pass, including property-based fuzz tests |
+| server: Time-to-Trouble clock, seven consistency rules, trust engine, node verification, evidence log, playbook, private alerts with a retry queue, API, dashboard with an offline Emergency view | built; 587 automated tests pass, including property-based fuzz tests |
 | simulated plant, simulated Witness Node, six attack drills, false-alarm runs | built; results below |
 | clock against EPANET hydraulics (310 randomized systems) | done; results below |
-| exact confidence intervals, a setup-error sensitivity analysis, a long false-alarm study (400 simulated site-days) | done; `results/statistics.md`, `results/sensitivity.md`, `results/long_normal.md` |
+| exact confidence intervals, a setup-error sensitivity analysis, a long false-alarm study (400 simulated site-days), and public BATADAL SCADA-only benchmark (14 attacks, 365 clean days) | done; `results/statistics.md`, `results/sensitivity.md`, `results/long_normal.md`, `results/batadal.md` |
 | Witness Node signal processing, classifier, install calibration, button/LED/buzzer logic, message signing | built in portable C++; run against the Python reference and synthetic pumps on a normal computer |
 | Witness Node Arduino sketch (I2S, I2C, Wi-Fi, flash) | written, compiles for the ESP32 (core 3.3.12), and **has booted on a real ESP32-S board** (bench boot log in `measurements/`). Sensor data, Wi-Fi to the server and a real pump are **not yet verified**; the accelerometer module on that board is a clone (`WHO_AM_I` `0x72` instead of `0x68`) that samples at about 999 Hz with 0 overflows on the 28 Oct firmware; a genuine MPU6050 is the plan for the next build |
 | real pump: does the node tell on from off? | **not measured** (needs the parts: `docs/HARDWARE_STAGE.md`) |
@@ -51,7 +51,7 @@ To host it, see `site/README.md` (Vercel with Root Directory `site`, or Netlify 
 
 ```
 pip install -r requirements.txt
-python3 -m pytest tests -q -n 4                              # 580 tests (1 more is optional and needs a real ntfy server), about 1 to 3 minutes (needs g++ for the firmware tests)
+python3 -m pytest tests -q -n 4                              # 587 tests (1 more is optional and needs a real ntfy server), about 1 to 3 minutes (needs g++ for the firmware tests)
 python3 tools/verify_all.py                                  # one command: tests, and that the reports and website match the saved results
 HYDROWITNESS_TOKEN=choose-a-long-random-token uvicorn hydrowitness.api:app --port 8000
 ```
@@ -69,6 +69,7 @@ python3 tools/long_normal.py --runs 80 --days 5    # long false-alarm study, abo
 python3 tools/make_statistics.py                   # exact confidence intervals for every count, writes results/statistics.*
 python3 tools/sensitivity.py                       # what a wrong setup number does to the countdown, writes results/sensitivity.*
 python3 tools/soak_test.py                         # load and soak test of the real server, writes results/soak.*
+python3 tools/batadal_eval.py                      # public BATADAL SCADA-only benchmark (needs CSVs from batadal.net in data/batadal/), writes results/batadal.*
 ```
 
 ## Results (simulated plant; read the limits)
@@ -133,7 +134,7 @@ firmware/witness_node/   Arduino sketch plus portable C++ core; firmware/host_te
 training/                node_reference.py (the one definition of what the node computes), train_classifier.py (the V3 analysis), synth.py,
                          measure.py (record and report real measurement sessions: bench, development, evaluation)
 measurements/            one folder per real recording session; today only a bench boot log, no pump
-tests/                   540 tests (one optional), including tests/test_properties.py (Hypothesis fuzzing; HW_FUZZ_EXAMPLES=3000 for a deep run)
+tests/                   587 tests (one optional), including tests/test_properties.py (Hypothesis fuzzing; HW_FUZZ_EXAMPLES=3000 for a deep run)
 results/                 saved validation, evaluation, statistics, sensitivity, long-study and measurement output
 docs/                    INTERFACES.md, WIRING.md, HARDWARE_STAGE.md, and the evidence documents listed above
 .github/workflows/       CI: runs tools/verify_all.py on every push

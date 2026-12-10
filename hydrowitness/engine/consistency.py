@@ -70,6 +70,8 @@ class QuietTimeLearner:
 
 class ConsistencyChecker:
     WINDOW_S = 3600.0
+    # Single-tag tank-level replay requires genuine level travel so a quantized tank resting near full cannot collide.
+    LEVEL_REPLAY_MIN_SPAN_FT = 0.5
 
     def __init__(self, profile: SiteProfile, *, replay_k: int = 10):
         self.profile = profile
@@ -79,6 +81,8 @@ class ConsistencyChecker:
         self.replay_k = replay_k
         self._tuples: list[tuple[float, tuple]] = []
         self._kgram_index: dict[tuple, int] = {}
+        self._level_seq: list[tuple[float, float]] = []
+        self._level_kgram_index: dict[tuple, int] = {}
         self._replay_last_t: Optional[float] = None
         self._replay_since: Optional[float] = None
         self._mb_since: Optional[float] = None
@@ -113,30 +117,56 @@ class ConsistencyChecker:
         for tag in [k for k in self.quiet.run if k.startswith("flow:") and k not in tags]:
             self.quiet.run.pop(tag, None)
 
+    def _record_replay_hit(self, now_t: float, window_start_t: float) -> None:
+        prev_last = self._replay_last_t
+        self._replay_last_t = now_t
+        if prev_last is None or now_t - prev_last > 300:
+            self._replay_since = window_start_t
+
     def _observe_replay(self, snap: ScadaSnapshot) -> None:
+        k = self.replay_k
         vals = tuple(round(v, 3) for v in (snap.tank_level_ft, snap.pressure_psi, snap.demand_gpm) if v is not None)
-        if len(vals) < 2:
-            return
-        if self._tuples and self._tuples[-1][1] == vals:
-            return  # consecutive duplicates are the frozen-data rule's business
-        self._tuples.append((snap.t, vals))
-        n, k = len(self._tuples), self.replay_k
-        if n >= k:
-            key = tuple(x[1] for x in self._tuples[n - k:])
-            first = self._kgram_index.get(key)
-            if first is not None and first <= n - 1 - k:
-                prev_last = self._replay_last_t
-                self._replay_last_t = snap.t
-                if prev_last is None or snap.t - prev_last > 300:
-                    self._replay_since = self._tuples[n - k][0]
-            else:
-                self._kgram_index.setdefault(key, n - k)
-        if n > 60000:
-            drop = n - 30000
-            self._tuples = self._tuples[drop:]
-            self._kgram_index = {}
-            for i in range(0, len(self._tuples) - k + 1):
-                self._kgram_index.setdefault(tuple(x[1] for x in self._tuples[i:i + k]), i)
+        if len(vals) >= 2 and (not self._tuples or self._tuples[-1][1] != vals):
+            self._tuples.append((snap.t, vals))
+            n = len(self._tuples)
+            if n >= k:
+                key = tuple(x[1] for x in self._tuples[n - k:])
+                first = self._kgram_index.get(key)
+                if first is not None and first <= n - 1 - k:
+                    self._record_replay_hit(snap.t, self._tuples[n - k][0])
+                else:
+                    self._kgram_index.setdefault(key, n - k)
+            if n > 60000:
+                drop = n - 30000
+                self._tuples = self._tuples[drop:]
+                self._kgram_index = {}
+                for i in range(0, len(self._tuples) - k + 1):
+                    self._kgram_index.setdefault(tuple(x[1] for x in self._tuples[i:i + k]), i)
+
+        # Partial-channel replay check (found by BATADAL evaluation): an attacker who replays only the tank level
+        # while leaving pressure live would evade the joint tuple check above. Require genuine level movement
+        # (>= LEVEL_REPLAY_MIN_SPAN_FT and >= max(4, k // 2) distinct values) so quantized full tanks never collide.
+        if snap.tank_level_ft is not None:
+            lv = round(float(snap.tank_level_ft), 3)
+            if not self._level_seq or self._level_seq[-1][1] != lv:
+                self._level_seq.append((snap.t, lv))
+                n = len(self._level_seq)
+                if n >= k:
+                    lkey = tuple(x[1] for x in self._level_seq[n - k:])
+                    if max(lkey) - min(lkey) >= self.LEVEL_REPLAY_MIN_SPAN_FT and len(set(lkey)) >= max(4, k // 2):
+                        first = self._level_kgram_index.get(lkey)
+                        if first is not None and first <= n - 1 - k:
+                            self._record_replay_hit(snap.t, self._level_seq[n - k][0])
+                        else:
+                            self._level_kgram_index.setdefault(lkey, n - k)
+                if n > 60000:
+                    drop = n - 30000
+                    self._level_seq = self._level_seq[drop:]
+                    self._level_kgram_index = {}
+                    for i in range(0, len(self._level_seq) - k + 1):
+                        lkey = tuple(x[1] for x in self._level_seq[i:i + k])
+                        if max(lkey) - min(lkey) >= self.LEVEL_REPLAY_MIN_SPAN_FT and len(set(lkey)) >= max(4, k // 2):
+                            self._level_kgram_index.setdefault(lkey, i)
 
     # ---------------------------------------------------------------- evaluate
     def evaluate(self, now: float) -> list[RuleResult]:
