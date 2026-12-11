@@ -237,6 +237,9 @@ main > .sec:last-child{padding-bottom:clamp(36px,5vw,64px)}
 .menu a.menu-cta{background:var(--ink);color:#fff}
 .menu a.menu-cta:hover{background:var(--brand);color:#fff}
 .menu a.menu-cta[aria-current="page"]{background:var(--brand);color:#fff}
+.menu a.menu-gh{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--white);color:var(--ink)}
+.menu a.menu-gh:hover{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+.menu a.menu-gh svg{flex:none}
 [id]{scroll-margin-top:88px}
 .night .head p{color:var(--on-night)}
 .night .head{margin-bottom:24px}

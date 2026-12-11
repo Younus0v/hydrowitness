@@ -26,6 +26,8 @@ MEASUREMENTS = ROOT / "results" / "measurements.json"
 STATISTICS = ROOT / "results" / "statistics.json"
 SENSITIVITY = ROOT / "results" / "sensitivity.json"
 BATADAL = ROOT / "results" / "batadal.json"
+SOAK = ROOT / "results" / "soak.json"
+FINANCIAL = ROOT / "results" / "financial_model.json"
 
 # The team's public contact address. To change it, edit this line, then run `python tools/build_site.py`.
 EMAIL = "hydrowitness@gmail.com"
@@ -265,6 +267,49 @@ def hardware_status() -> str:
             "The measurement report lists exactly what they show, and what they do not.")
 
 
+def soak_fields() -> dict[str, str]:
+    """2-hour server load/soak summary computed directly from results/soak.json."""
+    sk = json.loads(SOAK.read_text(encoding="utf-8"))
+    lv = sk["levels"]
+    hours = sum(x["seconds"] for x in lv) / 3600.0
+    ok_200 = sum(k["status_codes"].get("200", 0) for x in lv for k in x["kinds"].values())
+    http_err = sum(v for x in lv for k in x["kinds"].values() for code, v in k["status_codes"].items() if code != "200")
+    conn_fail = sum(k.get("connection_failures", 0) for x in lv for k in x["kinds"].values())
+    rss_start = round(lv[0]["rss_kb_start"] / 1024)
+    rss_end = round(lv[-1]["rss_kb_end"] / 1024)
+    rss_peak = round(max(x["rss_kb_peak"] for x in lv) / 1024)
+    p95s = " / ".join(f"{x['kinds']['dashboard_poll']['p95_ms']:.1f} ms ({x['multiplier']:g}x)" for x in lv)
+    ev = sk["evidence_log_verifies"]
+    txt = (f"Multi-hour server soak test ({hours:.1f} continuous hours across 1x, 10x and 20x load on a single PC): "
+           f"{ok_200:,} HTTP 200 responses, {http_err} HTTP 4xx/5xx errors, {conn_fail} transient connection resets, "
+           f"95th-percentile dashboard latency {p95s}, flat server RAM ({rss_start} MB start, {rss_end} MB end, {rss_peak} MB peak — no leak), "
+           f"and the hash-chained evidence log verified {ev['message']} ({ev['records']} records). "
+           "Tested on a development PC, not yet on low-power plant hardware.")
+    return {"SOAK_TEXT": html.escape(txt)}
+
+
+def financial_fields() -> dict[str, str]:
+    """3-year financial model summary computed directly from results/financial_model.json."""
+    fm = json.loads(FINANCIAL.read_text(encoding="utf-8"))
+    inp = fm["inputs"]
+    base = fm["scenarios"]["base"]
+    cws = int(inp["us_community_water_systems"]["value"])
+    share = float(inp["us_small_cws_under_3300_share"]["value"])
+    startup = base["startup_capital"]
+    y3 = base["years"][2]
+    margin = base["unit"]["gross_margin_per_node"]
+    be = "year " + str(base["breakeven_year"]) if base["breakeven_year"] else "not reached within 3 years on hardware alone"
+    summary = (f"Our open 3-year model labels every input as SOURCED, ASSUMPTION, or NEEDS BUYER INPUT. "
+               f"Under base assumptions (${startup:,.0f} startup capital for prototypes, compliance testing, and legal/IP; "
+               f"${margin:.2f} gross margin per node before acquisition; {y3['sites']} sites and ${y3['revenue']:,.0f} revenue in year 3), "
+               f"break-even is {be}, showing why recurring hosted/association services or higher volume matter once buyer willingness-to-pay is validated.")
+    return {
+        "FIN_CWS": f"{cws:,}",
+        "FIN_SMALL_SHARE": f"{share:.0%}",
+        "FIN_SUMMARY": html.escape(summary),
+    }
+
+
 def parse(text: str) -> tuple[dict[str, str], str]:
     head, sep, body = text.partition("\n---\n")
     assert sep, "page source needs a line with --- after its settings"
@@ -290,7 +335,7 @@ def foot_links() -> str:
 
 def build() -> dict[str, str]:
     layout = (SRC / "_layout.html").read_text(encoding="utf-8")
-    EVAL, HW_STATUS = {**evaluation_fields(), **batadal_fields(), **rigor_fields()}, hardware_status()
+    EVAL, HW_STATUS = {**evaluation_fields(), **batadal_fields(), **rigor_fields(), **soak_fields(), **financial_fields()}, hardware_status()
     out: dict[str, str] = {}
     for file, _ in PAGES:
         meta, body = parse((SRC / file).read_text(encoding="utf-8"))

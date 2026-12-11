@@ -70,7 +70,9 @@ def test_the_only_outside_links_are_cited_sources_and_our_own_repository():
     urls = set(re.findall(r'href="(https?://[^"]+)"', ALL))
     ours = {u for u in urls if u == REPO or u.startswith(REPO + "/") or u.startswith(REPO + "#")}
     assert {u.split("/blob/main/")[1] for u in ours if "/blob/main/" in u} <= {
-        "docs/LIMITATIONS.md", "docs/VALIDATION_MATRIX.md", "docs/WIRING.md", "results/evaluation.md", "results/batadal.md"}
+        "docs/LIMITATIONS.md", "docs/VALIDATION_MATRIX.md", "docs/WIRING.md", "docs/COMPLIANCE_MAPPING.md",
+        "docs/THREAT_MODEL.md", "docs/industry/EXTERNAL_REVIEWS.md",
+        "results/evaluation.md", "results/batadal.md", "results/soak.md", "results/financial_model.md"}
     assert f"{REPO}/archive/refs/heads/main.zip" in ours and REPO in ours
     assert urls - ours == {
         "https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply",
@@ -408,6 +410,26 @@ def test_site_upgrades_metrics_adaptive_competitors_walkthrough_and_seo():
     sm = (SITE / "sitemap.xml").read_text(encoding="utf-8")
     for p in PAGES:
         assert ("" if p == "index" else p + ".html") in sm
+
+
+def test_header_github_button_and_soak_and_financial_blocks_follow_json(tmp_path, monkeypatch):
+    for name, text in HTML.items():
+        assert 'class="menu-gh" href="https://github.com/Younus0v/hydrowitness"' in text, name
+    assert "MITRE ATT&amp;CK for ICS" in _text(HTML["technology"]) and "Water Distribution Systems Analysis Subject Matter Expert" in _text(HTML["technology"])
+    b = _builder()
+    sk = json.loads((ROOT / "results" / "soak.json").read_text(encoding="utf-8"))
+    sk["levels"][0]["kinds"]["dashboard_poll"]["status_codes"]["200"] = 99999
+    ps = tmp_path / "soak.json"
+    ps.write_text(json.dumps(sk), encoding="utf-8")
+    monkeypatch.setattr(b, "SOAK", ps)
+    fm = json.loads((ROOT / "results" / "financial_model.json").read_text(encoding="utf-8"))
+    fm["scenarios"]["base"]["startup_capital"] = 12345.0
+    pf = tmp_path / "financial_model.json"
+    pf.write_text(json.dumps(fm), encoding="utf-8")
+    monkeypatch.setattr(b, "FINANCIAL", pf)
+    built = b.build()
+    assert "155,285 HTTP 200 responses" in _text(built["technology.html"])
+    assert "$12,345 startup capital" in _text(built["how-it-works.html"])
 
 
 def test_the_homepage_leads_with_incidents_we_address_and_pages_agree_with_each_other():
