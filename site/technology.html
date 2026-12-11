@@ -187,19 +187,40 @@
 </section>
 
 <section class="sec alt" id="hardware">
-  <div class="wrap split">
-    <div class="prose rv">
-      <h2>Cheap on purpose.</h2>
-      <p>The only hardware is the Witness Node, and it has no pressure sensor. It listens to the pump instead of measuring the pipe.</p>
-      <p>The parts are all off-the-shelf. The firmware's signal processing was tested against synthetic pumps on a normal computer. The firmware has booted on a real ESP32 development board. It has not yet been recorded on a real pump, so we have no real measurement of how well it tells a pump&#x27;s on from its off. Our team also reports an unrecorded trial on a pump owned by someone outside the team, and says it worked. We do not count that as a result, because there is no recording of it.</p>
+  <div class="wrap">
+    <div class="head center rv">
+      <h2>Explore the Witness Node.</h2>
+      <p>Drag to inspect the 3D enclosure concept from any angle, or open the exploded view to see the off-the-shelf electronics inside.</p>
     </div>
-    <div class="rv">
-      <ul class="list">
-        <li><b>ESP32</b> board: the brain and the Wi-Fi.</li>
-        <li><b>MPU6050</b> accelerometer: vibration.</li>
-        <li><b>GY-SPH0645LM4H (or INMP441)</b> microphone: sound.</li>
-        <li><b>A button, three lights and a buzzer</b>: calibration and local status.</li>
-      </ul>
+
+    <div class="node3d-stage rv" id="node3d">
+      <span class="node3d-hint" aria-hidden="true">Drag to rotate 360°</span>
+      <canvas aria-label="Interactive 3D model of the HydroWitness Witness Node enclosure and internal ESP32, MPU6050, and microphone hardware"></canvas>
+      <img class="node3d-fallback" src="assets/img/node-cad-exploded.webp" width="1100" height="840" alt="Exploded 3D CAD concept of the HydroWitness Witness Node." hidden>
+      <div class="node3d-bar">
+        <div class="node3d-acts">
+          <button type="button" data-act="explode" aria-pressed="false">Explode view</button>
+          <button type="button" data-act="spin" aria-pressed="true">Pause spin</button>
+          <button type="button" data-act="reset">Reset view</button>
+        </div>
+        <span class="node3d-cap">Interactive 3D CAD concept (enclosure not yet 3D printed)</span>
+      </div>
+    </div>
+
+    <div class="split" style="margin-top:40px">
+      <div class="prose rv">
+        <h3>Cheap on purpose.</h3>
+        <p>The only hardware is the Witness Node, and it has no pressure sensor. It listens to the pump instead of measuring the pipe.</p>
+        <p>The parts are all off-the-shelf. The firmware's signal processing was tested against synthetic pumps on a normal computer. The firmware has booted on a real ESP32 development board. It has not yet been recorded on a real pump, so we have no real measurement of how well it tells a pump&#x27;s on from its off. Our team also reports an unrecorded trial on a pump owned by someone outside the team, and says it worked. We do not count that as a result, because there is no recording of it.</p>
+      </div>
+      <div class="rv">
+        <ul class="list">
+          <li><b>ESP32</b> board: the brain and the Wi-Fi.</li>
+          <li><b>MPU6050</b> accelerometer: vibration.</li>
+          <li><b>GY-SPH0645LM4H (or INMP441)</b> microphone: sound.</li>
+          <li><b>A button, three lights and a buzzer</b>: calibration and local status.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
@@ -365,5 +386,6 @@
 
 <script src="assets/vendor/lenis.min.js"></script>
 <script src="assets/site.js"></script>
+<script src="assets/node3d.js"></script>
 </body>
 </html>

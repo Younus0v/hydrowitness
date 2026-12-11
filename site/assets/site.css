@@ -104,13 +104,30 @@ h3{margin:0 0 8px;color:var(--ink);font:700 1.2rem/1.28 var(--sans);letter-spaci
 .fine{max-width:62em;margin:16px 0 0;font-size:.91rem;line-height:1.6;color:var(--muted)}
 
 /* ---------- homepage 2-col hero ---------- */
-.hero{padding:clamp(112px,13vw,148px) 0 clamp(56px,7vw,88px);background:linear-gradient(155deg,#EAF0F6 0%,#F5F8FB 52%,#FFFFFF 100%)}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(28px,5vw,64px);align-items:center}
+.hero{padding:clamp(112px,13vw,144px) 0 clamp(54px,6.5vw,82px);background:linear-gradient(155deg,#EAF0F6 0%,#F5F8FB 52%,#FFFFFF 100%)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);gap:clamp(28px,5vw,60px);align-items:center}
 @media (max-width:880px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
-.hero-visual{margin:0;display:flex;flex-direction:column;align-items:center}
-.hero-device{width:100%;max-width:490px;border-radius:22px;overflow:hidden;background:#DCE3EA;box-shadow:0 28px 60px -24px rgba(10,24,38,.28)}
-.hero-device img{display:block;width:100%;height:auto}
-.hero-visual figcaption{margin-top:12px;font-size:.86rem;color:var(--muted);text-align:center}
+.hero-visual{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero-float{position:relative;width:100%;max-width:360px;padding:8px 0 22px;display:flex;flex-direction:column;align-items:center}
+.hero-float img{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 26px rgba(10,24,38,.18));animation:hw-float 5.6s ease-in-out infinite}
+.hero-shadow{width:68%;height:18px;margin-top:8px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(10,24,38,.22) 0%,rgba(10,24,38,0) 72%);animation:hw-shadow 5.6s ease-in-out infinite}
+@keyframes hw-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+@keyframes hw-shadow{0%,100%{transform:scaleX(1);opacity:.9}50%{transform:scaleX(.86);opacity:.48}}
+.hero-visual figcaption{margin-top:6px;font-size:.84rem;color:var(--muted);text-align:center;max-width:34ch}
+
+/* ---------- interactive 360-degree 3D node viewer ---------- */
+.node3d-stage{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--r-lg);background:radial-gradient(ellipse 75% 70% at 50% 42%,#FFFFFF 0%,#E8EFF6 100%);box-shadow:var(--shadow)}
+.node3d-stage canvas{display:block;width:100%;height:clamp(340px,46vw,460px);cursor:grab;touch-action:none}
+.node3d-stage canvas:active{cursor:grabbing}
+.node3d-hint{position:absolute;top:16px;right:18px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.86);border:1px solid var(--line);color:var(--muted);font:600 .78rem/1 var(--sans);pointer-events:none}
+.node3d-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:14px 20px;border-top:1px solid var(--line);background:var(--white)}
+.node3d-acts{display:flex;flex-wrap:wrap;gap:8px}
+.node3d-acts button{appearance:none;cursor:pointer;padding:9px 15px;border:1.5px solid var(--line-strong);border-radius:10px;background:var(--white);color:var(--ink);font:600 .86rem/1 var(--sans);transition:background-color .18s,border-color .18s,color .18s}
+.node3d-acts button:hover{border-color:var(--brand);color:var(--brand)}
+.node3d-acts button[aria-pressed="true"]{background:var(--night);border-color:var(--night);color:#fff}
+.node3d-cap{font-size:.85rem;color:var(--muted)}
+.node3d-fallback{display:block;width:100%;max-height:460px;object-fit:contain;padding:20px}
+.node3d-fallback[hidden]{display:none}
 
 /* ---------- dark subpage header ---------- */
 .page-head{padding:clamp(124px,14vw,156px) 0 clamp(54px,7vw,80px);background:linear-gradient(180deg,#081320 0%,#0E1D30 100%);color:#fff;text-align:center}
@@ -454,6 +471,7 @@ body.dark-page .frame-bar{background:rgba(255,255,255,.03);border-top-color:rgba
   .btn:hover,.play:hover{transform:none}
   .pane.verdict{transition:none}
   .founder-card:hover .portrait-wrap::after{transition:none}
+  .hero-float img,.hero-shadow{animation:none}
   .exp-fill{transition:none}
   @keyframes vt-in{from{opacity:0}}
 }
