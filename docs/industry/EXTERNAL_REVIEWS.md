@@ -6,10 +6,10 @@ This log records written critiques from independent external practitioners and t
 
 ## Review 1 — Hydraulic Clock & WNTR Validation (Dec 11, 2026)
 
-- **Reviewer:** External national-laboratory hydraulic researcher (WNTR maintainer)
-- **Scope reviewed:** `results/v1_wntr_validation.md` and Time-to-Trouble hydraulic clock concept
-- **Attribution / quoting permission:** Pending (requested Dec 11, 2026; personal name kept private until granted)
-- **Overall assessment (paraphrased):** Noted that using WNTR for this problem is a strong use case and that a Time-to-Trouble metric would be useful for water utilities, and offered to list the project on the public WNTR User Community webpage once published/ready.
+- **Reviewer:** Water Distribution Systems Analysis Subject Matter Expert (anonymous by reviewer preference)
+- **Scope reviewed:** `results/v1_wntr_validation.md` and Time-to-Trouble hydraulic clock concept (not the full codebase)
+- **Attribution / quoting permission:** Anonymous by reviewer request; approved label: *"Water Distribution Systems Analysis Subject Matter Expert"* (no institutional endorsement implied)
+- **Overall assessment (paraphrased):** Noted that a Time-to-Trouble metric would be useful for water utilities and raised three focused hydraulic/methods questions below.
 
 ### Technical critiques raised & engineering actions taken
 

@@ -1,6 +1,6 @@
 # Industry kit: how to get real feedback from the people who run small water systems
 
-**Status: outreach sent across two waves on Dec 10–11, 2026 (30 emails sent with adult coach CC'd: 28 delivered, 2 bounced; anonymous Google Form live). First independent hydraulic engineering review received Dec 11, 2026 (logged anonymized in `EXTERNAL_REVIEWS.md`; attribution permission requested).** Nothing in this folder reports a result from utility operators yet: no operator interview, survey response, pilot or letter of support exists yet. Every contact is logged anonymously in `OUTREACH_LOG.csv` (names stay private unless the person agrees to be named) and website claims only change after real responses arrive.
+**Status: outreach sent across two waves on Dec 10–11, 2026 (30 emails sent with adult coach CC'd: 28 delivered, 2 bounced; anonymous Google Form live). First independent hydraulic engineering review received Dec 11, 2026 from a Water Distribution Systems Analysis Subject Matter Expert (anonymous by request, logged in `EXTERNAL_REVIEWS.md`).** Nothing in this folder reports a result from utility operators yet: no operator interview, survey response, pilot or letter of support exists yet. Every contact is logged anonymously in `OUTREACH_LOG.csv` (names stay private unless the person agrees to be named) and website claims only change after real responses arrive.
 
 | file | use it to |
 |---|---|
