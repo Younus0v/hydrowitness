@@ -29,3 +29,6 @@ temp.bin
 
 # External public benchmark CSVs (download from https://www.batadal.net/data.html)
 data/batadal/
+
+# Local-only private competition submissions, strategy plans, patent drafts, and unpublished papers
+private/

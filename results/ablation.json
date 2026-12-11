@@ -1,0 +1,1341 @@
+{
+ "config": {
+  "attack_horizon_s": 3600.0,
+  "limits": [
+   "Simulated plants, simulated SCADA streams, and simulated Witness Nodes with assumed error rates.",
+   "No real-pump or real-utility SCADA recordings are included in this ablation.",
+   "Confidence intervals reflect Monte Carlo sampling uncertainty inside the simulator only."
+  ],
+  "operator_script": false,
+  "plant_labels": [
+   "elevated tower (70 ft tank)",
+   "rapid-cycling small tank (30 ft tank)",
+   "ground storage + booster station (45 ft tank, higher headloss)"
+  ],
+  "plants": [
+   "demo",
+   "small",
+   "booster"
+  ],
+  "safeguard_dt_s": 10.0,
+  "safeguard_normal_days_per_run": 2.0,
+  "safeguard_normal_seeds_per_plant": 2,
+  "scenarios": [
+   "frozen_screen",
+   "forced_off_spoofed",
+   "colorado_style",
+   "replay",
+   "hidden_valve_closure",
+   "power_loss_lookalike",
+   "two_witness_corroboration"
+  ],
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ]
+ },
+ "part_a_detection": {
+  "by_scenario": {
+   "colorado_style": {
+    "name": "Alarms off, remote access cut, pump cycles changed",
+    "variants": {
+     "alarm_panel": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 125.0,
+       "median_s": 125.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "full_hydrowitness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 80.0,
+       "median_s": 80.0,
+       "n": 30,
+       "rate": 1.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 50.0,
+       "median_s": 50.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "rules_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 125.0,
+       "median_s": 125.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "single_witness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 125.0,
+       "median_s": 125.0,
+       "n": 30,
+       "rate": 1.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 50.0,
+       "median_s": 50.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "witness_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 80.0,
+       "median_s": 80.0,
+       "n": 30,
+       "rate": 1.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 50.0,
+       "median_s": 50.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     }
+    }
+   },
+   "forced_off_spoofed": {
+    "name": "Pumps forced off behind a careful forgery",
+    "variants": {
+     "alarm_panel": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      }
+     },
+     "full_hydrowitness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 30.0,
+       "median_s": 20.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "rules_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      }
+     },
+     "single_witness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 30.0,
+       "median_s": 20.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "witness_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 30.0,
+       "median_s": 20.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     }
+    }
+   },
+   "frozen_screen": {
+    "name": "Frozen screen (PLC lockout)",
+    "variants": {
+     "alarm_panel": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      }
+     },
+     "full_hydrowitness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 95.0,
+       "median_s": 95.0,
+       "n": 30,
+       "rate": 1.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 65.0,
+       "median_s": 65.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "rules_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.656745,
+       "k": 14,
+       "lo": 0.283418,
+       "max_s": 770.0,
+       "median_s": 590.0,
+       "n": 30,
+       "rate": 0.466667
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 95.0,
+       "median_s": 95.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "single_witness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 95.0,
+       "median_s": 95.0,
+       "n": 30,
+       "rate": 1.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 65.0,
+       "median_s": 65.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "witness_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 65.0,
+       "median_s": 65.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     }
+    }
+   },
+   "hidden_valve_closure": {
+    "name": "Valve closed out of sight",
+    "variants": {
+     "alarm_panel": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      }
+     },
+     "full_hydrowitness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 180.0,
+       "median_s": 180.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "rules_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 180.0,
+       "median_s": 180.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "single_witness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 180.0,
+       "median_s": 180.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "witness_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 180.0,
+       "median_s": 180.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     }
+    }
+   },
+   "power_loss_lookalike": {
+    "name": "Power outage that looks like an attack",
+    "variants": {
+     "alarm_panel": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 125.0,
+       "median_s": 125.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "full_hydrowitness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 125.0,
+       "median_s": 125.0,
+       "n": 30,
+       "rate": 1.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 30.0,
+       "median_s": 20.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "rules_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 125.0,
+       "median_s": 125.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "single_witness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 125.0,
+       "median_s": 125.0,
+       "n": 30,
+       "rate": 1.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 30.0,
+       "median_s": 20.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "witness_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 125.0,
+       "median_s": 125.0,
+       "n": 30,
+       "rate": 1.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 30.0,
+       "median_s": 20.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     }
+    }
+   },
+   "replay": {
+    "name": "Replayed data",
+    "variants": {
+     "alarm_panel": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      }
+     },
+     "full_hydrowitness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 50.0,
+       "median_s": 50.0,
+       "n": 30,
+       "rate": 1.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 50.0,
+       "median_s": 50.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "rules_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 205.0,
+       "median_s": 200.0,
+       "n": 30,
+       "rate": 1.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 50.0,
+       "median_s": 50.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "single_witness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 50.0,
+       "median_s": 50.0,
+       "n": 30,
+       "rate": 1.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 50.0,
+       "median_s": 50.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "witness_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 50.0,
+       "median_s": 50.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     }
+    }
+   },
+   "two_witness_corroboration": {
+    "name": "Dual-pump forgery (two witnesses corroborate)",
+    "variants": {
+     "alarm_panel": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      }
+     },
+     "full_hydrowitness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 30.0,
+       "median_s": 20.0,
+       "n": 30,
+       "rate": 1.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 20.0,
+       "median_s": 15.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "rules_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      }
+     },
+     "single_witness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.115703,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 30,
+       "rate": 0.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 30.0,
+       "median_s": 20.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     },
+     "witness_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 30.0,
+       "median_s": 20.0,
+       "n": 30,
+       "rate": 1.0
+      },
+      "runs": 30,
+      "warned": {
+       "hi": 1.0,
+       "k": 30,
+       "lo": 0.884297,
+       "max_s": 20.0,
+       "median_s": 15.0,
+       "n": 30,
+       "rate": 1.0
+      }
+     }
+    }
+   }
+  },
+  "failure_conditions": {
+   "both_witnesses_jammed": {
+    "jammed_nodes": [
+     "NA",
+     "NB"
+    ],
+    "scenario": "forced_off_spoofed",
+    "text": "The same attack, and both Witness Nodes are jammed. Nobody walks to the pump.",
+    "variants": {
+     "full_hydrowitness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.308497,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 10,
+       "rate": 0.0
+      },
+      "runs": 10,
+      "warned": {
+       "hi": 1.0,
+       "k": 10,
+       "lo": 0.691503,
+       "max_s": 30.0,
+       "median_s": 30.0,
+       "n": 10,
+       "rate": 1.0
+      }
+     },
+     "rules_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.308497,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 10,
+       "rate": 0.0
+      },
+      "runs": 10,
+      "warned": {
+       "hi": 0.308497,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 10,
+       "rate": 0.0
+      }
+     },
+     "single_witness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.308497,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 10,
+       "rate": 0.0
+      },
+      "runs": 10,
+      "warned": {
+       "hi": 1.0,
+       "k": 10,
+       "lo": 0.691503,
+       "max_s": 30.0,
+       "median_s": 30.0,
+       "n": 10,
+       "rate": 1.0
+      }
+     },
+     "witness_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.308497,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 10,
+       "rate": 0.0
+      },
+      "runs": 10,
+      "warned": {
+       "hi": 1.0,
+       "k": 10,
+       "lo": 0.691503,
+       "max_s": 30.0,
+       "median_s": 30.0,
+       "n": 10,
+       "rate": 1.0
+      }
+     }
+    }
+   },
+   "one_witness_jammed": {
+    "jammed_nodes": [
+     "NB"
+    ],
+    "scenario": "forced_off_spoofed",
+    "text": "Pump 2 is forced off behind a forged screen and the Witness Node on Pump 2 is jammed at the same moment. Nobody walks to the pump.",
+    "variants": {
+     "full_hydrowitness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.308497,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 10,
+       "rate": 0.0
+      },
+      "runs": 10,
+      "warned": {
+       "hi": 1.0,
+       "k": 10,
+       "lo": 0.691503,
+       "max_s": 30.0,
+       "median_s": 30.0,
+       "n": 10,
+       "rate": 1.0
+      }
+     },
+     "rules_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.308497,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 10,
+       "rate": 0.0
+      },
+      "runs": 10,
+      "warned": {
+       "hi": 0.308497,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 10,
+       "rate": 0.0
+      }
+     },
+     "single_witness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.308497,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 10,
+       "rate": 0.0
+      },
+      "runs": 10,
+      "warned": {
+       "hi": 1.0,
+       "k": 10,
+       "lo": 0.691503,
+       "max_s": 30.0,
+       "median_s": 30.0,
+       "n": 10,
+       "rate": 1.0
+      }
+     },
+     "witness_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.308497,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 10,
+       "rate": 0.0
+      },
+      "runs": 10,
+      "warned": {
+       "hi": 1.0,
+       "k": 10,
+       "lo": 0.691503,
+       "max_s": 30.0,
+       "median_s": 30.0,
+       "n": 10,
+       "rate": 1.0
+      }
+     }
+    }
+   },
+   "replay_witnesses_jammed": {
+    "jammed_nodes": [
+     "NA",
+     "NB"
+    ],
+    "scenario": "replay",
+    "text": "The screen replays old data while Pump 2 is stopped, and both Witness Nodes are jammed.",
+    "variants": {
+     "full_hydrowitness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 1.0,
+       "k": 10,
+       "lo": 0.691503,
+       "max_s": 205.0,
+       "median_s": 200.0,
+       "n": 10,
+       "rate": 1.0
+      },
+      "runs": 10,
+      "warned": {
+       "hi": 1.0,
+       "k": 10,
+       "lo": 0.691503,
+       "max_s": 30.0,
+       "median_s": 30.0,
+       "n": 10,
+       "rate": 1.0
+      }
+     },
+     "rules_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 1.0,
+       "k": 10,
+       "lo": 0.691503,
+       "max_s": 205.0,
+       "median_s": 200.0,
+       "n": 10,
+       "rate": 1.0
+      },
+      "runs": 10,
+      "warned": {
+       "hi": 1.0,
+       "k": 10,
+       "lo": 0.691503,
+       "max_s": 50.0,
+       "median_s": 50.0,
+       "n": 10,
+       "rate": 1.0
+      }
+     },
+     "single_witness": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 1.0,
+       "k": 10,
+       "lo": 0.691503,
+       "max_s": 205.0,
+       "median_s": 200.0,
+       "n": 10,
+       "rate": 1.0
+      },
+      "runs": 10,
+      "warned": {
+       "hi": 1.0,
+       "k": 10,
+       "lo": 0.691503,
+       "max_s": 30.0,
+       "median_s": 30.0,
+       "n": 10,
+       "rate": 1.0
+      }
+     },
+     "witness_only": {
+      "false_before_attack": 0,
+      "red": {
+       "hi": 0.308497,
+       "k": 0,
+       "lo": 0.0,
+       "max_s": null,
+       "median_s": null,
+       "n": 10,
+       "rate": 0.0
+      },
+      "runs": 10,
+      "warned": {
+       "hi": 1.0,
+       "k": 10,
+       "lo": 0.691503,
+       "max_s": 30.0,
+       "median_s": 30.0,
+       "n": 10,
+       "rate": 1.0
+      }
+     }
+    }
+   }
+  },
+  "totals": {
+   "alarm_panel": {
+    "false_before_attack": 0,
+    "label": "Plain alarm panel (baseline)",
+    "red": {
+     "hi": 0.017413,
+     "k": 0,
+     "lo": 0.0,
+     "max_s": null,
+     "median_s": null,
+     "n": 210,
+     "rate": 0.0
+    },
+    "runs": 210,
+    "warned": {
+     "hi": 0.351935,
+     "k": 60,
+     "lo": 0.225656,
+     "max_s": 125.0,
+     "median_s": 125.0,
+     "n": 210,
+     "rate": 0.285714
+    }
+   },
+   "full_hydrowitness": {
+    "false_before_attack": 0,
+    "label": "Full HydroWitness (7 rules + 2 nodes + corroboration)",
+    "red": {
+     "hi": 0.774344,
+     "k": 150,
+     "lo": 0.648065,
+     "max_s": 125.0,
+     "median_s": 80.0,
+     "n": 210,
+     "rate": 0.714286
+    },
+    "runs": 210,
+    "warned": {
+     "hi": 1.0,
+     "k": 210,
+     "lo": 0.982587,
+     "max_s": 180.0,
+     "median_s": 50.0,
+     "n": 210,
+     "rate": 1.0
+    }
+   },
+   "rules_only": {
+    "false_before_attack": 0,
+    "label": "SCADA rules only (no Witness Nodes)",
+    "red": {
+     "hi": 0.270882,
+     "k": 44,
+     "lo": 0.156561,
+     "max_s": 770.0,
+     "median_s": 200.0,
+     "n": 210,
+     "rate": 0.209524
+    },
+    "runs": 210,
+    "warned": {
+     "hi": 0.774344,
+     "k": 150,
+     "lo": 0.648065,
+     "max_s": 180.0,
+     "median_s": 125.0,
+     "n": 210,
+     "rate": 0.714286
+    }
+   },
+   "single_witness": {
+    "false_before_attack": 0,
+    "label": "Rules + 1 Witness Node (NB only, no NA)",
+    "red": {
+     "hi": 0.639306,
+     "k": 120,
+     "lo": 0.501506,
+     "max_s": 125.0,
+     "median_s": 110.0,
+     "n": 210,
+     "rate": 0.571429
+    },
+    "runs": 210,
+    "warned": {
+     "hi": 1.0,
+     "k": 210,
+     "lo": 0.982587,
+     "max_s": 180.0,
+     "median_s": 50.0,
+     "n": 210,
+     "rate": 1.0
+    }
+   },
+   "witness_only": {
+    "false_before_attack": 0,
+    "label": "Witness Nodes only (no consistency rules)",
+    "red": {
+     "hi": 0.498494,
+     "k": 90,
+     "lo": 0.360694,
+     "max_s": 125.0,
+     "median_s": 80.0,
+     "n": 210,
+     "rate": 0.428571
+    },
+    "runs": 210,
+    "warned": {
+     "hi": 1.0,
+     "k": 210,
+     "lo": 0.982587,
+     "max_s": 180.0,
+     "median_s": 50.0,
+     "n": 210,
+     "rate": 1.0
+    }
+   }
+  }
+ },
+ "part_b_safeguards": {
+  "full_hydrowitness": {
+   "false_amber": 0,
+   "false_per_site_day": 0.0,
+   "false_red": 0,
+   "false_total": 0,
+   "label": "Full HydroWitness (dual-channel + 8 s grace window)",
+   "pump_state_changes": 35,
+   "runs": 6,
+   "site_days": 12.0,
+   "upper_95_per_site_day": 0.3074
+  },
+  "no_grace_window": {
+   "false_amber": 35,
+   "false_per_site_day": 2.917,
+   "false_red": 0,
+   "false_total": 35,
+   "label": "No command-lag grace window (GRACE_S = 0 s)",
+   "pump_state_changes": 35,
+   "runs": 6,
+   "site_days": 12.0,
+   "upper_95_per_site_day": 4.0564
+  },
+  "single_channel_acc_only": {
+   "false_amber": 1,
+   "false_per_site_day": 0.083,
+   "false_red": 0,
+   "false_total": 1,
+   "label": "Single-channel node (accel only, no mic cross-check)",
+   "pump_state_changes": 35,
+   "runs": 6,
+   "site_days": 12.0,
+   "upper_95_per_site_day": 0.4643
+  }
+ },
+ "part_c_cross_references": {
+  "adaptive_clock_stress_demand": {
+   "adaptive_unsafe": {
+    "hi": 0.2038647487328984,
+    "k": 3,
+    "lo": 0.01574217985103947,
+    "n": 40,
+    "rate": 0.075
+   },
+   "peak_only_unsafe": {
+    "hi": 0.46531628525412294,
+    "k": 12,
+    "lo": 0.1656272043932181,
+    "n": 40,
+    "rate": 0.3
+   },
+   "source": "results/statistics.json (from results/v1_wntr_validation.json)"
+  },
+  "batadal_rule7_partial_replay": {
+   "after_with_single_channel_level_replay": {
+    "attacks_detected": 6,
+    "attacks_total": 7,
+    "s_total": 0.6222,
+    "s_ttd": 0.5117,
+    "tpr": 0.4654
+   },
+   "before_joint_tuple_only": {
+    "attacks_detected": 3,
+    "attacks_total": 7,
+    "s_total": 0.3545,
+    "s_ttd": 0.1591,
+    "tpr": 0.0996
+   },
+   "clean_days": 365.0,
+   "clean_days_fp": 0,
+   "source": "results/batadal.json"
+  }
+ },
+ "schema": 1,
+ "software_version": "0.1.0"
+}

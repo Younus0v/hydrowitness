@@ -218,6 +218,7 @@ description: Read-only by design. How the clock, the seven consistency rules and
           <li>{{RIGOR_FALSE}}</li>
           <li>{{RIGOR_SETUP}}</li>
           <li>{{RIGOR_BATADAL}} Full breakdown, rules fired, misses and input checksums are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/batadal.md"><code>results/batadal.md</code></a>.</li>
+          <li>{{ABLATION_TEXT}} Full per-scenario and safeguard breakdown in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/ablation.md"><code>results/ablation.md</code></a>.</li>
           <li>We also listed what we have not shown: no recorded real-pump test, no real SCADA connection, no operator interviews or independent review yet. The list, with how each item would be closed, is in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/LIMITATIONS.md"><code>docs/LIMITATIONS.md</code></a>, and the claim-by-claim evidence is in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/VALIDATION_MATRIX.md"><code>docs/VALIDATION_MATRIX.md</code></a>.</li>
         </ul>
     </div>
@@ -225,7 +226,7 @@ description: Read-only by design. How the clock, the seven consistency rules and
     <div class="rv" style="margin-top:36px">
         <h3>Also tested</h3>
         <ul class="list">
-          <li>599 automated tests pass, covering the clock, the rules, the trust light, message signing, the log, the BATADAL runner and the dashboard.</li>
+          <li>602 automated tests pass, covering the clock, the rules, the trust light, message signing, the log, the BATADAL runner, component ablation and the dashboard.</li>
           <li>The clock was checked against the EPANET hydraulic simulator on 310 randomized systems. Its worst case was never later than the true time in normal conditions. If real demand is far above the configured peak, it can be late (8 of 40 stress cases), so the dashboard states the demand it assumes.</li>
           <li>{{SOAK_TEXT}} Full per-level latency and memory logs are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/soak.md"><code>results/soak.md</code></a>.</li>
           <li>Private alert delivery, wrong-token rejection, real server stop/restart outage queuing with delayed retry, and unacknowledged-RED escalation were verified live against a real private <code>ntfy</code> v2.38.4 server (<code>results/ntfy_live.md</code>). The Emergency view opens by itself while an alert is waiting or the server can't be reached. A Witness Node that loses the server buffers signed events in a local ring buffer and backfills them on reconnect (host-tested; physical ESP32 flash test pending).</li>

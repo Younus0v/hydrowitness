@@ -72,7 +72,7 @@ def test_the_only_outside_links_are_cited_sources_and_our_own_repository():
     assert {u.split("/blob/main/")[1] for u in ours if "/blob/main/" in u} <= {
         "docs/LIMITATIONS.md", "docs/VALIDATION_MATRIX.md", "docs/WIRING.md", "docs/COMPLIANCE_MAPPING.md",
         "docs/THREAT_MODEL.md", "docs/industry/EXTERNAL_REVIEWS.md",
-        "results/evaluation.md", "results/batadal.md", "results/soak.md", "results/financial_model.md"}
+        "results/evaluation.md", "results/batadal.md", "results/soak.md", "results/financial_model.md", "results/ablation.md"}
     assert f"{REPO}/archive/refs/heads/main.zip" in ours and REPO in ours
     assert urls - ours == {
         "https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply",

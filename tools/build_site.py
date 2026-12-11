@@ -28,6 +28,7 @@ SENSITIVITY = ROOT / "results" / "sensitivity.json"
 BATADAL = ROOT / "results" / "batadal.json"
 SOAK = ROOT / "results" / "soak.json"
 FINANCIAL = ROOT / "results" / "financial_model.json"
+ABLATION = ROOT / "results" / "ablation.json"
 
 # The team's public contact address. To change it, edit this line, then run `python tools/build_site.py`.
 EMAIL = "hydrowitness@gmail.com"
@@ -310,6 +311,26 @@ def financial_fields() -> dict[str, str]:
     }
 
 
+def ablation_fields() -> dict[str, str]:
+    """Component ablation summary computed directly from results/ablation.json."""
+    ab = json.loads(ABLATION.read_text(encoding="utf-8"))
+    pa = ab["part_a_detection"]["totals"]
+    pb = ab["part_b_safeguards"]
+    fw, ro, wo, sw = (pa[k] for k in ("full_hydrowitness", "rules_only", "witness_only", "single_witness"))
+    ng = pb["no_grace_window"]
+    full_n = pb["full_hydrowitness"]
+    txt = (
+        f"Component ablation across {fw['warned']['n']} simulated no-operator attack runs ({len(ab['config']['plants'])} plant profiles): "
+        f"removing Witness Nodes (rules only) drops warnings from {fw['warned']['k']}/{fw['warned']['n']} to {ro['warned']['k']}/{ro['warned']['n']} "
+        f"and automatic red from {fw['red']['k']}/{fw['red']['n']} to {ro['red']['k']}/{ro['red']['n']}; "
+        f"removing the 7 consistency rules (witnesses only) drops automatic red to {wo['red']['k']}/{wo['red']['n']}; "
+        f"removing the second Witness Node (1 node + rules) drops automatic red to {sw['red']['k']}/{sw['red']['n']}. "
+        f"On {full_n['site_days']:g} simulated healthy site-days ({full_n['pump_state_changes']} real pump cycles), "
+        f"removing the 8 s command-lag grace window causes {ng['false_total']} false alarms versus {full_n['false_total']} with the safeguard enabled."
+    )
+    return {"ABLATION_TEXT": html.escape(txt)}
+
+
 def parse(text: str) -> tuple[dict[str, str], str]:
     head, sep, body = text.partition("\n---\n")
     assert sep, "page source needs a line with --- after its settings"
@@ -335,7 +356,7 @@ def foot_links() -> str:
 
 def build() -> dict[str, str]:
     layout = (SRC / "_layout.html").read_text(encoding="utf-8")
-    EVAL, HW_STATUS = {**evaluation_fields(), **batadal_fields(), **rigor_fields(), **soak_fields(), **financial_fields()}, hardware_status()
+    EVAL, HW_STATUS = {**evaluation_fields(), **batadal_fields(), **rigor_fields(), **soak_fields(), **financial_fields(), **ablation_fields()}, hardware_status()
     out: dict[str, str] = {}
     for file, _ in PAGES:
         meta, body = parse((SRC / file).read_text(encoding="utf-8"))
