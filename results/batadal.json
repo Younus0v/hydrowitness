@@ -65,11 +65,14 @@
     "attacks_total": 0,
     "days": 365.0,
     "detection_ci95": null,
+    "f1": null,
     "fn": 0,
     "fp": 0,
     "fp_upper_95_per_site_day": 0.0101,
+    "fpr": 0.0,
     "normal_hours": 8761,
     "per_attack": [],
+    "precision": null,
     "rows": 8761,
     "s_cm": 0.5,
     "s_total": null,
@@ -77,7 +80,9 @@
     "tn": 8761,
     "tnr": 1.0,
     "tp": 0,
-    "tpr": 0.0
+    "tpr": 0.0,
+    "ttd_mean_h": null,
+    "ttd_median_h": null
    },
    "dataset04_dev": {
     "attack_hours": 492,
@@ -88,9 +93,11 @@
      0.5904,
      1.0
     ],
+    "f1": 0.1593,
     "fn": 449,
     "fp": 5,
     "fp_upper_95_per_site_day": 0.076,
+    "fpr": 0.0014,
     "normal_hours": 3685,
     "per_attack": [
      {
@@ -215,6 +222,7 @@
       "ttd_h": 90
      }
     ],
+    "precision": 0.8958,
     "rows": 4177,
     "s_cm": 0.543,
     "s_total": 0.5511,
@@ -222,7 +230,9 @@
     "tn": 3680,
     "tnr": 0.9986,
     "tp": 43,
-    "tpr": 0.0874
+    "tpr": 0.0874,
+    "ttd_mean_h": 36.71,
+    "ttd_median_h": 23.0
    },
    "test_heldout": {
     "attack_hours": 407,
@@ -233,9 +243,11 @@
      0.5904,
      1.0
     ],
+    "f1": 0.2516,
     "fn": 348,
     "fp": 3,
     "fp_upper_95_per_site_day": 0.1251,
+    "fpr": 0.0018,
     "normal_hours": 1682,
     "per_attack": [
      {
@@ -358,6 +370,7 @@
       "ttd_h": 8
      }
     ],
+    "precision": 0.9516,
     "rows": 2089,
     "s_cm": 0.5716,
     "s_total": 0.6332,
@@ -365,7 +378,9 @@
     "tn": 1679,
     "tnr": 0.9982,
     "tp": 59,
-    "tpr": 0.145
+    "tpr": 0.145,
+    "ttd_mean_h": 17.29,
+    "ttd_median_h": 20.0
    }
   },
   "hydrowitness_plus_alarm_panel": {
@@ -375,11 +390,14 @@
     "attacks_total": 0,
     "days": 365.0,
     "detection_ci95": null,
+    "f1": null,
     "fn": 0,
     "fp": 0,
     "fp_upper_95_per_site_day": 0.0101,
+    "fpr": 0.0,
     "normal_hours": 8761,
     "per_attack": [],
+    "precision": null,
     "rows": 8761,
     "s_cm": 0.5,
     "s_total": null,
@@ -387,7 +405,9 @@
     "tn": 8761,
     "tnr": 1.0,
     "tp": 0,
-    "tpr": 0.0
+    "tpr": 0.0,
+    "ttd_mean_h": null,
+    "ttd_median_h": null
    },
    "dataset04_dev": {
     "attack_hours": 492,
@@ -398,9 +418,11 @@
      0.5904,
      1.0
     ],
+    "f1": 0.6972,
     "fn": 226,
     "fp": 5,
     "fp_upper_95_per_site_day": 0.076,
+    "fpr": 0.0014,
     "normal_hours": 3685,
     "per_attack": [
      {
@@ -533,6 +555,7 @@
       "ttd_h": 8
      }
     ],
+    "precision": 0.9815,
     "rows": 4177,
     "s_cm": 0.7696,
     "s_total": 0.8157,
@@ -540,7 +563,9 @@
     "tn": 3680,
     "tnr": 0.9986,
     "tp": 266,
-    "tpr": 0.5407
+    "tpr": 0.5407,
+    "ttd_mean_h": 9.71,
+    "ttd_median_h": 8.0
    },
    "test_heldout": {
     "attack_hours": 407,
@@ -551,9 +576,11 @@
      0.5904,
      1.0
     ],
+    "f1": 0.6795,
     "fn": 196,
     "fp": 3,
     "fp_upper_95_per_site_day": 0.1251,
+    "fpr": 0.0018,
     "normal_hours": 1682,
     "per_attack": [
      {
@@ -683,6 +710,7 @@
       "ttd_h": 8
      }
     ],
+    "precision": 0.986,
     "rows": 2089,
     "s_cm": 0.7583,
     "s_total": 0.7658,
@@ -690,7 +718,9 @@
     "tn": 1679,
     "tnr": 0.9982,
     "tp": 211,
-    "tpr": 0.5184
+    "tpr": 0.5184,
+    "ttd_mean_h": 10.14,
+    "ttd_median_h": 8.0
    }
   },
   "hydrowitness_scada_only": {
@@ -700,11 +730,14 @@
     "attacks_total": 0,
     "days": 365.0,
     "detection_ci95": null,
+    "f1": null,
     "fn": 0,
     "fp": 0,
     "fp_upper_95_per_site_day": 0.0101,
+    "fpr": 0.0,
     "normal_hours": 8761,
     "per_attack": [],
+    "precision": null,
     "rows": 8761,
     "s_cm": 0.5,
     "s_total": null,
@@ -712,7 +745,9 @@
     "tn": 8761,
     "tnr": 1.0,
     "tp": 0,
-    "tpr": 0.0
+    "tpr": 0.0,
+    "ttd_mean_h": null,
+    "ttd_median_h": null
    },
    "dataset04_dev": {
     "attack_hours": 492,
@@ -723,9 +758,11 @@
      0.4213,
      0.9964
     ],
+    "f1": 0.6343,
     "fn": 263,
     "fp": 1,
     "fp_upper_95_per_site_day": 0.0363,
+    "fpr": 0.0003,
     "normal_hours": 3685,
     "per_attack": [
      {
@@ -834,6 +871,7 @@
       "ttd_h": 8
      }
     ],
+    "precision": 0.9957,
     "rows": 4177,
     "s_cm": 0.7326,
     "s_total": 0.6222,
@@ -841,7 +879,9 @@
     "tn": 3684,
     "tnr": 0.9997,
     "tp": 229,
-    "tpr": 0.4654
+    "tpr": 0.4654,
+    "ttd_mean_h": 23.0,
+    "ttd_median_h": 8.0
    },
    "test_heldout": {
     "attack_hours": 407,
@@ -852,9 +892,11 @@
      0.2904,
      0.9633
     ],
+    "f1": 0.5979,
     "fn": 233,
     "fp": 1,
     "fp_upper_95_per_site_day": 0.0795,
+    "fpr": 0.0006,
     "normal_hours": 1682,
     "per_attack": [
      {
@@ -961,6 +1003,7 @@
       "ttd_h": 9
      }
     ],
+    "precision": 0.9943,
     "rows": 2089,
     "s_cm": 0.7135,
     "s_total": 0.6246,
@@ -968,7 +1011,9 @@
     "tn": 1681,
     "tnr": 0.9994,
     "tp": 174,
-    "tpr": 0.4275
+    "tpr": 0.4275,
+    "ttd_mean_h": 15.4,
+    "ttd_median_h": 9.0
    }
   }
  }

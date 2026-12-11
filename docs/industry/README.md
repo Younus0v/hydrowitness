@@ -1,6 +1,6 @@
 # Industry kit: how to get real feedback from the people who run small water systems
 
-**Status: outreach sent across two waves on Dec 10–11, 2026 (30 emails sent with adult coach CC'd: 28 delivered, 2 bounced; anonymous Google Form live). First independent hydraulic engineering review received Dec 11, 2026 from a Water Distribution Systems Analysis Subject Matter Expert (anonymous by request, logged in `EXTERNAL_REVIEWS.md`).** Nothing in this folder reports a result from utility operators yet: no operator interview, survey response, pilot or letter of support exists yet. Every contact is logged anonymously in `OUTREACH_LOG.csv` (names stay private unless the person agrees to be named) and website claims only change after real responses arrive.
+**Status: outreach sent across four waves on Dec 10–12, 2026 (62 emails sent with adult coach CC'd: 60 delivered, 2 bounced; anonymous Google Form live). Two independent written technical reviews received (Dec 11 hydraulic clock SME review + Dec 12 university cybersecurity center director review, both logged in `EXTERNAL_REVIEWS.md`), plus 1 anonymous utility superintendent survey response (Dec 12).** Nothing in this folder reports a result from a utility pilot or signed letter of support yet: small-rural (<3,300) operator interviews, pilots, and letters of support remain open. Every contact is logged anonymously in `OUTREACH_LOG.csv` (names stay private unless the person agrees to be named) and website claims only change after real responses arrive.
 
 | file | use it to |
 |---|---|
@@ -10,7 +10,7 @@
 | `OUTREACH.md` | Emails to operators, rural water associations, university and professional reviewers, and a letter-of-support request |
 | `TARGETS_AND_PLAYBOOK.md` | Outreach targets (state rural water associations, EFCs, and BATADAL/WNTR research groups), anonymous Google Form setup, and copy-paste emails |
 | `EXTERNAL_REVIEWS.md` | Anonymized log of written external technical reviews and the concrete repo changes made in response |
-| `OUTREACH_LOG.csv` | Live outreach log (30 emails sent Dec 10–11, 2026: 1 external hydraulic review received, 27 delivered awaiting replies, 2 bounced) |
+| `OUTREACH_LOG.csv` | Live outreach log (62 emails sent Dec 10–12, 2026: 60 delivered, 2 bounced; 2 written technical critiques + 1 referral reply received) |
 
 ## Rules the whole team follows
 

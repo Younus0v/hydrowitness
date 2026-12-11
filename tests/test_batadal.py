@@ -65,6 +65,9 @@ def test_batadal_scoring_matches_taormina_equations():
     assert sc["s_ttd"] == pytest.approx(0.375, abs=1e-4)
     assert sc["s_cm"] == pytest.approx(0.5 * (3 / 8 + 11 / 12), abs=1e-4)
     assert sc["s_total"] == pytest.approx(0.5 * (sc["s_ttd"] + sc["s_cm"]), abs=1e-4)
+    assert sc["precision"] == pytest.approx(3 / 4, abs=1e-4)
+    assert sc["fpr"] == pytest.approx(1 / 12, abs=1e-4)
+    assert sc["ttd_median_h"] == pytest.approx(1.0, abs=1e-4)
 
 
 def test_batadal_pipeline_catches_partial_replay_with_zero_false_alarms_on_normal():

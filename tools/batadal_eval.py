@@ -253,6 +253,9 @@ def score_split(
     attack_hours = tp + fn
     tpr = tp / attack_hours if attack_hours else 0.0
     tnr = tn / normal_hours if normal_hours else 1.0
+    fpr = fp / normal_hours if normal_hours else 0.0
+    precision = tp / (tp + fp) if (tp + fp) else None
+    f1 = (2.0 * precision * tpr / (precision + tpr)) if (precision is not None and (precision + tpr) > 0) else None
     s_cm = 0.5 * (tpr + tnr)
 
     per_attack: list[dict[str, Any]] = []
@@ -286,6 +289,13 @@ def score_split(
 
     n_att = len(attacks)
     n_det = sum(1 for x in per_attack if x["detected"])
+    det_ttds = sorted(x["ttd_h"] for x in per_attack if x["ttd_h"] is not None)
+    if det_ttds:
+        mid = len(det_ttds) // 2
+        ttd_median_h = float(det_ttds[mid]) if len(det_ttds) % 2 else 0.5 * (det_ttds[mid - 1] + det_ttds[mid])
+        ttd_mean_h = sum(det_ttds) / len(det_ttds)
+    else:
+        ttd_median_h, ttd_mean_h = None, None
     s_ttd = (1.0 - sum(ttd_ratios) / n_att) if n_att else None
     s_total = (0.5 * s_ttd + 0.5 * s_cm) if s_ttd is not None else None
     det_lo, det_hi = stats.clopper_pearson(n_det, n_att) if n_att else (0.0, 1.0)
@@ -303,6 +313,11 @@ def score_split(
         "tn": tn,
         "tpr": round(tpr, 4),
         "tnr": round(tnr, 4),
+        "fpr": round(fpr, 4),
+        "precision": round(precision, 4) if precision is not None else None,
+        "f1": round(f1, 4) if f1 is not None else None,
+        "ttd_median_h": round(ttd_median_h, 2) if ttd_median_h is not None else None,
+        "ttd_mean_h": round(ttd_mean_h, 2) if ttd_mean_h is not None else None,
         "s_cm": round(s_cm, 4),
         "s_ttd": round(s_ttd, 4) if s_ttd is not None else None,
         "s_total": round(s_total, 4) if s_total is not None else None,
@@ -410,10 +425,10 @@ def markdown(data: dict[str, Any]) -> str:
       "the physical Witness Node is not exercised. Every parameter and threshold was calibrated strictly on `BATADAL_dataset03.csv` "
       "(365 days of normal operation); `BATADAL_test_dataset.csv` was held out and never tuned on.")
     a("")
-    a("## 1. Headline comparison (official BATADAL scores: $S = 0.5 S_{\\text{TTD}} + 0.5 S_{\\text{CM}}$)")
+    a("## 1. Headline comparison (official BATADAL scores: $S = 0.5 S_{\\text{TTD}} + 0.5 S_{\\text{CM}}$, plus precision, recall, FPR & latency)")
     a("")
-    a("| system | split | attacks detected (95% CI) | FP hours / normal hours (TNR) | attack-hour TPR | $S_{\\text{TTD}}$ | $S_{\\text{CM}}$ | **overall $S$** |")
-    a("|---|---|---|---|---|---|---|---|")
+    a("| system | split | attacks detected (95% CI) | FP hours / normal (FPR) | precision | recall (TPR) | median TTD | $S_{\\text{TTD}}$ | $S_{\\text{CM}}$ | **overall $S$** |")
+    a("|---|---|---|---|---|---|---|---|---|---|")
     names = [
         ("HydroWitness rules alone (SCADA-only)", "hydrowitness_scada_only"),
         ("Plain SCADA alarm panel (levels + pressures)", "alarm_panel"),
@@ -428,18 +443,30 @@ def markdown(data: dict[str, Any]) -> str:
         for slabel, skey in split_labels:
             r = sys_d[key][skey]
             det = "n/a (0 attacks)" if not r["attacks_total"] else f"{r['attacks_detected']} of {r['attacks_total']} ({_fmt_ci(r['detection_ci95'])})"
-            fp_txt = f"{r['fp']} / {r['normal_hours']} ({stats.pct(r['tnr'], 2)})"
+            fpr_v = r.get("fpr", (r["fp"] / r["normal_hours"]) if r["normal_hours"] else 0.0)
+            fp_txt = f"{r['fp']} / {r['normal_hours']} ({stats.pct(fpr_v, 2)})"
+            prec_v = r.get("precision")
+            prec_txt = "n/a" if (not r["attack_hours"] or prec_v is None) else stats.pct(prec_v)
             tpr_txt = "n/a" if not r["attack_hours"] else stats.pct(r["tpr"])
+            ttd_med = r.get("ttd_median_h")
+            ttd_txt = "n/a" if ttd_med is None else f"{ttd_med:g} h"
             sttd = "n/a" if r["s_ttd"] is None else f"{r['s_ttd']:.3f}"
             scm = f"{r['s_cm']:.3f}" if r["attack_hours"] else "n/a"
             stot = "n/a" if r["s_total"] is None else f"**{r['s_total']:.3f}**"
-            a(f"| {label} | {slabel} | {det} | {fp_txt} | {tpr_txt} | {sttd} | {scm} | {stot} |")
+            a(f"| {label} | {slabel} | {det} | {fp_txt} | {prec_txt} | {tpr_txt} | {ttd_txt} | {sttd} | {scm} | {stot} |")
     a("")
 
     hw_n = sys_d["hydrowitness_scada_only"]["dataset03_normal"]
     a(f"On the 365 clean site-days of `BATADAL_dataset03.csv` ({hw_n['normal_hours']:,} normal hours across 7 tanks), "
       f"HydroWitness raised **{hw_n['fp']} false alarms** (95% Poisson upper bound {hw_n['fp_upper_95_per_site_day']:.4f} "
       f"false alarm hours per site-day, or about 1 per {1.0 / hw_n['fp_upper_95_per_site_day']:.0f} site-days).")
+    a("")
+    a("**Strict data-split independence (false-positive separation):** All site-profile parameters, static-head margins, "
+      "alarm-panel bounds, and `QuietTimeLearner` baselines are calibrated strictly on `BATADAL_dataset03.csv`. "
+      "The partial-channel replay fix in Section 3 was motivated solely by `BATADAL_dataset04.csv` (development split). "
+      "`BATADAL_test_dataset.csv` (87 days, 1,682 independent normal hours + 407 unseen attack hours) was never used for "
+      "rule calibration or threshold selection; on those independent unseen normal hours, HydroWitness alone produced "
+      "1 FP hour (0.06% FPR, 99.4% precision) and HydroWitness + alarm panel produced 3 FP hours (0.18% FPR, 98.6% precision).")
     a("")
 
     a("## 2. Per-attack breakdown (HydroWitness rules alone vs. plain alarm panel)")

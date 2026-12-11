@@ -3,21 +3,23 @@
 **External simulated benchmark, SCADA-only.** R. Taormina et al., 'Battle of the Attack Detection Algorithms: Disclosing Cyber Attacks on Water Distribution Networks', J. Water Resour. Plann. Manage. 144(8), 04018048, 2018.
 BATADAL contains hourly SCADA readings from the C-Town network (7 tanks, 11 pumps, 1 valve, 12 pressure junctions) and **no independent Witness Nodes, operator readings, command logs, or demand meters**. Only five of HydroWitness's seven consistency rules can run here (`pump_flow_tank`, `static_head`, `plausibility`, `frozen_data`, `replay`); the physical Witness Node is not exercised. Every parameter and threshold was calibrated strictly on `BATADAL_dataset03.csv` (365 days of normal operation); `BATADAL_test_dataset.csv` was held out and never tuned on.
 
-## 1. Headline comparison (official BATADAL scores: $S = 0.5 S_{\text{TTD}} + 0.5 S_{\text{CM}}$)
+## 1. Headline comparison (official BATADAL scores: $S = 0.5 S_{\text{TTD}} + 0.5 S_{\text{CM}}$, plus precision, recall, FPR & latency)
 
-| system | split | attacks detected (95% CI) | FP hours / normal hours (TNR) | attack-hour TPR | $S_{\text{TTD}}$ | $S_{\text{CM}}$ | **overall $S$** |
-|---|---|---|---|---|---|---|---|
-| HydroWitness rules alone (SCADA-only) | dataset03 (normal, 365 d) | n/a (0 attacks) | 0 / 8761 (100.00%) | n/a | n/a | n/a | n/a |
-| HydroWitness rules alone (SCADA-only) | dataset04 (dev, 7 attacks) | 6 of 7 (42.1% to 99.6%) | 1 / 3685 (99.97%) | 46.5% | 0.512 | 0.733 | **0.622** |
-| HydroWitness rules alone (SCADA-only) | test (held-out, 7 attacks) | 5 of 7 (29.0% to 96.3%) | 1 / 1682 (99.94%) | 42.8% | 0.536 | 0.714 | **0.625** |
-| Plain SCADA alarm panel (levels + pressures) | dataset03 (normal, 365 d) | n/a (0 attacks) | 0 / 8761 (100.00%) | n/a | n/a | n/a | n/a |
-| Plain SCADA alarm panel (levels + pressures) | dataset04 (dev, 7 attacks) | 7 of 7 (59.0% to 100.0%) | 5 / 3685 (99.86%) | 8.7% | 0.559 | 0.543 | **0.551** |
-| Plain SCADA alarm panel (levels + pressures) | test (held-out, 7 attacks) | 7 of 7 (59.0% to 100.0%) | 3 / 1682 (99.82%) | 14.5% | 0.695 | 0.572 | **0.633** |
-| HydroWitness + plain alarm panel (as deployed) | dataset03 (normal, 365 d) | n/a (0 attacks) | 0 / 8761 (100.00%) | n/a | n/a | n/a | n/a |
-| HydroWitness + plain alarm panel (as deployed) | dataset04 (dev, 7 attacks) | 7 of 7 (59.0% to 100.0%) | 5 / 3685 (99.86%) | 54.1% | 0.862 | 0.770 | **0.816** |
-| HydroWitness + plain alarm panel (as deployed) | test (held-out, 7 attacks) | 7 of 7 (59.0% to 100.0%) | 3 / 1682 (99.82%) | 51.8% | 0.773 | 0.758 | **0.766** |
+| system | split | attacks detected (95% CI) | FP hours / normal (FPR) | precision | recall (TPR) | median TTD | $S_{\text{TTD}}$ | $S_{\text{CM}}$ | **overall $S$** |
+|---|---|---|---|---|---|---|---|---|---|
+| HydroWitness rules alone (SCADA-only) | dataset03 (normal, 365 d) | n/a (0 attacks) | 0 / 8761 (0.00%) | n/a | n/a | n/a | n/a | n/a | n/a |
+| HydroWitness rules alone (SCADA-only) | dataset04 (dev, 7 attacks) | 6 of 7 (42.1% to 99.6%) | 1 / 3685 (0.03%) | 99.6% | 46.5% | 8 h | 0.512 | 0.733 | **0.622** |
+| HydroWitness rules alone (SCADA-only) | test (held-out, 7 attacks) | 5 of 7 (29.0% to 96.3%) | 1 / 1682 (0.06%) | 99.4% | 42.8% | 9 h | 0.536 | 0.714 | **0.625** |
+| Plain SCADA alarm panel (levels + pressures) | dataset03 (normal, 365 d) | n/a (0 attacks) | 0 / 8761 (0.00%) | n/a | n/a | n/a | n/a | n/a | n/a |
+| Plain SCADA alarm panel (levels + pressures) | dataset04 (dev, 7 attacks) | 7 of 7 (59.0% to 100.0%) | 5 / 3685 (0.14%) | 89.6% | 8.7% | 23 h | 0.559 | 0.543 | **0.551** |
+| Plain SCADA alarm panel (levels + pressures) | test (held-out, 7 attacks) | 7 of 7 (59.0% to 100.0%) | 3 / 1682 (0.18%) | 95.2% | 14.5% | 20 h | 0.695 | 0.572 | **0.633** |
+| HydroWitness + plain alarm panel (as deployed) | dataset03 (normal, 365 d) | n/a (0 attacks) | 0 / 8761 (0.00%) | n/a | n/a | n/a | n/a | n/a | n/a |
+| HydroWitness + plain alarm panel (as deployed) | dataset04 (dev, 7 attacks) | 7 of 7 (59.0% to 100.0%) | 5 / 3685 (0.14%) | 98.2% | 54.1% | 8 h | 0.862 | 0.770 | **0.816** |
+| HydroWitness + plain alarm panel (as deployed) | test (held-out, 7 attacks) | 7 of 7 (59.0% to 100.0%) | 3 / 1682 (0.18%) | 98.6% | 51.8% | 8 h | 0.773 | 0.758 | **0.766** |
 
 On the 365 clean site-days of `BATADAL_dataset03.csv` (8,761 normal hours across 7 tanks), HydroWitness raised **0 false alarms** (95% Poisson upper bound 0.0101 false alarm hours per site-day, or about 1 per 99 site-days).
+
+**Strict data-split independence (false-positive separation):** All site-profile parameters, static-head margins, alarm-panel bounds, and `QuietTimeLearner` baselines are calibrated strictly on `BATADAL_dataset03.csv`. The partial-channel replay fix in Section 3 was motivated solely by `BATADAL_dataset04.csv` (development split). `BATADAL_test_dataset.csv` (87 days, 1,682 independent normal hours + 407 unseen attack hours) was never used for rule calibration or threshold selection; on those independent unseen normal hours, HydroWitness alone produced 1 FP hour (0.06% FPR, 99.4% precision) and HydroWitness + alarm panel produced 3 FP hours (0.18% FPR, 98.6% precision).
 
 ## 2. Per-attack breakdown (HydroWitness rules alone vs. plain alarm panel)
 

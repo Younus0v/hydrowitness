@@ -154,11 +154,18 @@ def evaluation_fields() -> dict[str, str]:
 
 
 def _batadal_cell(split: dict, is_normal: bool) -> str:
+    fpr = split.get("fpr", (split["fp"] / split["normal_hours"]) if split.get("normal_hours") else 0.0)
     if is_normal:
-        return f"{split['fp']} FP<br><span class=\"fine\">in {split['normal_hours']:,} normal h</span>"
+        return f"{split['fp']} FP ({fpr:.2%} FPR)<br><span class=\"fine\">in {split['normal_hours']:,} normal h</span>"
     s_txt = f"S={split['s_total']:.3f}" if split.get("s_total") is not None else "S=n/a"
+    prec = split.get("precision")
+    prec_txt = f"{prec:.1%}" if prec is not None else "n/a"
+    rec_txt = f"{split['tpr']:.1%}"
+    ttd = split.get("ttd_median_h")
+    ttd_txt = f"{ttd:g} h" if ttd is not None else "n/a"
     return (f"{split['attacks_detected']} of {split['attacks_total']}<br>"
-            f"<span class=\"fine\">{s_txt} · {split['fp']} FP h</span>")
+            f"<span class=\"fine\">{s_txt} · Prec {prec_txt} · Rec {rec_txt}<br>"
+            f"Med TTD {ttd_txt} · {split['fp']} FP h ({fpr:.2%} FPR)</span>")
 
 
 def batadal_fields() -> dict[str, str]:
@@ -225,12 +232,14 @@ def rigor_fields() -> dict[str, str]:
     bd = bt["hydrowitness_scada_only"]["dataset04_dev"]
     btest = bt["hydrowitness_scada_only"]["test_heldout"]
     bcomb = bt["hydrowitness_plus_alarm_panel"]["test_heldout"]
-    batadal = (f"Public water-cyberattack benchmark (BATADAL, SCADA-only — no Witness Nodes in the dataset): "
+    bcomb_prec = f"{bcomb['precision']:.1%}" if bcomb.get("precision") is not None else "n/a"
+    bcomb_ttd = f"{bcomb['ttd_median_h']:g} h" if bcomb.get("ttd_median_h") is not None else "n/a"
+    batadal = (f"Public water-cyberattack benchmark (BATADAL, SCADA-only — no Witness Nodes in the dataset; strict split separation across Dataset 03 calibration, Dataset 04 dev, and untouched Held-out Test): "
                f"{bn['fp']} false alarms in {bn['days']:.0f} clean days; HydroWitness's consistency rules alone caught "
                f"{bd['attacks_detected']} of {bd['attacks_total']} development attacks (S={bd['s_total']:.3f}) and "
                f"{btest['attacks_detected']} of {btest['attacks_total']} held-out test attacks (S={btest['s_total']:.3f}); "
                f"paired with a plain tank/pressure alarm panel, {bcomb['attacks_detected']} of {bcomb['attacks_total']} held-out attacks "
-               f"(S={bcomb['s_total']:.3f}, {bcomb['fp']} FP hours in {bcomb['normal_hours']} normal hours). "
+               f"(S={bcomb['s_total']:.3f}, precision {bcomb_prec}, recall {bcomb['tpr']:.1%}, median latency {bcomb_ttd}, {bcomb['fp']} FP hours in {bcomb['normal_hours']} independent normal hours). "
                f"C-Town is itself a simulation, and BATADAL does not exercise the physical Witness Node.")
     ad = st["v1_clock_vs_epanet"].get("adaptive_stress_demand")
     sd_stale = st["v1_clock_vs_epanet"]["families"]["stress_demand"]["unsafe"]
