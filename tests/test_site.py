@@ -95,7 +95,7 @@ def test_no_personal_details_on_any_page():
     assert "gmail" not in low and "dagoo" not in low       # no personal email addresses, no computer or account names
     assert "karibayev_k" not in low and "krg.nis.edu.kz" not in low and "+966" not in low and "+770" not in low and "+787" not in low
     assert "Younus Abdulkadir" in HTML["team"] and "Arnat Dauletuly" in HTML["team"] and "Kaiyrzhan Karibayev" in HTML["team"]
-    assert "assets/img/team-younus.webp" in HTML["team"]
+    assert "assets/img/team-younus.webp" in HTML["team"] and "assets/img/team-arnat.webp" in HTML["team"]
     assert HTML["team"].count('class="founder-card rv"') == 2
     assert "Design and communications" not in HTML["team"]
     # the Contact page uses the real team address, shown as text and as a link, with no placeholder left
