@@ -87,11 +87,14 @@ true. That is the gap it targets. Do not present it as meeting or replacing any 
 The record page and abstract were read (published Sep 2023, supersedes Rev. 2; authors from NIST and MITRE; a Rev. 4 draft was open for comment
 until Nov 30 2026). The control-by-control text was **not** read, so the theme table above stays marked unverified.
 
+## EPA AWIA Section 2013 & AWWA G430-24 (water-sector guidance, thematic alignment)
+
+* **EPA America's Water Infrastructure Act (AWIA) Section 2013** requires community water systems serving >3,300 people to conduct Risk and Resilience Assessments (RRAs) covering electronic/computer/automated systems (including SCADA) and maintain Emergency Response Plans (ERPs). Small utilities serving ≤3,300 residents are statutorily exempt from mandatory filing, yet face identical cyber-physical risks. HydroWitness supports RRA/ERP operational readiness by providing read-only SCADA integrity verification, a hydraulic Time-to-Trouble manual-operation clock, a structured Lockout Playbook template, and a hash-chained post-incident evidence log—without modifying certified plant controls.
+* **AWWA G430-24 (Security Practices for Operation and Management)** is a paid American Water Works Association standard whose full clause text was **not** purchased or audited clause-by-clause. Based strictly on public AWWA G430 scope summaries (monitoring/detection, threat response procedures, and operational continuity), HydroWitness aligns conceptually as an independent, read-only monitoring and incident-rehearsal layer. **No AWWA G430 or EPA AWIA certification or compliance is claimed**; each utility determines its own regulatory posture.
+
 ## What this table cannot say
 
-* It says nothing about the **America's Water Infrastructure Act** risk-and-resilience requirements, EPA
-  cybersecurity assessments, state rules, or AWWA guidance. We have not mapped to them. A utility's compliance
-  person should decide whether and how HydroWitness fits.
+* HydroWitness is **not certified or independently assessed** against AWIA, AWWA G430, NIST, or IEC 62443. A utility's compliance officer should decide whether and how HydroWitness fits their program.
 * No third party has tested the security of the code. The CI runs a linter, a static scanner (bandit) and a
   dependency vulnerability audit; those find some mistakes, not all.
 * Items still needing a human or hardware: TLS certificates, node provisioning and key rotation on real devices,

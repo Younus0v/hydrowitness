@@ -392,11 +392,13 @@ def build() -> dict[str, str]:
         meta, body = parse((SRC / file).read_text(encoding="utf-8"))
         scripts = "".join(f'\n<script src="{s.strip()}"></script>' for s in meta.get("scripts", "").split(",") if s.strip())
         og_url = SITE_URL + ("/" if file == "index.html" else "/" + file)
+        body_cls = f' class="{meta["body_class"]}"' if meta.get("body_class") else ""
         page = layout
         for key, value in {
             "TITLE": html.escape(meta["title"], quote=False),
             "DESCRIPTION": html.escape(meta["description"]),
             "OG_URL": og_url,
+            "BODY_CLASS": body_cls,
             "NAV": nav(file),
             "FOOT_LINKS": foot_links(),
             "SCRIPTS": scripts,

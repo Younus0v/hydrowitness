@@ -15,7 +15,7 @@
 <meta name="twitter:title" content="How it works · HydroWitness">
 <meta name="twitter:description" content="HydroWitness reads what the plant says and what the pumps do, compares the two, and shows green, amber or red with the reasons. It never sends a command to the plant.">
 <meta name="twitter:image" content="https://hydrowitness.vercel.app/assets/img/dash_red.webp">
-<meta name="theme-color" content="#F3F7F8">
+<meta name="theme-color" content="#091422">
 <link rel="icon" href="assets/img/favicon-64.png" type="image/png" sizes="64x64">
 <link rel="preload" href="assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/manrope-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,7 +30,7 @@
 <header class="nav">
   <div class="wrap">
     <!-- LOGO: assets/img/logo-mark.png is the square mark shown here and assets/img/logo-full.webp is the full logo shown in the
-         footer and on the Team page. To change the logo, replace those two files (and favicon-64.png). -->
+         footer. To change the logo, replace those two files (and favicon-64.png). -->
     <a class="brand" href="index.html" aria-label="HydroWitness, home"><img src="assets/img/logo-mark.png" alt="" width="36" height="36"><span>HydroWitness</span></a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
     <nav aria-label="Main">
@@ -41,7 +41,7 @@
         <li><a href="demo.html">Demo</a></li>
         <li><a href="team.html">Team</a></li>
         <li><a class="menu-cta" href="contact.html">Contact us</a></li>
-        <li><a class="menu-gh" href="https://github.com/Younus0v/hydrowitness" aria-label="View source code on GitHub" title="View source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a></li>
+        <li><a class="menu-gh" href="https://github.com/Younus0v/hydrowitness" aria-label="View source code on GitHub" title="View source code on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a></li>
       </ul>
     </nav>
   </div>
@@ -50,18 +50,12 @@
 <main id="main">
 <section class="page-head">
   <div class="wrap seq">
-    <p class="eyebrow">Architecture · Operator workflow</p>
     <h1>How HydroWitness works.</h1>
-    <p class="lede">When SCADA can't be believed, a person needs two answers fast: how much time is left, and whether the screen can still be trusted. HydroWitness gives both, and it can only read, never write.</p>
-    <div class="cta"><a class="btn primary" href="demo.html">Try the real dashboard</a><a class="btn ghost" href="technology.html">See the technology</a></div>
-    <nav class="subnav" aria-label="On this page">
-      <a href="#clock">1. Hydraulic clock</a>
-      <a href="#witnesses">2. Three witnesses</a>
-      <a href="#states">3. Trust states</a>
-      <a href="#node">4. Witness Node</a>
-      <a href="#playbook">5. Playbook &amp; alerts</a>
-      <a href="#cost">6. Cost &amp; explorer</a>
-    </nav>
+    <p class="lede">When SCADA can't be believed, an operator needs two answers fast: how much time is left, and whether the screen can still be trusted. HydroWitness gives both—strictly read-only.</p>
+    <div class="cta">
+      <a class="btn primary" href="demo.html">Try the real dashboard</a>
+      <a class="btn on-night-ghost" href="technology.html">See the technology</a>
+    </div>
   </div>
 </section>
 
@@ -69,57 +63,39 @@
   <div class="wrap">
     <div class="split">
       <div class="prose rv">
-        <p class="eyebrow">01 · Time-to-Trouble</p>
         <h2>1. A clock that still runs when SCADA doesn't.</h2>
         <p>From the tank level and a physical model of the pipes, HydroWitness estimates how many minutes until pressure at the system's critical point (the farthest or highest customer) falls below 20 psi.</p>
         <p>The worst case assumes peak demand and gives no credit for water coming in until a witness shows it moving. The dashboard states which demand it assumed, and asks for a tank reading to re-anchor the clock.</p>
         <p>If real demand is far above the configured peak (a main break, fire flow), the clock can be late. That is why the screen says what it assumed.</p>
       </div>
       <figure class="fig rv">
-        <div class="screen-frame light-frame">
-          <div class="screen-bar">
-            <span class="screen-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span>hydrowitness · frozen-screen drill</span>
-          </div>
-          <img src="assets/img/dash_red.webp" width="1290" height="1140" alt="The HydroWitness dashboard during the frozen-screen drill: a red banner reading Do not trust the screen, and a clock showing a worst case of 14 hours 10 minutes until the farthest customer falls below 20 psi.">
-        </div>
+        <img src="assets/img/dash_red.webp" width="1290" height="1140" alt="The HydroWitness dashboard during the frozen-screen drill: a red banner reading Do not trust the screen, and a clock showing a worst case of 14 hours 10 minutes until the farthest customer falls below 20 psi.">
         <figcaption>The real dashboard in a drill on the simulated plant. The clock runs from the last trusted tank level, not from the frozen screen.</figcaption>
       </figure>
     </div>
   </div>
 </section>
 
-<section class="sec band" id="witnesses">
+<section class="sec alt" id="witnesses">
   <div class="wrap">
-    <div class="head rv">
-      <p class="eyebrow">02 · Independent corroboration</p>
+    <div class="head center rv">
       <h2>2. Three witnesses, one claim.</h2>
-      <p>SCADA makes a claim. HydroWitness asks three independent witnesses whether it holds up, and counts them by how much each deserves to be believed.</p>
+      <p>SCADA makes a claim. HydroWitness asks three independent witnesses whether it holds up, and weighs each by how much it deserves to be believed.</p>
     </div>
     <div class="cards">
-      <div class="card rv">
-        <span class="ico-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
-        <h3>An operator</h3>
-        <p>Someone reads the real gauge, the sight glass or the pump itself and types it in. This is the strongest witness, because a person is looking at the equipment.</p>
-      </div>
-      <div class="card rv">
-        <span class="ico-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-        <h3>Customers</h3>
-        <p>Three or more different addresses reporting low pressure inside half an hour. They can raise amber, but never red on their own, so a flood of calls can't be used to fake an emergency.</p>
-      </div>
-      <div class="card rv">
-        <span class="ico-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2.5-6 4 12 3-8 2.5 2H22"/></svg></span>
-        <h3>The Witness Node</h3>
-        <p>A small box on the pump motor that listens to its vibration and sound. It can say the pump is stopped while SCADA says it is running, and the screen can't forge that.</p>
-      </div>
+      <div class="card rv"><span class="num-step">01</span><h3>An operator</h3><p>Someone reads the real gauge, the sight glass or the pump itself and types it in. This is the strongest witness, because a person is looking at the equipment.</p></div>
+      <div class="card rv"><span class="num-step">02</span><h3>Customers</h3><p>Three or more different addresses reporting low pressure inside half an hour. They can raise amber, but never red on their own, so a flood of calls can't be used to fake an emergency.</p></div>
+      <div class="card rv"><span class="num-step">03</span><h3>The Witness Node</h3><p>A small box on the pump motor that listens to its vibration and sound. It can say the pump is stopped while SCADA says it is running, and the screen can't forge that.</p></div>
+    </div>
+    <div class="key-insight rv">
+      <p><strong>Why clamp outside the motor?</strong> Listening acoustically and mechanically to the pump housing verifies physical operation completely outside the plant's PLC, control cabinet, and SCADA network—so an attacker who owns the screen cannot forge what the pipes are doing.</p>
     </div>
   </div>
 </section>
 
 <section class="sec" id="states">
   <div class="wrap">
-    <div class="head rv">
-      <p class="eyebrow">03 · Latching trust verdict</p>
+    <div class="head center rv">
       <h2>3. Green, amber, red, in plain words.</h2>
       <p>The color is never the only signal: each state has its own shape and its own sentence, and the reasons are listed underneath. Once it turns red it stays red until a person clears it.</p>
     </div>
@@ -131,23 +107,22 @@
   </div>
 </section>
 
-<section class="sec band" id="node">
+<section class="sec alt" id="node">
   <div class="wrap">
-    <div class="prose rv">
-      <p class="eyebrow">04 · Non-invasive edge hardware</p>
-      <h2>4. A small box that listens to the pump.</h2>
-      <p>The Witness Node clamps onto a pump motor. An accelerometer and a microphone tell it whether the pump is running. At install it learns that pump's own signature in a short calibration, with the pump off and then on.</p>
-      <p>It reports on or off to the server in a signed message that can't be forged or replayed. It has no pressure sensor and no connection to the plant.</p>
-      <p>It is built from off-the-shelf parts: an ESP32 board, an MPU6050 accelerometer, a GY-SPH0645LM4H (or INMP441) microphone, a button, three lights and a buzzer.</p>
+    <div class="split">
+      <div class="prose rv">
+        <h2>4. A small box that listens to the pump.</h2>
+        <p>The Witness Node clamps onto a pump motor. An accelerometer and a microphone tell it whether the pump is running. At install it learns that pump's own signature in a short calibration, with the pump off and then on.</p>
+        <p>It reports on or off to the server in a signed message that can't be forged or replayed. It has no pressure sensor and no connection to the plant.</p>
+        <p>It is built from off-the-shelf parts: an ESP32 board, an MPU6050 accelerometer, a GY-SPH0645LM4H (or INMP441) microphone, a button, three lights and a buzzer.</p>
+      </div>
+      <figure class="fig rv">
+        <img src="assets/img/node-cad-exploded.webp" width="1100" height="840" loading="lazy" decoding="async" alt="Exploded 3D CAD enclosure concept of the HydroWitness Witness Node showing the lid with hose-clamp groove, snap-in LED/button bezel, and internal bay for the ESP32 and sensors.">
+        <figcaption>Exploded 3D CAD enclosure concept (not yet 3D printed) showing the hose-clamp channel, status-LED bezel, and internal electronics bay.</figcaption>
+      </figure>
     </div>
     <figure class="fig rv" style="margin-top:32px">
-      <div class="screen-frame light-frame">
-        <div class="screen-bar">
-          <span class="screen-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span>witness-node · mechanical clamp &amp; wiring diagram (illustration)</span>
-        </div>
-        <img src="assets/img/witness_node.webp" width="1232" height="550" loading="lazy" decoding="async" alt="Two illustrations. Left: a pump motor with a small box clamped to its bare metal body by a hose clamp, with a microphone port on the box, three lights and a button on its lid, and a 5 volt USB adapter in a wall socket. Right: the inside of the box with the ESP32 board, the GY-521 accelerometer and the INMP441 microphone wired to it, three LEDs with resistors, a button, a buzzer and a transistor.">
-      </div>
+      <img src="assets/img/witness_node.webp" width="1232" height="550" loading="lazy" decoding="async" alt="Two illustrations. Left: a pump motor with a small box clamped to its bare metal body by a hose clamp, with a microphone port on the box, three lights and a button on its lid, and a 5 volt USB adapter in a wall socket. Right: the inside of the box with the ESP32 board, the GY-521 accelerometer and the INMP441 microphone wired to it, three LEDs with resistors, a button, a buzzer and a transistor.">
       <figcaption>An illustration, not a photo of a built unit. Our first prototype has booted our firmware on a real ESP32-S board. It has not been recorded on a real pump yet; the <a href="technology.html#results">Technology page</a> says exactly what we can and cannot claim. The exact pins are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/WIRING.md">docs/WIRING.md</a>. <a href="assets/img/witness_node.webp">Open the picture full size.</a><br><br>The numbers in the picture: 1 ESP32 DevKit V1 (30-pin; our prototype uses a 38-pin ESP32-S board with the same pin numbers) · 2 GY-521 (MPU6050) accelerometer · 3 INMP441 microphone · 4 push button · 5 green, amber and red LEDs with three 330 ohm resistors · 6 active buzzer with a 2N2222 transistor and a 1 kilohm resistor · 7 plastic project box and metal hose clamp · 8 USB wall adapter and cable · 9 jumper wires and a breadboard.</figcaption>
     </figure>
   </div>
@@ -155,43 +130,28 @@
 
 <section class="sec" id="playbook">
   <div class="wrap">
-    <div class="head rv">
-      <p class="eyebrow">05 · Guided incident response</p>
+    <div class="head center rv">
       <h2>5. What happens next.</h2>
       <p>A warning that doesn't say what to do is just noise.</p>
     </div>
     <div class="cards">
-      <div class="card rv">
-        <span class="ico-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 9l2 2 4-4"/><path d="M9 15h6"/></svg></span>
-        <h3>Lockout Playbook</h3>
-        <p>A checklist in four phases (Confirm, Contain, Prepare, Recover). Each step has an owner and a time target against the countdown clock, and ticking it off is recorded. It is a template: your own emergency plan comes first.</p>
-      </div>
-      <div class="card rv">
-        <span class="ico-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
-        <h3>Private alerts</h3>
-        <p>Alerts go only to a private, token-protected channel on a server the utility controls. There is no public alert path by design.</p>
-      </div>
-      <div class="card rv">
-        <span class="ico-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>
-        <h3>Tamper-evident log</h3>
-        <p>Every reading, decision and action goes into a log where each record carries the fingerprint of the one before it. Editing, removing or reordering a record breaks the chain.</p>
-      </div>
+      <div class="card rv"><h3>Lockout Playbook</h3><p>A checklist in four phases (Confirm, Contain, Prepare, Recover). Each step has an owner and a time target against the countdown clock, and ticking it off is recorded. It is a template: your own emergency plan comes first.</p></div>
+      <div class="card rv"><h3>Private alerts</h3><p>Alerts go only to a private, token-protected channel on a server the utility controls. There is no public alert path by design.</p></div>
+      <div class="card rv"><h3>Tamper-evident log</h3><p>Every reading, decision and action goes into a log where each record carries the fingerprint of the one before it. Editing, removing or reordering a record breaks the chain.</p></div>
     </div>
-    <div class="night rv" style="margin-top:32px">
-      <div class="head" style="margin-bottom:24px">
-        <p class="eyebrow">Rehearse before a 2 a.m. incident</p>
+    <div class="night rv" style="margin-top:32px;text-align:center">
+      <div class="head center" style="margin-bottom:24px">
         <h2>Drill Mode: practise before it matters.</h2>
         <p>Seven attack drills run against the real engines on a simulated plant, so a team can watch what each one looks like and rehearse what to do. You can run them in your browser.</p>
       </div>
-      <div class="cta"><a class="btn on-night" href="demo.html">Open the demo</a></div>
+      <div class="cta" style="justify-content:center"><a class="btn on-night" href="demo.html">Open the demo</a></div>
     </div>
   </div>
 </section>
 
-<section class="sec band" id="cost">
+<section class="sec alt" id="cost">
   <div class="wrap">
     <div class="head rv">
-      <p class="eyebrow">06 · Transparent economics &amp; tradeoffs</p>
       <h2>6. What it would cost.</h2>
       <p>These are plans, not prices anyone has paid. We have not sold one, and the node is still being built, so every number here is a projection or a proposal.</p>
     </div>
@@ -212,11 +172,8 @@
 
     <div class="explorer rv" id="explorer">
       <div class="explorer-head">
-        <div>
-          <p class="eyebrow-sm">Interactive utility calculator</p>
-          <h3>Projection &amp; Elevation-Margin Explorer</h3>
-        </div>
-        <span class="explorer-badge">Client-side · Projections &amp; Monte Carlo data</span>
+        <h3>Projection &amp; Elevation-Margin Explorer</h3>
+        <p>Client-side calculator combining proposed hardware pricing with 4,000-trial Monte Carlo data from <code>results/sensitivity.json</code>.</p>
       </div>
       <div class="explorer-grid">
         <div class="exp-pane">
@@ -259,18 +216,18 @@
       </div>
     </div>
 
-    <div class="rv" style="margin-top:38px">
+    <div class="rv" style="margin-top:42px">
       <h3>How HydroWitness compares to OT security and plant monitors</h3>
       <p class="fine" style="margin:0 0 14px">Every vendor price below is either published or marked <b>Quote needed</b> (no number is guessed). HydroWitness figures are targets and simulated results, never field measurements. Full vendor sources are in <code>docs/COMPETITORS.md</code>.</p>
       <div class="tbl-wrap">
         <table class="tbl">
-          <caption>Sourced comparison across OT network monitors, Level-0 electrical monitors, cellular alarm dialers, and HydroWitness.</caption>
+          <caption>Sourced comparison across OT network monitors, Level-0 electrical monitors, predictive vibration SaaS, cellular alarm dialers, and HydroWitness.</caption>
           <thead>
             <tr>
               <th scope="col">Dimension</th>
               <th scope="col" class="hl">HydroWitness (target)</th>
               <th scope="col">Network OT monitors (Dragos, Nozomi, Claroty)</th>
-              <th scope="col">Level-0 signal monitor (SIGA)</th>
+              <th scope="col">Level-0 &amp; predictive vibration (SIGA, Augury)</th>
               <th scope="col">Cellular alarm dialers (Sensaphone, RACO)</th>
             </tr>
           </thead>
@@ -279,21 +236,21 @@
               <td>Hardware / entry cost</td>
               <td class="hl">Node parts about $19–$40 (projected, no receipts yet) + any PC; target $199/node (untested)</td>
               <td>Quote needed (Dragos Community Defense waives software for eligible utilities; hardware not published)</td>
-              <td>Quote needed (industrial PC + DAQ)</td>
+              <td>Quote needed (SIGA industrial PC + DAQ; Augury enterprise SaaS subscription)</td>
               <td>$1,616.95 + $299.40/yr (Sensaphone); $2,495 (RACO)</td>
             </tr>
             <tr>
               <td>Control cabinet or network tap needed?</td>
-              <td class="hl">No — clamps onto the outside of the pump motor</td>
+              <td class="hl">No — clamps onto the outside of the pump motor (&lt;15 min target install)</td>
               <td>Yes — switch mirror port (SPAN) or network tap</td>
-              <td>Yes — electrical taps inside the control cabinet</td>
+              <td>SIGA: cabinet electrical taps; Augury: external sensor puck + cloud gateway</td>
               <td>Yes — wired into plant control signals</td>
             </tr>
             <tr>
               <td>Detects forged SCADA pump status?</td>
               <td class="hl">Yes in simulation (210/210 attack runs vs. 60/210 plain alarm panel)</td>
               <td>Not its purpose (watches network traffic, not physical pumps)</td>
-              <td>Likely yes (not tested by us)</td>
+              <td>SIGA: likely yes (not tested by us); Augury: mechanical wear only, no SCADA cross-check or hydraulic clock</td>
               <td>No — believes the wired/SCADA signal</td>
             </tr>
             <tr>
@@ -307,7 +264,7 @@
         </table>
       </div>
     </div>
-    <div class="cols" style="margin-top:38px">
+    <div class="cols" style="margin-top:40px">
       <div class="rv">
         <h3>What a small system can buy today</h3>
         <p>Cellular alarm dialers that are wired to the plant's own signals:</p>
@@ -336,7 +293,7 @@
       <p>By Static Head Labs.</p>
     </div>
     <div>
-      <p class="foot-disclaimer"><b>HydroWitness is a student prototype.</b> It is not a certified safety system and does not replace your operating procedures. It only reads data: it never sends a command to a plant.</p>
+      <p><b>HydroWitness is a student prototype.</b> It is not a certified safety system and does not replace your operating procedures. It only reads data: it never sends a command to a plant.</p>
       <div class="cols2">
         <div>
           <h3>Pages</h3>

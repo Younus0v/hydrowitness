@@ -4,22 +4,80 @@ scripts: assets/replay-logic.js, assets/replay.js
 ---
 <section class="hero">
   <div class="wrap">
-    <div class="seq">
-      <p class="eyebrow-pill"><span class="dot" aria-hidden="true"></span>Read-only cyber-physical second opinion · Open source</p>
-      <h1>When the screen lies, the pipes still tell the truth.</h1>
-      <p class="lede">HydroWitness is a read-only second opinion for small water systems: a small box on the pump tells the operator when the screen and the pump disagree, and a clock shows how many minutes of pressure are left.</p>
-      <div class="cta">
-        <a class="btn primary" href="#demo">Watch a drill</a>
-        <a class="btn ghost" href="demo.html">Try the real dashboard</a>
-        <a class="btn ghost" href="technology.html#results">Inspect evidence</a>
+    <div class="hero-grid">
+      <div class="seq">
+        <p class="kicker">Read-only water cybersecurity</p>
+        <h1>When the screen lies, the pipes still tell the truth.</h1>
+        <p class="lede">HydroWitness is a read-only second opinion for small water systems. A clamp-on box on the pump motor tells the operator when the screen and the pump disagree, and a hydraulic clock shows how many minutes of pressure are left.</p>
+        <div class="cta">
+          <a class="btn primary" href="#demo">Watch a drill</a>
+          <a class="btn subtle" href="demo.html">Try the real dashboard →</a>
+        </div>
       </div>
-      <p class="status-note"><strong>Prototype status:</strong> software built and tested on a simulated plant; first hardware prototype booted on a real board; real-pump test is next. <a href="technology.html#how-sure">See exactly what we have and have not shown.</a></p>
-      <div class="hero-kpis" aria-label="Headline simulation metrics">
-        {{HERO_KPIS}}
+      <figure class="hero-visual seq">
+        <div class="hero-device">
+          <img src="assets/img/node-cad.webp" width="1120" height="800" alt="3D CAD enclosure concept of the HydroWitness Witness Node: a compact matte-charcoal housing with a recessed hose-clamp channel, teal front badge, and top button and status lights.">
+        </div>
+        <figcaption>Witness Node v3 CAD enclosure concept · clamps outside the pump motor without touching SCADA.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="strip" aria-label="Facts from our saved results">
+  <div class="wrap">
+    <p class="strip-label">Saved results</p>
+    <div class="marquee">
+      <div class="track">
+        <span>{{RIGOR_FALSE_SHORT}}</span>
+        <span>Frozen screen: red in 95 seconds</span>
+        <span>Never sends a command to the plant</span>
+        <span>Clock checked on 310 randomized EPANET systems</span>
+        <span>No pressure sensor to buy</span>
+        <span>Replayed data: red in 50 seconds</span>
+        <span>Alerts only to a private channel</span>
       </div>
     </div>
+  </div>
+</section>
 
-    <div class="demo" id="demo">
+<section class="sec">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kicker">The problem</p>
+      <h2>A small system runs on one screen and a few people.</h2>
+      <p>Across more than 148,000 U.S. public water systems — including roughly {{FIN_CWS}} community water systems serving about 328 million people year-round (EPA SDWIS) — over 81% serve 3,300 or fewer residents with one or two operators and a single SCADA screen. When that screen freezes, goes dark, or is forged, one independent pump-station monitor protects the entire town.</p>
+    </div>
+
+    <div class="big-stats rv">
+      <div class="big-stat"><b>148K+</b><span>U.S. public water systems</span></div>
+      <div class="big-stat"><b>81%</b><span>serve 3,300 or fewer residents</span></div>
+      <div class="big-stat"><b>Over 70%</b><span>failed EPA cyber checks</span></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat rv">
+        <b>3 real cases</b>
+        <p>In three real cases the control system was reached and pumps, a tank or alarms were affected. <strong>Aliquippa, Pennsylvania (November 2023):</strong> a controller at a pump station was disabled, and the authority went to manual operation and reported no known risk to drinking water (<a href="https://waterworld.com/water-utility-management/article/14302077/aliquippa-pennsylvania-suffers-cyberattack-on-booster-station-plc">WaterWorld</a>). <strong>Muleshoe, Texas (January 2024):</strong> a tank overflowed after what the city manager called "a software hack" (<a href="https://govtech.com/security/overflowing-water-tank-linked-to-russian-cyber-attack">GovTech</a>). <strong>Two small Colorado utilities (August 2026):</strong> attackers "changed equipment settings, disabled remote access and alarms, and altered pumping cycles", with brief disruptions and no effect on water service (<a href="https://www.securityweek.com/colorado-water-utilities-hit-by-cyberattacks-targeting-ot-systems/">SecurityWeek</a>).</p>
+      </div>
+      <div class="stat rv">
+        <b>Over 70%</b>
+        <p>of the water systems the EPA had surveyed since September 2023 failed to meet certain security standards, it said in May 2024. Many rural operators lack the money and staff to harden their systems (<a href="https://nextgov.com/cybersecurity/2024/05/more-70-surveyed-water-systems-failed-meet-epa-cyber-standards/396727">Nextgov</a>).</p>
+      </div>
+    </div>
+    <p class="fine rv" style="margin-top:20px">What HydroWitness watches: pumps and tank levels. It does not watch water chemistry. The 2021 attack on the water plant in Oldsmar, Florida changed a chemical dose, which is outside what we monitor (<a href="https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply">WaterWorld</a>).</p>
+  </div>
+</section>
+
+<section class="sec alt" id="demo">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kicker">Live drill replay</p>
+      <h2>See how HydroWitness catches a lying screen.</h2>
+      <p>Software is built and tested on a simulated plant; the first hardware prototype has booted on a real board, and the real-pump test is next. <a href="technology.html#how-sure">See exactly what we have and have not shown.</a></p>
+    </div>
+
+    <div class="demo">
       <fieldset class="scen">
         <legend>Pick an attack</legend>
         <button type="button" data-scen="frozen" aria-pressed="true">Frozen screen</button>
@@ -30,13 +88,9 @@ scripts: assets/replay-logic.js, assets/replay.js
       <p class="timing" id="timing"></p>
 
       <div class="box">
-        <div class="box-head">
-          <span class="box-head-title"><span class="box-head-dot" aria-hidden="true"></span>Attack replay console · Demo Valley Water</span>
-          <span class="box-head-meta">10× speed · Saved 5-run medians</span>
-        </div>
         <div class="stage">
           <section class="pane" aria-labelledby="p1">
-            <h3 id="p1">What SCADA says<small>Operator control-room display</small></h3>
+            <h3 id="p1">What SCADA says<small>Operator control-room screen</small></h3>
             <div class="hmi" role="img" aria-label="A mock SCADA screen showing the tank level, Pump 2 running and communications OK">
               <div class="hmi-bar"><span>Demo Valley Water</span><span id="h-clock">14:02:00</span></div>
               <dl class="hmi-grid">
@@ -47,8 +101,8 @@ scripts: assets/replay-logic.js, assets/replay.js
                 <dt>Alarms</dt><dd>None</dd>
               </dl>
               <svg id="h-trend" viewBox="0 0 200 52" preserveAspectRatio="none" aria-hidden="true">
-                <line x1="0" y1="26" x2="200" y2="26" stroke="#9BA8A8" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="3 3"/>
-                <polyline id="h-line" class="trace" points="" style="stroke:#22323A"/>
+                <line x1="0" y1="26" x2="200" y2="26" stroke="#A4B0B8" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="3 3"/>
+                <polyline id="h-line" class="trace" points="" style="stroke:#1F2D38"/>
               </svg>
             </div>
             <p class="hmi-cap">Tank level, last 60 seconds. This is what the operator sees.</p>
@@ -62,7 +116,7 @@ scripts: assets/replay-logic.js, assets/replay.js
               <g id="grid"></g>
               <text class="lbl" x="4" y="14">Vibration</text>
               <text class="lbl" x="4" y="124">Sound</text>
-              <line id="atk" x1="0" y1="20" x2="0" y2="206" stroke="#08202B" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
+              <line id="atk" x1="0" y1="20" x2="0" y2="206" stroke="#0A1826" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
               <polyline id="tr-vib" class="trace" points="" clip-path="url(#reveal)"/>
               <polyline id="tr-snd" class="trace" points="" clip-path="url(#reveal)"/>
               <g id="marks"></g>
@@ -94,48 +148,10 @@ scripts: assets/replay-logic.js, assets/replay.js
   </div>
 </section>
 
-<section class="strip" aria-label="Facts from our saved results">
-  <div class="wrap">
-    <p class="strip-label">Saved results</p>
-    <div class="marquee">
-      <div class="track">
-        <span>{{RIGOR_FALSE_SHORT}}</span>
-        <span>Frozen screen: red in 95 seconds</span>
-        <span>Never sends a command to the plant</span>
-        <span>Clock checked on 310 randomized EPANET systems</span>
-        <span>No pressure sensor to buy</span>
-        <span>Replayed data: red in 50 seconds</span>
-        <span>Alerts only to a private channel</span>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section class="sec">
   <div class="wrap">
-    <div class="head rv">
-      <p class="eyebrow">Why small water towns are exposed</p>
-      <h2>A small system runs on one screen and a few people.</h2>
-      <p>Across more than 148,000 U.S. public water systems — including roughly {{FIN_CWS}} community water systems serving about 328 million people year-round (EPA SDWIS) — over 81% serve 3,300 or fewer residents with one or two operators and a single SCADA screen. One pump-station monitor protects an entire town when that screen freezes, goes dark, or is tampered with.</p>
-    </div>
-    <div class="stats">
-      <div class="stat rv">
-        <b>3 real cases</b>
-        <p>In three real cases the control system was reached and pumps, a tank or alarms were affected. <strong>Aliquippa, Pennsylvania (November 2023):</strong> a controller at a pump station was disabled, and the authority went to manual operation and reported no known risk to drinking water (<a href="https://waterworld.com/water-utility-management/article/14302077/aliquippa-pennsylvania-suffers-cyberattack-on-booster-station-plc">WaterWorld</a>). <strong>Muleshoe, Texas (January 2024):</strong> a tank overflowed after what the city manager called "a software hack" (<a href="https://govtech.com/security/overflowing-water-tank-linked-to-russian-cyber-attack">GovTech</a>). <strong>Two small Colorado utilities (August 2026):</strong> attackers "changed equipment settings, disabled remote access and alarms, and altered pumping cycles", with brief disruptions and no effect on water service (<a href="https://www.securityweek.com/colorado-water-utilities-hit-by-cyberattacks-targeting-ot-systems/">SecurityWeek</a>).</p>
-      </div>
-      <div class="stat rv">
-        <b>Over 70%</b>
-        <p>of the water systems the EPA had surveyed since September 2023 failed to meet certain security standards, it said in May 2024. Many rural operators lack the money and staff to harden their systems (<a href="https://nextgov.com/cybersecurity/2024/05/more-70-surveyed-water-systems-failed-meet-epa-cyber-standards/396727">Nextgov</a>).</p>
-      </div>
-    </div>
-    <p class="fine rv" style="margin-top:20px">What HydroWitness watches: pumps and tank levels. It does not watch water chemistry. The 2021 attack on the water plant in Oldsmar, Florida changed a chemical dose, which is outside what we monitor (<a href="https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply">WaterWorld</a>).</p>
-  </div>
-</section>
-
-<section class="sec band">
-  <div class="wrap">
-    <div class="head rv">
-      <p class="eyebrow">Strict read-only pipeline</p>
+    <div class="head center rv">
+      <p class="kicker">The HydroWitness process</p>
       <h2>Four steps. None of them can touch the plant.</h2>
       <p>HydroWitness only reads. It never sends a command to a pump, valve or controller, so adding it can't make the plant less safe.</p>
     </div>
@@ -153,19 +169,13 @@ scripts: assets/replay-logic.js, assets/replay.js
     <div class="night rv">
       <div class="two">
         <div>
-          <p class="eyebrow">Hydraulic time-to-trouble clock</p>
+          <p class="kicker">Time-to-Trouble clock</p>
           <h2>A clock that still runs when SCADA doesn't.</h2>
           <p>From the tank level and a physical model, HydroWitness estimates how many minutes until pressure at the system's critical point falls below 20 psi. The worst case assumes peak demand and gives no credit for water coming in until a witness shows it moving.</p>
-          <div class="cta"><a class="btn on-night" href="how-it-works.html">See how it works</a><a class="btn on-night-ghost" href="demo.html">Open live demo</a></div>
+          <div class="cta"><a class="btn on-night" href="how-it-works.html">See how it works</a><a class="btn on-night-ghost" href="demo.html">Try the demo</a></div>
         </div>
         <figure class="fig" style="margin:0">
-          <div class="screen-frame">
-            <div class="screen-bar">
-              <span class="screen-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span>hydrowitness · local operator console</span>
-            </div>
-            <img src="assets/img/dash_red.webp" width="1290" height="1140" alt="The HydroWitness dashboard during the frozen-screen drill: a red banner reading Do not trust the screen, and a clock showing a worst case of 14 hours 10 minutes until the farthest customer falls below 20 psi.">
-          </div>
+          <img src="assets/img/dash_red.webp" width="1290" height="1140" alt="The HydroWitness dashboard during the frozen-screen drill: a red banner reading Do not trust the screen, and a clock showing a worst case of 14 hours 10 minutes until the farthest customer falls below 20 psi.">
         </figure>
       </div>
     </div>
@@ -174,15 +184,14 @@ scripts: assets/replay-logic.js, assets/replay.js
 
 <section class="sec tight">
   <div class="wrap">
-    <div class="night rv">
-      <div class="head" style="margin-bottom:24px">
-        <p class="eyebrow">Operator &amp; reviewer feedback</p>
+    <div class="night rv" style="text-align:center">
+      <div class="head center" style="margin-bottom:24px">
         <h2>Run a small water system?</h2>
-        <p style="color:var(--on-night)">Tell us how you would use this, and what would stop you. We are students and would rather learn from an operator than guess.</p>
+        <p>Tell us how you would use this, and what would stop you. We are students and would rather learn from an operator than guess.</p>
       </div>
-      <div class="cta">
+      <div class="cta" style="justify-content:center">
         <a class="btn on-night" href="contact.html">Contact us</a>
-        <a class="btn on-night-ghost" href="demo.html">Try the demo</a>
+        <a class="btn on-night-ghost" href="technology.html#results">Inspect evidence</a>
       </div>
     </div>
   </div>
