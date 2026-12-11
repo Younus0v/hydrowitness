@@ -67,7 +67,7 @@ Intervals are exact 95% intervals from `results/statistics.md`. They cover sampl
 |---|---|---|---|---|
 | E1 | Cyberattacks on small water systems are real | Aliquippa (Nov 2023), Muleshoe (Jan 2024), Colorado (Aug 2026), Oldsmar (2021); EPA's May 2024 alert: over 70% of systems inspected since Sept 2023 in violation of basic requirements. `docs/RESEARCH_BASIS.md` | Sourced | That HydroWitness would have helped in any of them |
 | E2 | Smallest systems have no legal push to assess cyber risk | AWIA §2013 applies above 3,300 people | Sourced | |
-| E3 | Operators want this | First external hydraulic review received Dec 11, 2026 from an anonymous Water Distribution Systems Analysis Subject Matter Expert (`docs/industry/EXTERNAL_REVIEWS.md`); **0 operator interviews, survey responses, or utility letters exist yet** (28 outreach emails delivered Dec 10–11) | **Not tested** (operator demand); hydraulic clock externally reviewed | `docs/industry/OUTREACH_LOG.csv` tracks live outreach |
+| E3 | Operators want this | First external hydraulic review received Dec 11, 2026 from an anonymous Water Distribution Systems Analysis Subject Matter Expert (`docs/industry/EXTERNAL_REVIEWS.md`); **0 operator interviews, survey responses, or utility letters exist yet** (42 outreach emails delivered Dec 10–11) | **Not tested** (operator demand); hydraulic clock externally reviewed | `docs/industry/OUTREACH_LOG.csv` tracks live outreach |
 | E4 | A utility will pilot it | None has agreed | **Not tested** | |
 | E5 | Prices and market size | Internal projections | **Not tested.** Say "plan", never "result" | |
 
