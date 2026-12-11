@@ -284,10 +284,37 @@ main > .sec:last-child{padding-bottom:clamp(36px,5vw,64px)}
 @media (max-width:560px){.foot .cols2{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- team page ---------- */
+.eyebrow{margin:0 0 12px;color:var(--brand);font:700 .8rem/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.eyebrow-sm{display:block;margin:0 0 4px;color:var(--brand);font:700 .74rem/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase}
 .team-hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(24px,5vw,64px);align-items:center}
 .logo-card{margin:0;overflow:hidden;border-radius:var(--r-lg);background:#000106;box-shadow:var(--shadow)}
 .logo-card img{display:block;width:100%;height:auto}
 @media (max-width:860px){.team-hero{grid-template-columns:minmax(0,1fr)}.logo-card{max-width:340px}}
+
+.founders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0}
+@media (max-width:840px){.founders{grid-template-columns:minmax(0,1fr)}}
+.founder-card{display:flex;flex-direction:column;gap:22px;padding:30px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--white);box-shadow:var(--shadow);transition:border-color .25s var(--ease),box-shadow .25s var(--ease)}
+.founder-card:hover{border-color:rgba(11,95,208,.4);box-shadow:0 22px 46px -26px rgba(11,37,48,.22)}
+.portrait-wrap{position:relative;width:min(228px,calc(100% - 14px));margin:4px 0 10px}
+.portrait-wrap::after{content:"";position:absolute;inset:0;transform:translate(10px,10px);border:2px solid var(--brand);border-radius:18px;pointer-events:none;transition:transform .3s var(--ease)}
+.founder-card:hover .portrait-wrap::after{transform:translate(13px,13px)}
+.portrait-frame{position:relative;z-index:1;padding:7px;border:1.5px solid var(--line);border-radius:18px;background:var(--white);box-shadow:0 14px 30px -18px rgba(11,37,48,.3)}
+.portrait-frame img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:center top;border-radius:12px}
+.portrait-monogram{display:grid;place-items:center;width:100%;aspect-ratio:1/1;border-radius:12px;background:linear-gradient(145deg,var(--night) 0%,#0E2E42 58%,#0B4C8C 100%)}
+.portrait-monogram svg{width:82%;height:82%}
+.founder-body{display:flex;flex-direction:column;flex:1}
+.role-pill{display:inline-flex;align-self:flex-start;margin:0 0 10px;padding:5px 11px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font:700 .76rem/1.1 var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.founder-body h3{margin:0 0 4px;font-size:1.5rem;letter-spacing:-.02em;color:var(--ink)}
+.founder-meta{margin:0 0 14px;font:600 .9rem/1.4 var(--mono);color:var(--muted)}
+.founder-bio{margin:0 0 18px;font-size:.98rem;line-height:1.62;color:var(--body);flex:1}
+.role-tags{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none}
+.role-tags li{padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--mist);color:var(--ink);font:600 .8rem/1.1 var(--sans)}
+
+.coach-card{display:flex;align-items:center;gap:22px;margin-top:26px;padding:24px 28px;border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:var(--r-lg);background:var(--white);box-shadow:var(--shadow)}
+.coach-badge{flex:none;display:grid;place-items:center;width:58px;height:58px;border:1.5px solid var(--brand);border-radius:14px;background:var(--brand-soft);color:var(--brand);font:800 1.15rem/1 var(--sans);letter-spacing:-.02em}
+.coach-info h3{margin:0 0 4px;font-size:1.22rem;color:var(--ink)}
+.coach-info p{margin:0;font-size:.96rem;line-height:1.55;color:var(--body)}
+@media (max-width:600px){.coach-card{flex-direction:column;align-items:flex-start;gap:14px;padding:22px}}
 
 /* ---------- metrics strip, walkthrough, callout, protocol deep-dive ---------- */
 .metrics-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:var(--r-lg);background:var(--night);color:var(--on-night);overflow:hidden;box-shadow:var(--shadow)}

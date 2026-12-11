@@ -92,9 +92,11 @@ TEAM_EMAIL = "hydrowitness@gmail.com"      # the team's public address, chosen b
 
 def test_no_personal_details_on_any_page():
     low = ALL.lower().replace(TEAM_EMAIL, "").replace(REPO.lower(), "")     # the public repository's address is the one allowed trace
-    assert "gmail" not in low and "dagoo" not in low       # no other address, no computer or account names
-    assert "younus" not in low                             # no names at all: the Team page lists roles only
-    assert HTML["team"].count('<li class="rv"><b>') == 3 and "Three jobs" in HTML["team"]
+    assert "gmail" not in low and "dagoo" not in low       # no personal email addresses, no computer or account names
+    assert "karibayev_k" not in low and "krg.nis.edu.kz" not in low and "+966" not in low and "+770" not in low and "+787" not in low
+    assert "Younus Abdulkadir" in HTML["team"] and "Arnat Dauletuly" in HTML["team"] and "Kaiyrzhan Karibayev" in HTML["team"]
+    assert "assets/img/team-younus.webp" in HTML["team"]
+    assert HTML["team"].count('class="founder-card rv"') == 2
     assert "Design and communications" not in HTML["team"]
     # the Contact page uses the real team address, shown as text and as a link, with no placeholder left
     assert f'href="mailto:{TEAM_EMAIL}">{TEAM_EMAIL}</a>' in HTML["contact"] and "example" not in HTML["contact"]
