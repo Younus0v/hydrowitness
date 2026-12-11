@@ -15,7 +15,7 @@
 <meta name="twitter:title" content="Demo · HydroWitness">
 <meta name="twitter:description" content="The real HydroWitness dashboard, running in your browser. Pick an attack drill and watch the trust light, the clock and the evidence log respond.">
 <meta name="twitter:image" content="https://hydrowitness.vercel.app/assets/img/dash_red.webp">
-<meta name="theme-color" content="#F2F7F6">
+<meta name="theme-color" content="#F3F7F8">
 <link rel="icon" href="assets/img/favicon-64.png" type="image/png" sizes="64x64">
 <link rel="preload" href="assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/manrope-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -50,12 +50,13 @@
 <main id="main">
 <section class="page-head">
   <div class="wrap seq">
+    <p class="eyebrow">Interactive browser sandbox · 7 attack drills</p>
     <h1>The real dashboard, in your browser.</h1>
     <p class="lede">This is the same page the software serves, driven by recordings of the real engines running each drill on a simulated plant. Pick an attack, press play on the drill, and watch the trust light, the clock and the log respond.</p>
   </div>
 </section>
 
-<section class="sec tight">
+<section class="sec">
   <div class="wrap">
     <fieldset class="chips" id="chips">
       <legend>Pick a drill</legend>
@@ -91,15 +92,17 @@
   </div>
 </section>
 
-<section class="sec tight">
+<section class="sec band">
   <div class="wrap cols">
     <div class="prose rv">
+      <p class="eyebrow">Transparency</p>
       <h2>What is real, and what is recorded.</h2>
       <p>Each recording is the sequence of answers the real server gave while the real drill engine played one scenario against the simulated plant, one frame every five simulated seconds, for twelve simulated minutes.</p>
       <p>It is one run, and its amber and red times are the same as the five-run medians on the <a href="technology.html#results">Technology page</a>. Other runs can differ by a few seconds. The plant and the Witness Nodes are simulated.</p>
       <p>Under the trust light, the demo adds one view that the real software does not have: the same moment four ways. What the plant's screen claims, what the witnesses report, what HydroWitness concludes, and what the simulation says was really happening. The first three are exactly what the real software saw and said. The fourth exists only in a simulation. A real plant gives no such column, and HydroWitness never sees it. We compare it with a plain alarm panel <a href="technology.html#alarm-panel">on the Technology page</a>.</p>
     </div>
     <div class="prose rv">
+      <p class="eyebrow">Run locally</p>
       <h2>What works here, and what needs the download.</h2>
       <p>Right here in your browser you can enter operator pump, tank, or gauge readings (try confirming Pump 2 stopped during <i>Forged screen</i> to watch Amber escalate to Red), check off Lockout Playbook steps, acknowledge alerts, and verify the growing SHA-256 hash chain. All sandbox actions stay in browser memory and never leave your device.</p>
       <p>Injecting arbitrary new faults into the live plant simulation or connecting a real Witness Node needs the downloadable version, which runs locally on your own computer with zero cloud dependency.</p>
@@ -117,7 +120,7 @@
       <p>By Static Head Labs.</p>
     </div>
     <div>
-      <p><b>HydroWitness is a student prototype.</b> It is not a certified safety system and does not replace your operating procedures. It only reads data: it never sends a command to a plant.</p>
+      <p class="foot-disclaimer"><b>HydroWitness is a student prototype.</b> It is not a certified safety system and does not replace your operating procedures. It only reads data: it never sends a command to a plant.</p>
       <div class="cols2">
         <div>
           <h3>Pages</h3>
@@ -153,7 +156,7 @@
           </ul>
         </div>
       </div>
-      <p>Type: Manrope and IBM Plex Mono, under the SIL Open Font License. This site sets no cookies and loads nothing from other sites.</p>
+      <p class="foot-meta">Type: Manrope and IBM Plex Mono, under the SIL Open Font License. This site sets no cookies and loads nothing from other sites.</p>
     </div>
   </div>
 </footer>

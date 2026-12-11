@@ -15,7 +15,7 @@
 <meta name="twitter:title" content="Contact us · HydroWitness">
 <meta name="twitter:description" content="Run a small water system? Tell Static Head Labs how you would use HydroWitness and what would stop you.">
 <meta name="twitter:image" content="https://hydrowitness.vercel.app/assets/img/dash_red.webp">
-<meta name="theme-color" content="#F2F7F6">
+<meta name="theme-color" content="#F3F7F8">
 <link rel="icon" href="assets/img/favicon-64.png" type="image/png" sizes="64x64">
 <link rel="preload" href="assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/manrope-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -50,24 +50,41 @@
 <main id="main">
 <section class="page-head">
   <div class="wrap seq">
+    <p class="eyebrow">Static Head Labs · Operator &amp; reviewer contact</p>
     <h1>Run a small water system?</h1>
     <p class="lede">Tell us how you would use this, and what would stop you. We are students and would rather learn from an operator than guess.</p>
-    <div class="cta"><a class="btn primary" id="mail" href="mailto:hydrowitness@gmail.com">hydrowitness@gmail.com</a></div>
+    <div class="cta">
+      <a class="btn primary" id="mail" href="mailto:hydrowitness@gmail.com">hydrowitness@gmail.com</a>
+      <button class="btn ghost copy-btn" type="button" data-copy="hydrowitness@gmail.com">Copy address</button>
+    </div>
     <!-- EDIT: the address comes from EMAIL in tools/build_site.py. -->
   </div>
 </section>
 
-<section class="sec tight">
+<section class="sec">
   <div class="wrap">
     <div class="head rv">
+      <p class="eyebrow">How you can help</p>
       <h2>What helps most.</h2>
     </div>
     <div class="cards">
-      <div class="card rv"><h3>Operators and managers</h3><p>Tell us how your system is monitored today, who is on call, and what you would do if the screen froze at 2 a.m.</p></div>
-      <div class="card rv"><h3>Water-sector and security people</h3><p>Tell us where the idea is weak. A careful forgery only turns red with a person's reading, and we would like to hear how you would close that.</p></div>
-      <div class="card rv"><h3>Mentors and judges</h3><p><a href="https://github.com/Younus0v/hydrowitness/archive/refs/heads/main.zip">Download the software</a>, read the <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/evaluation.md">saved test results</a>, or ask for a walk through the drills.</p></div>
+      <div class="card rv">
+        <span class="ico-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></span>
+        <h3>Operators and managers</h3>
+        <p>Tell us how your system is monitored today, who is on call, and what you would do if the screen froze at 2 a.m.</p>
+      </div>
+      <div class="card rv">
+        <span class="ico-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <h3>Water-sector and security people</h3>
+        <p>Tell us where the idea is weak. A careful forgery only turns red with a person's reading, and we would like to hear how you would close that.</p>
+      </div>
+      <div class="card rv">
+        <span class="ico-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+        <h3>Mentors and judges</h3>
+        <p><a href="https://github.com/Younus0v/hydrowitness/archive/refs/heads/main.zip">Download the software</a>, read the <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/evaluation.md">saved test results</a>, or ask for a walk through the drills.</p>
+      </div>
     </div>
-    <p class="fine rv">Please don't send passwords, access details or anything that identifies a real plant's security setup. We don't need them, and HydroWitness never asks for write access to anything.</p>
+    <p class="fine rv" style="margin-top:24px">Please don't send passwords, access details or anything that identifies a real plant's security setup. We don't need them, and HydroWitness never asks for write access to anything.</p>
   </div>
 </section>
 </main>
@@ -80,7 +97,7 @@
       <p>By Static Head Labs.</p>
     </div>
     <div>
-      <p><b>HydroWitness is a student prototype.</b> It is not a certified safety system and does not replace your operating procedures. It only reads data: it never sends a command to a plant.</p>
+      <p class="foot-disclaimer"><b>HydroWitness is a student prototype.</b> It is not a certified safety system and does not replace your operating procedures. It only reads data: it never sends a command to a plant.</p>
       <div class="cols2">
         <div>
           <h3>Pages</h3>
@@ -116,7 +133,7 @@
           </ul>
         </div>
       </div>
-      <p>Type: Manrope and IBM Plex Mono, under the SIL Open Font License. This site sets no cookies and loads nothing from other sites.</p>
+      <p class="foot-meta">Type: Manrope and IBM Plex Mono, under the SIL Open Font License. This site sets no cookies and loads nothing from other sites.</p>
     </div>
   </div>
 </footer>

@@ -15,7 +15,7 @@
 <meta name="twitter:title" content="HydroWitness: when the screen lies, the pipes still tell the truth">
 <meta name="twitter:description" content="A read-only second opinion for small water systems. A small box on the pump tells the operator when the screen and the pump disagree, and a clock shows how many minutes of pressure are left.">
 <meta name="twitter:image" content="https://hydrowitness.vercel.app/assets/img/dash_red.webp">
-<meta name="theme-color" content="#F2F7F6">
+<meta name="theme-color" content="#F3F7F8">
 <link rel="icon" href="assets/img/favicon-64.png" type="image/png" sizes="64x64">
 <link rel="preload" href="assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/manrope-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -51,13 +51,21 @@
 <section class="hero">
   <div class="wrap">
     <div class="seq">
+      <p class="eyebrow-pill"><span class="dot" aria-hidden="true"></span>Read-only cyber-physical second opinion · Open source</p>
       <h1>When the screen lies, the pipes still tell the truth.</h1>
       <p class="lede">HydroWitness is a read-only second opinion for small water systems: a small box on the pump tells the operator when the screen and the pump disagree, and a clock shows how many minutes of pressure are left.</p>
       <div class="cta">
         <a class="btn primary" href="#demo">Watch a drill</a>
         <a class="btn ghost" href="demo.html">Try the real dashboard</a>
+        <a class="btn ghost" href="technology.html#results">Inspect evidence</a>
       </div>
-      <p class="fine">Status: the software is built and tested on a simulated plant. The first hardware prototype has booted on a real board, and the real-pump test is next. <a href="technology.html#how-sure">See exactly what we have and have not shown.</a></p>
+      <p class="status-note"><strong>Prototype status:</strong> software built and tested on a simulated plant; first hardware prototype booted on a real board; real-pump test is next. <a href="technology.html#how-sure">See exactly what we have and have not shown.</a></p>
+      <div class="hero-kpis" aria-label="Headline simulation metrics">
+        <div class="hkpi"><b>0 / 446</b><span>false alarms across simulated healthy site-days</span></div>
+      <div class="hkpi"><b>210 / 210</b><span>simulated attacks warned (no operator needed)</span></div>
+      <div class="hkpi"><b>310</b><span>randomized EPANET networks verified</span></div>
+      <div class="hkpi"><b>7 / 7</b><span>held-out BATADAL attacks w/ alarm panel</span></div>
+      </div>
     </div>
 
     <div class="demo" id="demo">
@@ -71,9 +79,13 @@
       <p class="timing" id="timing"></p>
 
       <div class="box">
+        <div class="box-head">
+          <span class="box-head-title"><span class="box-head-dot" aria-hidden="true"></span>Attack replay console · Demo Valley Water</span>
+          <span class="box-head-meta">10× speed · Saved 5-run medians</span>
+        </div>
         <div class="stage">
           <section class="pane" aria-labelledby="p1">
-            <h3 id="p1">What SCADA says</h3>
+            <h3 id="p1">What SCADA says<small>Operator control-room display</small></h3>
             <div class="hmi" role="img" aria-label="A mock SCADA screen showing the tank level, Pump 2 running and communications OK">
               <div class="hmi-bar"><span>Demo Valley Water</span><span id="h-clock">14:02:00</span></div>
               <dl class="hmi-grid">
@@ -84,8 +96,8 @@
                 <dt>Alarms</dt><dd>None</dd>
               </dl>
               <svg id="h-trend" viewBox="0 0 200 52" preserveAspectRatio="none" aria-hidden="true">
-                <line x1="0" y1="26" x2="200" y2="26" stroke="#9FABAA" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="3 3"/>
-                <polyline id="h-line" class="trace" points="" style="stroke:#26363D"/>
+                <line x1="0" y1="26" x2="200" y2="26" stroke="#9BA8A8" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="3 3"/>
+                <polyline id="h-line" class="trace" points="" style="stroke:#22323A"/>
               </svg>
             </div>
             <p class="hmi-cap">Tank level, last 60 seconds. This is what the operator sees.</p>
@@ -99,7 +111,7 @@
               <g id="grid"></g>
               <text class="lbl" x="4" y="14">Vibration</text>
               <text class="lbl" x="4" y="124">Sound</text>
-              <line id="atk" x1="0" y1="20" x2="0" y2="206" stroke="#0B2530" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
+              <line id="atk" x1="0" y1="20" x2="0" y2="206" stroke="#08202B" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
               <polyline id="tr-vib" class="trace" points="" clip-path="url(#reveal)"/>
               <polyline id="tr-snd" class="trace" points="" clip-path="url(#reveal)"/>
               <g id="marks"></g>
@@ -133,7 +145,7 @@
 
 <section class="strip" aria-label="Facts from our saved results">
   <div class="wrap">
-    <p class="strip-label">From our saved results</p>
+    <p class="strip-label">Saved results</p>
     <div class="marquee">
       <div class="track">
         <span>0 false alarms in 446 simulated healthy site-days</span>
@@ -151,6 +163,7 @@
 <section class="sec">
   <div class="wrap">
     <div class="head rv">
+      <p class="eyebrow">Why small water towns are exposed</p>
       <h2>A small system runs on one screen and a few people.</h2>
       <p>Across more than 148,000 U.S. public water systems — including roughly 51,000 community water systems serving about 328 million people year-round (EPA SDWIS) — over 81% serve 3,300 or fewer residents with one or two operators and a single SCADA screen. One pump-station monitor protects an entire town when that screen freezes, goes dark, or is tampered with.</p>
     </div>
@@ -168,17 +181,18 @@
   </div>
 </section>
 
-<section class="sec tight">
+<section class="sec band">
   <div class="wrap">
     <div class="head rv">
+      <p class="eyebrow">Strict read-only pipeline</p>
       <h2>Four steps. None of them can touch the plant.</h2>
       <p>HydroWitness only reads. It never sends a command to a pump, valve or controller, so adding it can't make the plant less safe.</p>
     </div>
     <ol class="steps">
-      <li class="step rv"><span class="n" aria-hidden="true">1</span><h3>Read</h3><p>What the plant says (SCADA), what people say (operator readings and customer calls), and what the equipment does (the Witness Node).</p></li>
-      <li class="step rv"><span class="n" aria-hidden="true">2</span><h3>Compare</h3><p>Seven consistency rules check whether the stories agree. A frozen value, a replayed pattern, or a pump that sounds stopped while the screen says it runs all count.</p></li>
-      <li class="step rv"><span class="n" aria-hidden="true">3</span><h3>Decide</h3><p>Green, amber or red, with the reasons in plain words. Once it turns red it stays red until a person clears it.</p></li>
-      <li class="step rv"><span class="n" aria-hidden="true">4</span><h3>Act</h3><p>A Lockout Playbook walks the operator through what to do next, alerts go to a private channel, and every step goes into a tamper-evident log.</p></li>
+      <li class="step rv"><span class="n" aria-hidden="true">01</span><h3>Read</h3><p>What the plant says (SCADA), what people say (operator readings and customer calls), and what the equipment does (the Witness Node).</p></li>
+      <li class="step rv"><span class="n" aria-hidden="true">02</span><h3>Compare</h3><p>Seven consistency rules check whether the stories agree. A frozen value, a replayed pattern, or a pump that sounds stopped while the screen says it runs all count.</p></li>
+      <li class="step rv"><span class="n" aria-hidden="true">03</span><h3>Decide</h3><p>Green, amber or red, with the reasons in plain words. Once it turns red it stays red until a person clears it.</p></li>
+      <li class="step rv"><span class="n" aria-hidden="true">04</span><h3>Act</h3><p>A Lockout Playbook walks the operator through what to do next, alerts go to a private channel, and every step goes into a tamper-evident log.</p></li>
     </ol>
   </div>
 </section>
@@ -188,12 +202,19 @@
     <div class="night rv">
       <div class="two">
         <div>
+          <p class="eyebrow">Hydraulic time-to-trouble clock</p>
           <h2>A clock that still runs when SCADA doesn't.</h2>
           <p>From the tank level and a physical model, HydroWitness estimates how many minutes until pressure at the system's critical point falls below 20 psi. The worst case assumes peak demand and gives no credit for water coming in until a witness shows it moving.</p>
-          <div class="cta"><a class="btn on-night" href="how-it-works.html">See how it works</a></div>
+          <div class="cta"><a class="btn on-night" href="how-it-works.html">See how it works</a><a class="btn on-night-ghost" href="demo.html">Open live demo</a></div>
         </div>
         <figure class="fig" style="margin:0">
-          <img src="assets/img/dash_red.webp" width="1290" height="1140" alt="The HydroWitness dashboard during the frozen-screen drill: a red banner reading Do not trust the screen, and a clock showing a worst case of 14 hours 10 minutes until the farthest customer falls below 20 psi.">
+          <div class="screen-frame">
+            <div class="screen-bar">
+              <span class="screen-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>hydrowitness · local operator console</span>
+            </div>
+            <img src="assets/img/dash_red.webp" width="1290" height="1140" alt="The HydroWitness dashboard during the frozen-screen drill: a red banner reading Do not trust the screen, and a clock showing a worst case of 14 hours 10 minutes until the farthest customer falls below 20 psi.">
+          </div>
         </figure>
       </div>
     </div>
@@ -204,12 +225,13 @@
   <div class="wrap">
     <div class="night rv">
       <div class="head" style="margin-bottom:24px">
+        <p class="eyebrow">Operator &amp; reviewer feedback</p>
         <h2>Run a small water system?</h2>
         <p style="color:var(--on-night)">Tell us how you would use this, and what would stop you. We are students and would rather learn from an operator than guess.</p>
       </div>
       <div class="cta">
         <a class="btn on-night" href="contact.html">Contact us</a>
-        <a class="btn on-night" href="demo.html">Try the demo</a>
+        <a class="btn on-night-ghost" href="demo.html">Try the demo</a>
       </div>
     </div>
   </div>
@@ -224,7 +246,7 @@
       <p>By Static Head Labs.</p>
     </div>
     <div>
-      <p><b>HydroWitness is a student prototype.</b> It is not a certified safety system and does not replace your operating procedures. It only reads data: it never sends a command to a plant.</p>
+      <p class="foot-disclaimer"><b>HydroWitness is a student prototype.</b> It is not a certified safety system and does not replace your operating procedures. It only reads data: it never sends a command to a plant.</p>
       <div class="cols2">
         <div>
           <h3>Pages</h3>
@@ -260,7 +282,7 @@
           </ul>
         </div>
       </div>
-      <p>Type: Manrope and IBM Plex Mono, under the SIL Open Font License. This site sets no cookies and loads nothing from other sites.</p>
+      <p class="foot-meta">Type: Manrope and IBM Plex Mono, under the SIL Open Font License. This site sets no cookies and loads nothing from other sites.</p>
     </div>
   </div>
 </footer>

@@ -3,35 +3,53 @@ description: Read-only by design. How the clock, the seven consistency rules and
 ---
 <section class="page-head">
   <div class="wrap seq">
+    <p class="eyebrow">Technical specification &amp; reproducible evidence</p>
     <h1>The technology, and its limits.</h1>
     <p class="lede">Read-only by design, built from cheap parts, and tested on a simulated plant. Below is how it works inside, then what we tested.</p>
+    <nav class="subnav" aria-label="On this page">
+      <a href="#architecture">Architecture</a>
+      <a href="#rules">7 rules &amp; weights</a>
+      <a href="#security-controls">Security</a>
+      <a href="#hardware">Hardware</a>
+      <a href="#results">Drills</a>
+      <a href="#alarm-panel">vs. Alarm panel</a>
+      <a href="#batadal">BATADAL</a>
+      <a href="#how-sure">Confidence &amp; limits</a>
+    </nav>
   </div>
 </section>
 
-<section class="sec tight">
+<section class="sec" id="architecture">
   <div class="wrap">
     <div class="head rv">
+      <p class="eyebrow">01 · Unidirectional data boundary</p>
       <h2>Data flows one way: into HydroWitness.</h2>
       <p>SCADA values reach the server through a documented read-only interface: a data call, a spreadsheet import, or readings typed in. Ready-made readers for Modbus TCP, OPC UA and historian CSV files exist, and have been run only against simulated servers, never a real plant or SCADA product. Nothing in HydroWitness has a path back to a pump, valve or controller.</p>
     </div>
-    <div class="flow rv">
-      <div class="flow-col">
-        <h3>Reads</h3>
-        <div class="node">SCADA values<small>through a documented read-only interface</small></div>
-        <div class="node">Operator readings and customer calls<small>typed in on the dashboard</small></div>
-        <div class="node">The Witness Node<small>signed on / off reports</small></div>
+    <div class="flow-shell rv">
+      <div class="flow">
+        <div class="flow-col">
+          <h3><span class="stage-n">01</span>Reads</h3>
+          <div class="node">SCADA values<small>through a documented read-only interface</small></div>
+          <div class="node">Operator readings and customer calls<small>typed in on the dashboard</small></div>
+          <div class="node">The Witness Node<small>signed on / off reports</small></div>
+        </div>
+        <div class="flow-col">
+          <h3><span class="stage-n">02</span>Works out</h3>
+          <div class="node">Time-to-Trouble clock<small>minutes to 20 psi at the critical point</small></div>
+          <div class="node">Seven consistency rules<small>do the stories agree?</small></div>
+          <div class="node">Trust engine<small>green, amber or red, with reasons</small></div>
+        </div>
+        <div class="flow-col">
+          <h3><span class="stage-n">03</span>Shows and records</h3>
+          <div class="node">Dashboard and Lockout Playbook<small>what the operator sees, and what to do next</small></div>
+          <div class="node">Private alerts<small>self-hosted channel only</small></div>
+          <div class="node">Evidence log<small>hash-chained, tamper-evident</small></div>
+        </div>
       </div>
-      <div class="flow-col">
-        <h3>Works out</h3>
-        <div class="node">Time-to-Trouble clock<small>minutes to 20 psi at the critical point</small></div>
-        <div class="node">Seven consistency rules<small>do the stories agree?</small></div>
-        <div class="node">Trust engine<small>green, amber or red, with reasons</small></div>
-      </div>
-      <div class="flow-col">
-        <h3>Shows and records</h3>
-        <div class="node">Dashboard and Lockout Playbook<small>what the operator sees, and what to do next</small></div>
-        <div class="node">Private alerts<small>self-hosted channel only</small></div>
-        <div class="node">Evidence log<small>hash-chained, tamper-evident</small></div>
+      <div class="flow-foot">
+        <span>ONE-WAY BOUNDARY · ZERO WRITE PATHS</span>
+        <div>No PLC coil writes · No actuator output · No remote plant commands</div>
       </div>
     </div>
 
@@ -78,24 +96,26 @@ description: Read-only by design. How the clock, the seven consistency rules and
   </div>
 </section>
 
-<section class="sec tight">
+<section class="sec band" id="rules">
   <div class="wrap cols">
     <div class="rv">
+      <p class="eyebrow">02 · Deterministic consistency engine</p>
       <h2>Seven rules for catching a lying screen.</h2>
-      <p>Each rule asks whether the numbers on the screen could all be true at once.</p>
-      <ul class="list">
-        <li><b>Tank mass balance.</b> The change in the tank level should match the water going in and out.</li>
-        <li><b>Pump, flow and tank agreement.</b> A pump that is running should show flow, and the tank should respond.</li>
-        <li><b>Level and pressure move together.</b> The two readings should not part ways.</li>
-        <li><b>Physically possible rates.</b> A tank cannot fill or drain faster than the plant allows.</li>
-        <li><b>Command, then response.</b> When something is commanded, the equipment should answer.</li>
-        <li><b>Frozen data.</b> Real measurements wobble; a value that stops changing for too long is suspect.</li>
-        <li><b>Repeated identical sequence.</b> A replayed recording repeats exactly; real data practically never does.</li>
+      <p style="margin-bottom:20px">Each rule asks whether the numbers on the screen could all be true at once.</p>
+      <ul class="rules-list">
+        <li><span class="rule-id">R1</span><div><b>Tank mass balance.</b> The change in the tank level should match the water going in and out.</div></li>
+        <li><span class="rule-id">R2</span><div><b>Pump, flow and tank agreement.</b> A pump that is running should show flow, and the tank should respond.</div></li>
+        <li><span class="rule-id">R3</span><div><b>Level and pressure move together.</b> The two readings should not part ways.</div></li>
+        <li><span class="rule-id">R4</span><div><b>Physically possible rates.</b> A tank cannot fill or drain faster than the plant allows.</div></li>
+        <li><span class="rule-id">R5</span><div><b>Command, then response.</b> When something is commanded, the equipment should answer.</div></li>
+        <li><span class="rule-id">R6</span><div><b>Frozen data.</b> Real measurements wobble; a value that stops changing for too long is suspect.</div></li>
+        <li><span class="rule-id">R7</span><div><b>Repeated identical sequence.</b> A replayed recording repeats exactly; real data practically never does.</div></li>
       </ul>
     </div>
     <div class="rv">
+      <p class="eyebrow">03 · Weighted latching trust</p>
       <h2>Witnesses are weighed, not just counted.</h2>
-      <p>Amber starts at 1 point and red at 3. An operator who reads the pump themselves is enough for red on their own.</p>
+      <p style="margin-bottom:20px">Amber starts at 1 point and red at 3. An operator who reads the pump themselves is enough for red on their own.</p>
       <div class="tbl-wrap">
         <table class="tbl">
           <thead><tr><th scope="col">Witness</th><th scope="col">Points</th></tr></thead>
@@ -113,15 +133,28 @@ description: Read-only by design. How the clock, the seven consistency rules and
   </div>
 </section>
 
-<section class="sec tight">
+<section class="sec" id="security-controls">
   <div class="wrap">
     <div class="head rv">
+      <p class="eyebrow">04 · Adversary-hardened telemetry</p>
       <h2>Built so a bad actor can't make it lie too.</h2>
     </div>
-    <div class="cards" id="security-controls">
-      <div class="card rv"><h3>Signed node messages &amp; anti-spoof time</h3><p>Every Witness Node report is signed with that device's own secret (HMAC-SHA256) with monotonic boot/sequence counters, replay rejection, and server-issued signed challenge-nonce timestamping immune to unauthenticated NTP clock spoofing.</p></div>
-      <div class="card rv"><h3>Tamper-evident log &amp; SIEM export</h3><p>Each log record holds the SHA-256 fingerprint of the one before it, with automatic external head-hash anchoring (file or HTTP sink, verified with <code>tools/check_anchors.py</code>) plus Syslog/CEF and incident-report export for utility IT or MSSP workflows.</p></div>
-      <div class="card rv"><h3>TLS/mTLS, RBAC &amp; private alerts</h3><p>Supports HTTPS/mTLS transport with per-device key rotation and revocation, role-based access control (viewer, operator, admin) with brute-force lockout and rate limiting, and token-protected private <code>ntfy</code> alerts with outage retry.</p></div>
+    <div class="cards">
+      <div class="card rv">
+        <span class="ico-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+        <h3>Signed node messages &amp; anti-spoof time</h3>
+        <p>Every Witness Node report is signed with that device's own secret (HMAC-SHA256) with monotonic boot/sequence counters, replay rejection, and server-issued signed challenge-nonce timestamping immune to unauthenticated NTP clock spoofing.</p>
+      </div>
+      <div class="card rv">
+        <span class="ico-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+        <h3>Tamper-evident log &amp; SIEM export</h3>
+        <p>Each log record holds the SHA-256 fingerprint of the one before it, with automatic external head-hash anchoring (file or HTTP sink, verified with <code>tools/check_anchors.py</code>) plus Syslog/CEF and incident-report export for utility IT or MSSP workflows.</p>
+      </div>
+      <div class="card rv">
+        <span class="ico-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><circle cx="12" cy="16" r=".8" fill="currentColor"/></svg></span>
+        <h3>TLS/mTLS, RBAC &amp; private alerts</h3>
+        <p>Supports HTTPS/mTLS transport with per-device key rotation and revocation, role-based access control (viewer, operator, admin) with brute-force lockout and rate limiting, and token-protected private <code>ntfy</code> alerts with outage retry.</p>
+      </div>
     </div>
     <div class="callout-box rv">
       <p><b>OT cybersecurity frameworks &amp; continuous scanning:</b> Controls and open limits are mapped directly to <b>MITRE ATT&amp;CK for ICS</b> (10 manipulation-of-view, reporting-forgery, and alarm-suppression techniques), <b>NIST SP 800-82 Rev. 3 / CSF 2.0</b>, and <b>EPA/CISA Top 8</b> guidance in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/COMPLIANCE_MAPPING.md"><code>docs/COMPLIANCE_MAPPING.md</code></a> and <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/THREAT_MODEL.md"><code>docs/THREAT_MODEL.md</code></a>. Every GitHub push runs automated <code>ruff</code>, <code>bandit</code> static security analysis, and <code>pip-audit</code> dependency vulnerability scanning across Linux, Windows, and macOS.</p>
@@ -129,27 +162,29 @@ description: Read-only by design. How the clock, the seven consistency rules and
   </div>
 </section>
 
-<section class="sec tight">
+<section class="sec band" id="hardware">
   <div class="wrap split">
     <div class="prose rv">
+      <p class="eyebrow">05 · Off-the-shelf bill of materials</p>
       <h2>Cheap on purpose.</h2>
       <p>The only hardware is the Witness Node, and it has no pressure sensor. It listens to the pump instead of measuring the pipe.</p>
       <p>The parts are all off-the-shelf. The firmware's signal processing was tested against synthetic pumps on a normal computer. {{HW_STATUS_TEXT}}</p>
     </div>
     <div class="rv">
-      <ul class="list">
-        <li><b>ESP32</b> board: the brain and the Wi-Fi.</li>
-        <li><b>MPU6050</b> accelerometer: vibration.</li>
-        <li><b>GY-SPH0645LM4H (or INMP441)</b> microphone: sound.</li>
-        <li><b>A button, three lights and a buzzer</b>: calibration and local status.</li>
+      <ul class="rules-list">
+        <li><span class="rule-id">MCU</span><div><b>ESP32</b> board: the brain and the Wi-Fi.</div></li>
+        <li><span class="rule-id">VIB</span><div><b>MPU6050</b> accelerometer: vibration.</div></li>
+        <li><span class="rule-id">MIC</span><div><b>GY-SPH0645LM4H (or INMP441)</b> microphone: sound.</div></li>
+        <li><span class="rule-id">UI</span><div><b>A button, three lights and a buzzer</b>: calibration and local status.</div></li>
       </ul>
     </div>
   </div>
 </section>
 
-<section class="sec tight" id="results">
+<section class="sec" id="results">
   <div class="wrap">
     <div class="head rv">
+      <p class="eyebrow">06 · Verification &amp; benchmark suite</p>
       <h2>What we tested.</h2>
       <p>Everything below ran on a simulated plant and simulated Witness Nodes. We say so up front because a simulation shows that the software behaves as designed. It doesn't show how a real pump sounds.</p>
     </div>
@@ -157,7 +192,7 @@ description: Read-only by design. How the clock, the seven consistency rules and
     <div class="metrics-strip rv" role="region" aria-label="Headline simulation results">
       {{METRICS_STRIP}}
     </div>
-    <p class="fine rv" style="margin:10px 0 28px">All four numbers come directly from our saved simulation and public-benchmark reports below. None is from a real water plant or real pump recording yet.</p>
+    <p class="fine rv" style="margin:12px 0 30px">All four numbers come directly from our saved simulation and public-benchmark reports below. None is from a real water plant or real pump recording yet.</p>
 
     <div class="tbl-wrap rv">
       <table class="tbl">
@@ -170,7 +205,7 @@ description: Read-only by design. How the clock, the seven consistency rules and
     </div>
     <p class="fine rv">With the single-pump forgery, one Witness Node raises amber and red waits for a person to look at the pump. When two independent Witness Nodes both contradict SCADA (dual-pump forgery), they corroborate each other into red automatically. With the hidden valve, only customer calls notice it, and customer reports can't turn the light red on their own, so a flood of calls can't be used to fake an emergency.</p>
 
-    <div class="rv" style="margin-top:44px" id="alarm-panel">
+    <div class="rv" style="margin-top:48px" id="alarm-panel">
       <h3>Against a plain alarm panel</h3>
       <p>An ordinary alarm panel believes the screen. It raises an alarm when the tank is low (below {{EVAL_LOW_LEVEL_FT}} ft here), when the pressure is low (below {{EVAL_LOW_PSI}} psi), or when no data has arrived for {{EVAL_NO_DATA_S}} seconds. We ran it beside HydroWitness on the same simulated attacks across {{EVAL_PLANTS}} small-utility plant profiles (elevated tower, rapid-cycling small tank, and ground storage + booster station). We also gave it a more generous second version that alarms when the readings stop changing for {{EVAL_FLAT_S}} seconds, so the comparison can't be said to hand it a weak hand.</p>
     </div>
@@ -191,7 +226,7 @@ description: Read-only by design. How the clock, the seven consistency rules and
     </ul>
     <p class="fine rv">The plain panel does well where the screen goes dark, because a missing signal is something it was built to notice. It sees nothing on a frozen screen, a replay or a forgery until the tank itself falls low, and a forged screen never shows that. On the replay, the flat-line check fires only because our simulated attacker's recording runs out after 30 minutes and the screen then freezes. A replay that kept going would not trigger it. All of this is a simulation: the plant, the attacks and the Witness Nodes are simulated, and the nodes' error rates are our assumptions, not measurements. The settings, every run and how to repeat them are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/evaluation.md"><code>results/evaluation.md</code></a> in the repository.</p>
 
-    <div class="rv" style="margin-top:44px" id="batadal">
+    <div class="rv" style="margin-top:48px" id="batadal">
       <h3>Public third-party water-cyberattack benchmark (BATADAL)</h3>
       <p>To test against attacks we did not write, we ran HydroWitness's consistency rules on all three official BATADAL C-Town datasets (Taormina et al., 2018), calibrated strictly on the 365 clean days of Dataset 03 with the held-out test set untouched until final scoring. Because BATADAL contains SCADA telemetry only (no physical Witness Nodes, no operator readings, and no demand meters), only 5 of our 7 rules run.</p>
     </div>
@@ -208,7 +243,7 @@ description: Read-only by design. How the clock, the seven consistency rules and
       <p>{{BATADAL_DEFECT}} Full breakdown, rules fired, misses and dataset SHA-256 checksums are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/batadal.md"><code>results/batadal.md</code></a>.</p>
     </div>
 
-    <div class="rv" style="margin-top:36px" id="how-sure">
+    <div class="rv" style="margin-top:44px" id="how-sure">
         <h3>How sure are we?</h3>
         <p>A count like "0 of 200" is not a rate. Each number below comes with an exact 95% interval, computed from the saved results, and says what it does not cover. The intervals cover sampling luck inside the simulation only. They do not cover the gap between a simulated plant and a real one.</p>
         <ul class="list">
@@ -223,7 +258,7 @@ description: Read-only by design. How the clock, the seven consistency rules and
         </ul>
     </div>
 
-    <div class="rv" style="margin-top:36px">
+    <div class="rv" style="margin-top:44px">
         <h3>Also tested</h3>
         <ul class="list">
           <li>602 automated tests pass, covering the clock, the rules, the trust light, message signing, the log, the BATADAL runner, component ablation and the dashboard.</li>

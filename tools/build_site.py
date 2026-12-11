@@ -250,9 +250,39 @@ def rigor_fields() -> dict[str, str]:
         f'<div class="m-cell"><b>{v1_total}</b><span>randomized EPANET systems tested ({cd_scored - cd_bad:,}/{cd_scored:,} bounds held)</span></div>',
         f'<div class="m-cell"><b>{bcomb["attacks_detected"]} / {bcomb["attacks_total"]}</b><span>held-out BATADAL attacks caught w/ alarm panel (S={bcomb["s_total"]:.3f})</span></div>',
     ])
+    hero_kpis = "\n      ".join([
+        f'<div class="hkpi"><b>{fa["false_amber"] + fa["false_red"]} / {fa["site_days"]:g}</b><span>false alarms across simulated healthy site-days</span></div>',
+        f'<div class="hkpi"><b>{hw["k"]} / {hw["n"]}</b><span>simulated attacks warned (no operator needed)</span></div>',
+        f'<div class="hkpi"><b>{v1_total}</b><span>randomized EPANET networks verified</span></div>',
+        f'<div class="hkpi"><b>{bcomb["attacks_detected"]} / {bcomb["attacks_total"]}</b><span>held-out BATADAL attacks w/ alarm panel</span></div>',
+    ])
+    allow_btns = []
+    for ft in (0.0, 1.0, 2.0, 4.0):
+        if ft not in mc:
+            continue
+        row = mc[ft]
+        opt = row["optimistic"]
+        pressed = "true" if ft == 2.0 else "false"
+        allow_btns.append(
+            f'<button type="button" data-allow="{ft:g}" data-rate="{opt["rate"] * 100:.2f}" '
+            f'data-min="{row["displayed_worst_min"]:.1f}" data-k="{opt["k"]}" data-n="{opt["n"]}" '
+            f'aria-pressed="{pressed}">{ft:g} ft</button>'
+        )
+    r2_row = mc[2.0]
+    r2_mins = r2_row["displayed_worst_min"]
+    r2_h, r2_m = int(r2_mins // 60), round(r2_mins % 60)
     return {"RIGOR_V1": html.escape(v1), "RIGOR_ATTACKS": html.escape(attacks), "RIGOR_FALSE": html.escape(false),
             "RIGOR_FALSE_SHORT": html.escape(short), "RIGOR_SETUP": html.escape(setup), "RIGOR_BATADAL": html.escape(batadal),
-            "RIGOR_ADAPTIVE": html.escape(adaptive), "METRICS_STRIP": metrics_strip}
+            "RIGOR_ADAPTIVE": html.escape(adaptive), "METRICS_STRIP": metrics_strip, "HERO_KPIS": hero_kpis,
+            "EXPLORER_BTNS": "\n            ".join(allow_btns),
+            "EXP_DEFAULT_RATE": f"{r2['rate'] * 100:.1f}%",
+            "EXP_DEFAULT_TIME": f"{r2_h} h {r2_m:02d} m",
+            "EXP_DEFAULT_WIDTH": f"{max(4, min(100, round((r2['rate'] * 100 / 12) * 100)))}%",
+            "EXP_DEFAULT_NOTE": html.escape(
+                f"With a 2 ft setup allowance in our {r2['n']:,}-trial Monte Carlo simulation, "
+                f"{r2['k']} of {r2['n']:,} noisy-survey sites ({r2['rate']:.1%}) started optimistic, "
+                f"trading margin down to {round(r2_mins)} min displayed worst-case."
+            )}
 
 
 def hardware_status() -> str:

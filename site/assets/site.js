@@ -1,6 +1,6 @@
-/* Shared behaviour: inertial scrolling, the mobile menu, the nav's border on scroll, the staggered reveal, the facts strip,
- * and quiet prefetching of the other pages. Everything here is decoration: with JavaScript off the pages read the same,
- * minus the movement. */
+/* Shared behaviour: inertial scrolling, the mobile menu, the nav's border and reading progress on scroll,
+ * staggered reveal, the facts strip, one-click email copy, and quiet prefetching of the other pages.
+ * Everything here is decoration: with JavaScript off the pages read the same, minus the movement. */
 (function () {
   "use strict";
   var d = document;
@@ -28,12 +28,32 @@
     menu.addEventListener("click", function (e) { if (e.target.closest("a")) setOpen(false); });
   }
 
-  // a hairline under the nav once the page has moved
+  // nav scrolled elevation and thin reading-progress bar
   var nav = d.querySelector(".nav");
   if (nav) {
-    var onScroll = function () { nav.classList.toggle("scrolled", window.scrollY > 8); };
+    var onScroll = function () {
+      var y = window.scrollY || 0;
+      nav.classList.toggle("scrolled", y > 8);
+      var max = Math.max(1, d.documentElement.scrollHeight - window.innerHeight);
+      nav.style.setProperty("--scroll", Math.min(1, Math.max(0, y / max)).toFixed(4));
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     onScroll();
+  }
+
+  // one-click copy button on contact page
+  var copyBtn = d.querySelector("[data-copy]");
+  if (copyBtn) {
+    var orig = copyBtn.textContent;
+    copyBtn.addEventListener("click", function () {
+      var val = copyBtn.getAttribute("data-copy") || "";
+      if (!val || !navigator.clipboard || !navigator.clipboard.writeText) return;
+      navigator.clipboard.writeText(val).then(function () {
+        copyBtn.textContent = "Copied address";
+        setTimeout(function () { copyBtn.textContent = orig; }, 2200);
+      }).catch(function () { /* clipboard blocked */ });
+    });
   }
 
   // the facts strip: a second copy lets the loop run without a seam; screen readers skip it
@@ -58,12 +78,12 @@
         return (ra.top - rb.top) || (ra.left - rb.left);
       });
       batch.forEach(function (en, i) {
-        var el = en.target, delay = Math.min(i, 5) * 90;
+        var el = en.target, delay = Math.min(i, 5) * 85;
         el.style.setProperty("--d", delay + "ms");
         el.classList.add("in");
         io.unobserve(el);
         // once it has arrived, drop the delay so hover effects answer at once
-        setTimeout(function () { el.classList.add("done"); }, 900 + delay + 60);
+        setTimeout(function () { el.classList.add("done"); }, 880 + delay + 60);
       });
     }, { rootMargin: "0px 0px 15% 0px", threshold: 0 });
     Array.prototype.forEach.call(items, function (n) { io.observe(n); });
@@ -71,7 +91,7 @@
     setTimeout(function () {
       Array.prototype.forEach.call(d.querySelectorAll(".rv:not(.in)"), function (el) {
         el.classList.add("in"); io.unobserve(el);
-        setTimeout(function () { el.classList.add("done"); }, 960);
+        setTimeout(function () { el.classList.add("done"); }, 900);
       });
     }, 2500);
   }
