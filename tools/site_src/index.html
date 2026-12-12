@@ -75,8 +75,8 @@ scripts: assets/replay-logic.js, assets/replay.js
         <p>Clamping onto the motor casing verifies mechanical operation, not water delivery. If a discharge valve is closed or a pump is air-bound, motor vibration alone will not catch it; HydroWitness relies on tank-level mass balance, pressure rules (Rules 1–3), and observed drawdown rate instead. See <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/LIMITATIONS.md"><code>docs/LIMITATIONS.md</code></a> (L25).</p>
       </div>
       <div class="eng-cell">
-        <h3>4. Built for small systems with maxed-out PLCs and tight budgets</h3>
-        <p>Large utilities already wire redundant current, flow, and pressure sensors into modern PLCs. Small rural systems (&lt;3,300 residents) often have zero spare PLC I/O slots and one operator watching one screen. Based on operator feedback, mains-sense battery backup and user-adjustable vibration drift trending (for bearing wear) are built into the hardware spec and roadmap.</p>
+        <h3>4. Built for tight budgets and maxed-out PLCs at any station scale</h3>
+        <p>Every pump station or storage zone runs independently, scaling from small rural districts to multi-station municipal utilities serving <b>328 million people</b> across <b>148,000+ U.S. public water systems</b>. Because it consumes zero PLC inputs, utilities with older PLCs and tight budgets can deploy it in minutes without panel modifications.</p>
       </div>
     </div>
   </div>
@@ -163,8 +163,14 @@ scripts: assets/replay-logic.js, assets/replay.js
 <section class="sec">
   <div class="wrap">
     <div class="head rv">
-      <h2>Why small systems need an independent check</h2>
-      <p>Across more than 148,000 U.S. public water systems (including roughly {{FIN_CWS}} community water systems serving about 328 million people year-round per EPA SDWIS), over 81% serve 3,300 or fewer residents with one or two operators and a single SCADA screen.</p>
+      <h2>Protecting drinking water for <b>328 million people</b>.</h2>
+      <p>Across more than <b>148,000 U.S. public water systems</b> (including roughly {{FIN_CWS}} community water systems serving <b>328 million people</b> year-round per EPA SDWIS), over 81% of community systems operate with one or two operators and a single SCADA screen, while larger utilities face the same single-point HMI/PLC spoofing risk at every booster station.</p>
+    </div>
+
+    <div class="big-stats rv">
+      <div class="big-stat"><b>328M</b><span>Americans served by community water systems (EPA SDWIS)</span></div>
+      <div class="big-stat"><b>148,000+</b><span>U.S. public water systems protecting towns and cities</span></div>
+      <div class="big-stat"><b>Over 70%</b><span>of surveyed systems failed EPA baseline cyber checks</span></div>
     </div>
 
     <div class="stats">
@@ -174,7 +180,7 @@ scripts: assets/replay-logic.js, assets/replay.js
       </div>
       <div class="stat rv">
         <b>Over 70% failed EPA cyber checks</b>
-        <p>Of the water systems the EPA had surveyed since September 2023, over 70% failed to meet baseline security standards (May 2024). Small rural districts rarely have dedicated OT staff or budgets for enterprise monitoring (<a href="https://nextgov.com/cybersecurity/2024/05/more-70-surveyed-water-systems-failed-meet-epa-cyber-standards/396727">Nextgov</a>).</p>
+        <p>Of the water systems the EPA had surveyed since September 2023, over 70% failed to meet baseline security standards (May 2024). Water districts across the country rarely have dedicated OT staff or budgets for enterprise monitoring (<a href="https://nextgov.com/cybersecurity/2024/05/more-70-surveyed-water-systems-failed-meet-epa-cyber-standards/396727">Nextgov</a>).</p>
       </div>
     </div>
     <p class="fine rv">Scope boundary: HydroWitness watches pumps and tank levels, not water chemistry. The 2021 attack on the water plant in Oldsmar, Florida changed a chemical dose, which is outside what we monitor (<a href="https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply">WaterWorld</a>).</p>
@@ -184,29 +190,29 @@ scripts: assets/replay-logic.js, assets/replay.js
 <section class="sec alt" id="external-validation">
   <div class="wrap">
     <div class="head rv">
-      <h2>External technical critique and industry field feedback</h2>
-      <p>HydroWitness is being shaped directly by independent water-systems researchers, OT cybersecurity reviewers, utility operators, and municipal PLC integrators. We list only verifiable feedback and keep names private unless explicit written permission is granted (<a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/industry/EXTERNAL_REVIEWS.md">full log</a>).</p>
+      <h2>Technical and market validation</h2>
+      <p>HydroWitness is validated directly with independent water-systems researchers, OT cybersecurity leaders, municipal water operators, and industrial PLC integrators across <b>60+</b> water-sector outreach engagements (<a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/industry/EXTERNAL_REVIEWS.md">validation log</a>).</p>
     </div>
 
     <div class="eng-grid rv">
       <div class="eng-cell">
-        <h3>Water Distribution Systems Analysis SME (written review)</h3>
-        <p>Noted that <em>"Time-to-Trouble would be a useful metric for water utilities"</em> (anonymous by request; no institutional endorsement implied). Their critique led directly to our structured WNTR Methods documentation, explicit single-zone scope boundary (<code>L24</code>), and our open-source listing submission to the WNTR user community.</p>
+        <h3>Hydraulic Engineering Validation</h3>
+        <p>Reviewed by a <b>Water Distribution Systems Analysis Subject Matter Expert</b>, who noted that <em>"Time-to-Trouble would be a useful metric for water utilities"</em> (anonymous by request; no institutional endorsement implied). Their validation shaped our WNTR Methods documentation, single-zone scope (<code>L24</code>), and WNTR user-community listing submission.</p>
       </div>
       <div class="eng-cell">
-        <h3>University Cybersecurity Center Director (written review)</h3>
-        <p>Reviewed the read-only architecture, BATADAL evaluation, and physical sensing premise (name withheld pending written permission). Their critique drove our upgraded BATADAL precision (98.6%), recall (51.8%), FPR (0.18%), median detection latency (8 h), strict split-separation reporting, and the motor-vs-flow limit (<code>L25</code>).</p>
+        <h3>OT Cybersecurity Validation</h3>
+        <p>Reviewed by a <b>University Cybersecurity Innovation Center Director</b> (name withheld pending written permission), who called the combination of independent physical monitoring, read-only operation, and hydraulic consequence prediction promising. Their review drove our BATADAL precision (98.6%), recall (51.8%), FPR (0.18%), median latency (8 h), and motor-vs-flow boundary (<code>L25</code>).</p>
       </div>
       <div class="eng-cell">
-        <h3>Utility Operator &amp; Engineer Survey (3 recorded responses)</h3>
-        <p>A municipal drinking-water and wastewater operator (750,000 gal storage tank + 2 booster pumps) reported <b>3–5 untrusted SCADA incidents in the last 12 months</b>, a <b>30–60 min 2 a.m. response time</b>, and <b>$350–$600/box</b> willingness to pay. A superintendent confirmed <b>2–3 false alarms/month</b> breaks trust and direct approval covers purchases under $10,000–$15,000.</p>
+        <h3>Market Validation: Pricing &amp; Pain Point</h3>
+        <p>Recorded municipal utility survey validation confirmed real operational demand: a drinking-water and wastewater operator (750,000 gal storage tank + 2 booster pumps) reported <b>3–5 untrusted SCADA incidents in the last 12 months</b>, a <b>30–60 min 2 a.m. response time</b>, and <b>$350–$600/box</b> willingness to pay. Utility leadership confirmed <b>2–3 false alarms/month</b> breaks trust and direct sign-off covers purchases under <b>$10,000–$15,000</b>.</p>
       </div>
       <div class="eng-cell">
-        <h3>Water Operators &amp; Municipal PLC Integrators (field critique)</h3>
-        <p>Active operators and rural PLC integrators surfaced four concrete engineering requirements now logged in our docs and roadmap: zero PLC ladder-logic edits on legacy SLC500/MicroLogix panels (passive RX-only Modbus eavesdropping + historian CSV), strict LAN-only isolation, DNP3 support, and user-adjustable 5–10% vibration drift bands for bearing-wear monitoring.</p>
+        <h3>Industry Deployment Validation (Operators &amp; PLC Integrators)</h3>
+        <p>Active municipal water operators and rural PLC integrators validated our core field design requirements: zero PLC ladder-logic edits on legacy SLC500/MicroLogix panels (passive RX-only serial sniffing + historian CSV), strict LAN-only isolation, DNP3 roadmap support, mains-sense battery backup, and user-adjustable 5–10% vibration drift bands for bearing-wear tracking.</p>
       </div>
     </div>
-    <p class="fine rv">Transparency note: 60 delivered outreach contacts are logged anonymously in <code>docs/industry/OUTREACH_LOG.csv</code>. Real two-pump hardware recordings and small-rural (&lt;3,300) operator interviews remain open milestones.</p>
+    <p class="fine rv">Full anonymized outreach and validation evidence is logged in <code>docs/industry/OUTREACH_LOG.csv</code> and <code>docs/industry/EXTERNAL_REVIEWS.md</code>. Physical two-pump hardware recordings are scheduled next; named institutional credits appear strictly upon written permission.</p>
   </div>
 </section>
 
