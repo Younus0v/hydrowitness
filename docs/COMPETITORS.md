@@ -23,6 +23,7 @@ price have not been tested with a buyer (see `docs/FINANCIAL_MODEL.md`).
 |---|---|---|---|
 | **Sensaphone** (monitor + dialer) | Watches inputs (power, level, temperature, run signals) and phones or texts when a limit is crossed | $1,616.95 once + $299.40/yr service (as read earlier; recheck before quoting) | vendor listing, earlier session |
 | **RACO** alarm dialer | Same class | Verified only at one retailer (Core & Main), Oct 2026; recheck | retailer listing |
+| **123SCADA** (low-cost cellular RTU) | Simple remote cellular monitoring and alarming widely deployed in rural water/wastewater; integrators note cell-only legacy hardware (no Ethernet, locked tag structure, no float support, paid config changes) and no SCADA cross-check | Reported by operators/integrators at a few hundred dollars/year (**quote needed**, not independently verified on vendor sheet) | Water/PLC integrator field feedback (`r/PLC`, Dec 12 2026) |
 | Split-core current switches, vibration pucks | Show a motor draws current or vibrates | Roughly $15 to $40 per sensor (**unverified**, from earlier notes) | not re-checked |
 
 ## Where HydroWitness differs, and where it does not

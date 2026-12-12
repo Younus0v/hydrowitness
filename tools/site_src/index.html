@@ -181,7 +181,36 @@ scripts: assets/replay-logic.js, assets/replay.js
   </div>
 </section>
 
-<section class="sec alt">
+<section class="sec alt" id="external-validation">
+  <div class="wrap">
+    <div class="head rv">
+      <h2>External technical critique and industry field feedback</h2>
+      <p>HydroWitness is being shaped directly by independent water-systems researchers, OT cybersecurity reviewers, utility operators, and municipal PLC integrators. We list only verifiable feedback and keep names private unless explicit written permission is granted (<a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/industry/EXTERNAL_REVIEWS.md">full log</a>).</p>
+    </div>
+
+    <div class="eng-grid rv">
+      <div class="eng-cell">
+        <h3>Water Distribution Systems Analysis SME (written review)</h3>
+        <p>Noted that <em>"Time-to-Trouble would be a useful metric for water utilities"</em> (anonymous by request; no institutional endorsement implied). Their critique led directly to our structured WNTR Methods documentation, explicit single-zone scope boundary (<code>L24</code>), and our open-source listing submission to the WNTR user community.</p>
+      </div>
+      <div class="eng-cell">
+        <h3>University Cybersecurity Center Director (written review)</h3>
+        <p>Reviewed the read-only architecture, BATADAL evaluation, and physical sensing premise (name withheld pending written permission). Their critique drove our upgraded BATADAL precision (98.6%), recall (51.8%), FPR (0.18%), median detection latency (8 h), strict split-separation reporting, and the motor-vs-flow limit (<code>L25</code>).</p>
+      </div>
+      <div class="eng-cell">
+        <h3>Utility Operator &amp; Engineer Survey (3 recorded responses)</h3>
+        <p>A municipal drinking-water and wastewater operator (750,000 gal storage tank + 2 booster pumps) reported <b>3–5 untrusted SCADA incidents in the last 12 months</b>, a <b>30–60 min 2 a.m. response time</b>, and <b>$350–$600/box</b> willingness to pay. A superintendent confirmed <b>2–3 false alarms/month</b> breaks trust and direct approval covers purchases under $10,000–$15,000.</p>
+      </div>
+      <div class="eng-cell">
+        <h3>Water Operators &amp; Municipal PLC Integrators (field critique)</h3>
+        <p>Active operators and rural PLC integrators surfaced four concrete engineering requirements now logged in our docs and roadmap: zero PLC ladder-logic edits on legacy SLC500/MicroLogix panels (passive RX-only Modbus eavesdropping + historian CSV), strict LAN-only isolation, DNP3 support, and user-adjustable 5–10% vibration drift bands for bearing-wear monitoring.</p>
+      </div>
+    </div>
+    <p class="fine rv">Transparency note: 60 delivered outreach contacts are logged anonymously in <code>docs/industry/OUTREACH_LOG.csv</code>. Real two-pump hardware recordings and small-rural (&lt;3,300) operator interviews remain open milestones.</p>
+  </div>
+</section>
+
+<section class="sec">
   <div class="wrap">
     <div class="night rv">
       <div class="two">

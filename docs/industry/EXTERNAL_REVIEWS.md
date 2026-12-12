@@ -39,20 +39,38 @@ This log records written critiques from independent external practitioners and t
 
 ---
 
-## Operator Field Survey Log (Anonymous Responses Received)
+## Operator Field Survey Log (Anonymous Responses Received — 3 Total)
+
+*Note: Optional follow-up email addresses submitted on Question 11 are kept strictly private outside this repository.*
 
 ### Response 1 — Utility Superintendent / Manager (Dec 12, 2026)
 - **Role & system size:** Superintendent or manager · Over 10,000 residents (`19 tanks and 27 pumps throughout the system`)
 - **SCADA outage backup:** Calls someone on site, checks local gauge/sight glass, Other; under 15 min drive time at 2 a.m.; 0 untrusted SCADA incidents in last 12 months.
-- **False-alarm tolerance:** **`2 to 3` false alarms per month** would make them stop looking at a new monitoring tool (strongly reinforcing HydroWitness's latching Trust Engine and 0/446 simulated false-alarm design bar).
-- **Adoption blocker at large utility:** *"We already have redundant monitors of different types for every pump."* (Empirically validates why HydroWitness targets **small underserved rural systems under 3,300 residents**, which lack per-pump redundancy, rather than large 27-pump municipal utilities.)
+- **False-alarm tolerance:** **`2 to 3` false alarms per month** would make them stop looking at a new monitoring tool (reinforcing HydroWitness's latching Trust Engine and 0/446 simulated false-alarm bar).
+- **Adoption blocker at large utility:** *"We already have redundant monitors of different types for every pump."* (Validates focusing on small underserved rural systems rather than large 27-pump municipal utilities.)
 - **Price & procurement authority:** Max willingness to pay at an already-redundant 27-pump utility: `Under $100` per box. Purchasing authority: *"I approve it. Over $10,000 needs multiple quotes, over $50,000 needs council approval."*
 
-### Community Practitioner Feedback — Water Treatment Operators (`r/WaterTreatment`, Dec 12, 2026)
-- **Key observations from multiple active municipal and rural water/wastewater operators:**
-  1. **PLC I/O exhaustion & rural wastewater lift-station gap:** Operators confirmed larger plants wire contacts, current, flow, pressure, and tank level into PLCs—and frequently run out of spare PLC I/O inputs—while small towns often lack the budget for PLC upgrades. One operator with experience at three rural plants (pop. 250–2,000) specifically noted that rural **wastewater pump stations** often have almost no SCADA beyond basic PLC alarm dialers and manual checks 2–3 times per week.
-  2. **User-adjustable bearing-wear vibration drift bands:** Multiple operators emphasized that trending baseline vibration over time to spot early bearing wear would add strong day-to-day maintenance value. One mechanic/operator specifically recommended a **user-configurable drift alarm band** (e.g., starting around a 5–10% increase over a 1-week runtime baseline) so each plant can tune for piping wear, rebuilds, and fluid changes.
-  3. **Power outages, local rounds readout & architecture clarity:** Operators emphasized frequent power outages and maxed-out electrical panels (reinforcing battery/UPS backup + mains-sense circuitry), suggested local rounds readout (such as NFC tap to a rounds tablet/phone when SCADA/historian inputs are unavailable), and asked directly how vibration relates to PSI, why an external host defeats PLC/HMI spoofing better than a PLC-wired sensor, and how air-bound/dry-running pumps behave. In direct response, we rewrote the homepage (`index.html`) and `technology.html` to state the separate-host topology, 1 kHz / 16 kHz DSP method, static-head PSI calculation, and air-bound motor boundary (L25) up front.
+### Response 2 — Municipal Drinking Water & Wastewater Operator (Dec 12, 2026)
+- **Role & system size:** Operator · Over 10,000 residents (WW plant with 18+ centrifugal pumps & 1.5 MG basin; **DW site with 1 submerged well pump, 2 centrifugal booster pumps, and a 750,000 gal above-ground storage tank** — matching HydroWitness's canonical 1-tank + 2-booster-pump station layout).
+- **SCADA outage backup & reliability:** Walks to the tank / checks local gauge or sight glass; **`30 to 60 min`** drive time at 2 a.m.; reported **`3 to 5` times in the last 12 months** when SCADA or a remote screen showed data they did not trust!
+- **False-alarm tolerance:** `4 to 10` per month before ignoring a tool.
+- **Adoption blocker:** *"I don't see any downside beside cost of possible accompanying instrumentation."*
+- **Price & procurement authority:** Max willingness to pay: **`$350 to $600` per box, one time** (well above our $199 proposed starter price and above the ~$280 hardware-only break-even point in `results/financial_model.md`). Approval: *"Our WW superintendent usually gives the go-ahead on purchases. Only requisitions above $15,000 need council approval for our municipality."*
+- **Follow-up opt-in:** Voluntarily opted in to receive one written follow-up question (contact kept strictly private).
+
+### Response 3 — Water Utility Engineer / Consultant (Dec 12, 2026)
+- **Role & system size:** Engineer or consultant · Over 10,000 residents (`150` tanks/pumps).
+- **SCADA outage backup:** Calls someone on site / checks local gauge or sight glass; `15 to 30 min` drive time at 2 a.m.; 0 untrusted SCADA incidents in last 12 months.
+- **Adoption blocker & price:** *"Ease of install and reliability"*; max willingness to pay `Under $100` per box at 150-asset scale; approval authority: `"Myself"`.
+
+### Community Practitioner Feedback — Water Operators & Industrial PLC Integrators (`r/WaterTreatment` & `r/PLC`, Dec 12, 2026)
+- **Key engineering & market insights from active water/wastewater operators and municipal PLC integrators:**
+  1. **Zero-PLC-code-modification reality (`r/PLC`):** Experienced rural-water integrators warned that roughly 85% of legacy rural stations (SLC500 / MicroLogix / undocumented 2000s code) will **not** modify PLC ladder logic to enable Modbus or OPC UA. Integrators shared a proven field technique: **passive serial eavesdropping (RS-485/Modbus RTU wiretap with TX physically disconnected)**, which requires zero spare PLC ports, zero PLC edits, and enforces physical read-only isolation—alongside historian CSV exports, existing Modbus TCP/OPC UA gateways, and **DNP3** (increasingly standard on Micro800/cellular municipal lift stations).
+  2. **Rural competitor benchmark (`123SCADA`):** Multiple integrators flagged **`123SCADA`** as a widely installed low-cost rural cellular RTU (simple and inexpensive, though criticized by integrators for 1990s cell-only hardware, no Ethernet, no float types, locked database tags, and paid configuration changes). Added to `docs/COMPETITORS.md` and `how-it-works.html`.
+  3. **Strict LAN-only / IT-handoff boundary:** Controls engineers emphasized keeping OT monitoring strictly **LAN-only with zero direct internet exposure**, handing any external connectivity strictly to utility IT—validating HydroWitness's local-first, zero-cloud design (`docs/THREAT_MODEL.md`, L12).
+  4. **PLC I/O exhaustion & rural wastewater lift-station gap (`r/WaterTreatment`):** Operators confirmed small towns frequently lack spare PLC I/O inputs and budget for PLC upgrades, and noted rural **wastewater lift stations** (pop. 250–2,000) often have minimal SCADA beyond basic alarm dialers and 2–3×/week manual checks.
+  5. **User-adjustable bearing-wear vibration drift bands & outage resilience:** Operators recommended a **user-configurable vibration drift alarm band** (e.g., 5–10% shift over a 1-week runtime baseline) for early bearing-wear detection, plus **battery/UPS backup during power outages** and **local rounds readout** (e.g., NFC tap to a rounds tablet/phone when SCADA inputs are unavailable).
+  6. **Architecture clarity fixes shipped immediately:** In direct response to operator critiques, we redesigned the site to a crisp technical-spec layout (`index.html`, `technology.html`) stating the separate read-only host topology, 1 kHz / 16 kHz DSP method, hydrostatic-head PSI calculation (clarifying vibration never measures PSI), and air-bound/closed-valve motor limit (L25) up front.
 
 ---
 
