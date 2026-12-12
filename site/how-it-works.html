@@ -50,11 +50,11 @@
 <main id="main">
 <section class="page-head">
   <div class="wrap seq">
-    <h1>How HydroWitness works.</h1>
-    <p class="lede">When SCADA can't be believed, an operator needs two answers fast: how much time is left, and whether the screen can still be trusted. HydroWitness gives both—strictly read-only.</p>
+    <h1>How HydroWitness works</h1>
+    <p class="lede">When SCADA cannot be believed, an operator needs two answers fast: how much time is left before low pressure, and whether the screen still matches physical equipment. HydroWitness gives both without writing to the plant.</p>
     <div class="cta">
       <a class="btn primary" href="demo.html">Try the real dashboard</a>
-      <a class="btn on-night-ghost" href="technology.html">See the technology</a>
+      <a class="btn ghost" href="technology.html">See technical specs &amp; limits</a>
     </div>
   </div>
 </section>
@@ -78,26 +78,26 @@
 
 <section class="sec alt" id="witnesses">
   <div class="wrap">
-    <div class="head center rv">
-      <h2>2. Three witnesses, one claim.</h2>
-      <p>SCADA makes a claim. HydroWitness asks three independent witnesses whether it holds up, and weighs each by how much it deserves to be believed.</p>
+    <div class="head rv">
+      <h2>2. Three independent witnesses</h2>
+      <p>SCADA makes a claim. HydroWitness asks three independent sources outside the PLC whether that claim holds up, weighing each by reliability.</p>
     </div>
     <div class="cards">
-      <div class="card rv"><span class="num-step">01</span><h3>An operator</h3><p>Someone reads the real gauge, the sight glass or the pump itself and types it in. This is the strongest witness, because a person is looking at the equipment.</p></div>
-      <div class="card rv"><span class="num-step">02</span><h3>Customers</h3><p>Three or more different addresses reporting low pressure inside half an hour. They can raise amber, but never red on their own, so a flood of calls can't be used to fake an emergency.</p></div>
-      <div class="card rv"><span class="num-step">03</span><h3>The Witness Node</h3><p>A small box on the pump motor that listens to its vibration and sound. It can say the pump is stopped while SCADA says it is running, and the screen can't forge that.</p></div>
+      <div class="card rv"><span class="num-step">Weight 3.0</span><h3>An operator</h3><p>Someone reads the real gauge, sight glass, or pump directly and logs it. This is the strongest witness because a person physically inspected the equipment.</p></div>
+      <div class="card rv"><span class="num-step">Weight 0.5 each (cap 1.5)</span><h3>Customers</h3><p>Three or more distinct addresses reporting low pressure inside 30 minutes. They can raise amber, never red on their own, so false calls cannot force a lockout.</p></div>
+      <div class="card rv"><span class="num-step">Weight 2.0 (1.0 single sensor)</span><h3>The Witness Node</h3><p>A clamp-on box outside the pump motor sampling 1 kHz vibration and 16 kHz sound. It reports directly to the separate HydroWitness host, never through the PLC.</p></div>
     </div>
     <div class="key-insight rv">
-      <p><strong>Why clamp outside the motor?</strong> Listening acoustically and mechanically to the pump housing verifies physical operation completely outside the plant's PLC, control cabinet, and SCADA network—so an attacker who owns the screen cannot forge what the pipes are doing.</p>
+      <p><strong>Why clamp outside the PLC?</strong> Sensors wired into a PLC share that PLC's communication path: if malware compromises the PLC or HMI, all PLC-reported channels can be frozen or forged together. An external Witness Node uses zero spare PLC I/O slots and stays independent of the control screen. (Note: motor vibration confirms mechanical spin, not pipe flow; air-bound or closed-valve faults rely on tank-level and pressure rules, logged in <code>docs/LIMITATIONS.md</code> L25.)</p>
     </div>
   </div>
 </section>
 
 <section class="sec" id="states">
   <div class="wrap">
-    <div class="head center rv">
-      <h2>3. Green, amber, red, in plain words.</h2>
-      <p>The color is never the only signal: each state has its own shape and its own sentence, and the reasons are listed underneath. Once it turns red it stays red until a person clears it.</p>
+    <div class="head rv">
+      <h2>3. Green, amber, red, in plain words</h2>
+      <p>Color is never the only signal: each state has its own shape, headline, and plain-English reason list. Once red is reached, it latches until an operator clears it.</p>
     </div>
     <div class="cards">
       <div class="card rv" style="border-top:8px solid var(--ok)"><h3>Green: screen and witnesses agree</h3><p>Nothing to do. The clock and the readings are consistent with each other.</p></div>
@@ -130,21 +130,21 @@
 
 <section class="sec" id="playbook">
   <div class="wrap">
-    <div class="head center rv">
-      <h2>5. What happens next.</h2>
-      <p>A warning that doesn't say what to do is just noise.</p>
+    <div class="head rv">
+      <h2>5. What happens next</h2>
+      <p>A warning that does not tell an operator what to check next is just noise.</p>
     </div>
     <div class="cards">
       <div class="card rv"><h3>Lockout Playbook</h3><p>A checklist in four phases (Confirm, Contain, Prepare, Recover). Each step has an owner and a time target against the countdown clock, and ticking it off is recorded. It is a template: your own emergency plan comes first.</p></div>
       <div class="card rv"><h3>Private alerts</h3><p>Alerts go only to a private, token-protected channel on a server the utility controls. There is no public alert path by design.</p></div>
       <div class="card rv"><h3>Tamper-evident log</h3><p>Every reading, decision and action goes into a log where each record carries the fingerprint of the one before it. Editing, removing or reordering a record breaks the chain.</p></div>
     </div>
-    <div class="night rv" style="margin-top:32px;text-align:center">
-      <div class="head center" style="margin-bottom:24px">
-        <h2>Drill Mode: practise before it matters.</h2>
-        <p>Seven attack drills run against the real engines on a simulated plant, so a team can watch what each one looks like and rehearse what to do. You can run them in your browser.</p>
+    <div class="feedback-bar rv" style="margin-top:24px">
+      <div>
+        <h2>Drill Mode: practice before it matters</h2>
+        <p>Seven attack drills run against the real engines on a simulated plant, so operators can watch what each fault looks like and rehearse response steps in the browser.</p>
       </div>
-      <div class="cta" style="justify-content:center"><a class="btn on-night" href="demo.html">Open the demo</a></div>
+      <div class="cta"><a class="btn primary" href="demo.html">Open the demo</a></div>
     </div>
   </div>
 </section>

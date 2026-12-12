@@ -52,75 +52,86 @@
   <div class="wrap">
     <div class="hero-grid">
       <div class="seq">
-        <p class="kicker">Read-only water cybersecurity</p>
+        <p class="doc-tag">Open source (Apache 2.0) · Strictly read-only · Simulation &amp; ESP32 bench stage</p>
         <h1>When the screen lies, the pipes still tell the truth.</h1>
-        <p class="lede">HydroWitness is a read-only second opinion for small water systems. A clamp-on box on the pump motor tells the operator when the screen and the pump disagree, and a hydraulic clock shows how many minutes of pressure are left.</p>
+        <p class="lede">HydroWitness runs on a separate read-only computer outside the PLC. It checks one-way SCADA readings against a clamp-on pump motor sensor (vibration and sound) and estimates worst-case minutes until critical pressure drops below 20 psi from tank head, not from vibration.</p>
         <div class="cta">
-          <a class="btn primary" href="#demo">Watch a drill</a>
-          <a class="btn subtle" href="demo.html">Try the real dashboard →</a>
+          <a class="btn primary" href="#demo">Run drill replay</a>
+          <a class="btn ghost" href="demo.html">Open dashboard sandbox</a>
+          <a class="btn subtle" href="technology.html#how-sure">Limits &amp; test data →</a>
         </div>
       </div>
-      <figure class="hero-visual seq">
-        <div class="hero-float">
-          <img src="assets/img/node-hero.webp" width="960" height="652" alt="3D CAD enclosure concept of the HydroWitness Witness Node: a compact matte-charcoal housing with a recessed hose-clamp channel, teal front badge, and top button and status lights.">
-          <span class="hero-shadow" aria-hidden="true"></span>
+      <figure class="hero-plate seq">
+        <div class="hero-plate-img">
+          <img src="assets/img/node-hero.webp" width="960" height="652" alt="3D CAD enclosure concept of the HydroWitness Witness Node: a matte-charcoal housing with a recessed hose-clamp channel, front badge, and top button and status lights.">
         </div>
-        <figcaption>Witness Node v3 CAD concept · clamps outside the pump without touching SCADA.</figcaption>
+        <div class="hero-specs">
+          <span>ESP32</span>
+          <span>MPU6050 1 kHz</span>
+          <span>I2S Mic 16 kHz</span>
+          <span>HMAC-SHA256</span>
+          <span>Zero PLC I/O</span>
+        </div>
+        <figcaption>Witness Node v3 CAD concept (enclosure not yet 3D printed). Clamps outside the motor housing; reports directly to the HydroWitness host, never through the PLC.</figcaption>
       </figure>
     </div>
   </div>
 </section>
 
-<section class="strip" aria-label="Facts from our saved results">
+<section class="spec-strip" aria-label="Facts from our saved results">
   <div class="wrap">
-    <p class="strip-label">Saved results</p>
-    <div class="marquee">
-      <div class="track">
-        <span>0 false alarms in 446 simulated healthy site-days</span>
-        <span>Frozen screen: red in 95 seconds</span>
-        <span>Never sends a command to the plant</span>
-        <span>Clock checked on 310 randomized EPANET systems</span>
-        <span>No pressure sensor to buy</span>
-        <span>Replayed data: red in 50 seconds</span>
-        <span>Alerts only to a private channel</span>
+    <div class="spec-grid">
+      <div class="spec-cell">
+        <b>0 false alarms in 446 simulated healthy site-days</b>
+        <span>Latching trust rules; never sends a command to the plant</span>
+      </div>
+      <div class="spec-cell">
+        <b>95 s / 50 s</b>
+        <span>Frozen screen: red in 95 seconds · Replayed data: red in 50 seconds</span>
+      </div>
+      <div class="spec-cell">
+        <b>310 networks</b>
+        <span>Clock checked on 310 randomized EPANET systems; no pressure sensor to buy</span>
+      </div>
+      <div class="spec-cell">
+        <b>7 / 7 held-out</b>
+        <span>BATADAL test attacks w/ alarm panel (98.6% precision); alerts only to a private channel</span>
       </div>
     </div>
   </div>
 </section>
 
-<section class="sec">
+<section class="sec" id="how-it-connects">
   <div class="wrap">
     <div class="head rv">
-      <p class="kicker">The problem</p>
-      <h2>A small system runs on one screen and a few people.</h2>
-      <p>Across more than 148,000 U.S. public water systems — including roughly 51,000 community water systems serving about 328 million people year-round (EPA SDWIS) — over 81% serve 3,300 or fewer residents with one or two operators and a single SCADA screen. When that screen freezes, goes dark, or is forged, one independent pump-station monitor protects the entire town.</p>
+      <h2>How it connects, and what it does (and does not) measure.</h2>
+      <p>Water operators ask four blunt questions first. Here are the direct engineering answers before anything else.</p>
     </div>
-
-    <div class="big-stats rv">
-      <div class="big-stat"><b>148K+</b><span>U.S. public water systems</span></div>
-      <div class="big-stat"><b>81%</b><span>serve 3,300 or fewer residents</span></div>
-      <div class="big-stat"><b>3</b><span>recent pump &amp; tank cyberattacks</span></div>
-    </div>
-
-    <div class="stats">
-      <div class="stat rv">
-        <b>3 real cases</b>
-        <p>In three real cases the control system was reached and pumps, a tank or alarms were affected. <strong>Aliquippa, Pennsylvania (November 2023):</strong> a controller at a pump station was disabled, and the authority went to manual operation and reported no known risk to drinking water (<a href="https://waterworld.com/water-utility-management/article/14302077/aliquippa-pennsylvania-suffers-cyberattack-on-booster-station-plc">WaterWorld</a>). <strong>Muleshoe, Texas (January 2024):</strong> a tank overflowed after what the city manager called "a software hack" (<a href="https://govtech.com/security/overflowing-water-tank-linked-to-russian-cyber-attack">GovTech</a>). <strong>Two small Colorado utilities (August 2026):</strong> attackers "changed equipment settings, disabled remote access and alarms, and altered pumping cycles", with brief disruptions and no effect on water service (<a href="https://www.securityweek.com/colorado-water-utilities-hit-by-cyberattacks-targeting-ot-systems/">SecurityWeek</a>).</p>
+    <div class="eng-grid rv">
+      <div class="eng-cell">
+        <h3>1. Separate host outside the PLC (not inside the compromised control loop)</h3>
+        <p>HydroWitness runs on its own local PC or single-board computer. SCADA feeds it one-way (historian CSV poll, read-only Modbus TCP function codes 1–4, or OPC UA <code>read_value</code>). The clamp-on Witness Node sends signed status straight to HydroWitness over its own link, using zero PLC inputs. A compromised PLC or HMI can lie about its own feed, not the independent node.</p>
       </div>
-      <div class="stat rv">
-        <b>Over 70%</b>
-        <p>of the water systems the EPA had surveyed since September 2023 failed to meet certain security standards, it said in May 2024. Many rural operators lack the money and staff to harden their systems (<a href="https://nextgov.com/cybersecurity/2024/05/more-70-surveyed-water-systems-failed-meet-epa-cyber-standards/396727">Nextgov</a>).</p>
+      <div class="eng-cell">
+        <h3>2. Vibration checks motor spin; tank head computes PSI</h3>
+        <p>Vibration does <b>not</b> measure pressure. The Witness Node samples a 1 kHz accelerometer and 16 kHz I2S microphone, computes RMS and band energy, and compares them to a site-calibrated on/off baseline. Minutes to 20 psi comes from static head (<code>0.433 psi/ft</code> from tank water level to the critical customer) minus friction, anchored to the last trusted tank level or an operator gauge entry.</p>
+      </div>
+      <div class="eng-cell">
+        <h3>3. Known limit: a spinning motor can still be air-bound or dead-headed</h3>
+        <p>Clamping onto the motor casing verifies mechanical operation, not water delivery. If a discharge valve is closed or a pump is air-bound, motor vibration alone will not catch it; HydroWitness relies on tank-level mass balance, pressure rules (Rules 1–3), and observed drawdown rate instead. See <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/LIMITATIONS.md"><code>docs/LIMITATIONS.md</code></a> (L25).</p>
+      </div>
+      <div class="eng-cell">
+        <h3>4. Built for small systems with maxed-out PLCs and tight budgets</h3>
+        <p>Large utilities already wire redundant current, flow, and pressure sensors into modern PLCs. Small rural systems (&lt;3,300 residents) often have zero spare PLC I/O slots and one operator watching one screen. Based on operator feedback, mains-sense battery backup and user-adjustable vibration drift trending (for bearing wear) are built into the hardware spec and roadmap.</p>
       </div>
     </div>
-    <p class="fine rv" style="margin-top:20px">What HydroWitness watches: pumps and tank levels. It does not watch water chemistry. The 2021 attack on the water plant in Oldsmar, Florida changed a chemical dose, which is outside what we monitor (<a href="https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply">WaterWorld</a>).</p>
   </div>
 </section>
 
 <section class="sec alt" id="demo">
   <div class="wrap">
     <div class="head rv">
-      <p class="kicker">Live drill replay</p>
-      <h2>See how HydroWitness catches a lying screen.</h2>
+      <h2>Simulated attack replay</h2>
       <p>Software is built and tested on a simulated plant; the first hardware prototype has booted on a real board, and the real-pump test is next. <a href="technology.html#how-sure">See exactly what we have and have not shown.</a></p>
     </div>
 
@@ -163,7 +174,7 @@
               <g id="grid"></g>
               <text class="lbl" x="4" y="14">Vibration</text>
               <text class="lbl" x="4" y="124">Sound</text>
-              <line id="atk" x1="0" y1="20" x2="0" y2="206" stroke="#0A1826" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
+              <line id="atk" x1="0" y1="20" x2="0" y2="206" stroke="#111820" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
               <polyline id="tr-vib" class="trace" points="" clip-path="url(#reveal)"/>
               <polyline id="tr-snd" class="trace" points="" clip-path="url(#reveal)"/>
               <g id="marks"></g>
@@ -190,55 +201,55 @@
         </div>
       </div>
       <noscript><p class="fine">The drill replay needs JavaScript. The same numbers are in the results table on the Technology page.</p></noscript>
-      <p class="fine">A simulated plant and a simulated Witness Node, shown at 10 times speed. The amber and red times are the medians of five runs each from our saved drill results. The tank and pump numbers on the mock screen, and the exact shape of the traces, are illustrations. The slider's colors show how the trust light changes over the whole run. For the real dashboard, <a href="demo.html">open the Demo page</a>.</p>
+      <p class="fine">A simulated plant and a simulated Witness Node, shown at 10 times speed. The amber and red times are the medians of five runs each from our saved drill results. The tank and pump numbers on the mock screen, and the exact shape of the traces, are illustrations. For the real dashboard, <a href="demo.html">open the Demo page</a>.</p>
     </div>
   </div>
 </section>
 
 <section class="sec">
   <div class="wrap">
-    <div class="head center rv">
-      <p class="kicker">The HydroWitness process</p>
-      <h2>Four steps. None of them can touch the plant.</h2>
-      <p>HydroWitness only reads. It never sends a command to a pump, valve or controller, so adding it can't make the plant less safe.</p>
+    <div class="head rv">
+      <h2>Why small systems need an independent check</h2>
+      <p>Across more than 148,000 U.S. public water systems (including roughly 51,000 community water systems serving about 328 million people year-round per EPA SDWIS), over 81% serve 3,300 or fewer residents with one or two operators and a single SCADA screen.</p>
     </div>
-    <ol class="steps">
-      <li class="step rv"><span class="n" aria-hidden="true">01</span><h3>Read</h3><p>What the plant says (SCADA), what people say (operator readings and customer calls), and what the equipment does (the Witness Node).</p></li>
-      <li class="step rv"><span class="n" aria-hidden="true">02</span><h3>Compare</h3><p>Seven consistency rules check whether the stories agree. A frozen value, a replayed pattern, or a pump that sounds stopped while the screen says it runs all count.</p></li>
-      <li class="step rv"><span class="n" aria-hidden="true">03</span><h3>Decide</h3><p>Green, amber or red, with the reasons in plain words. Once it turns red it stays red until a person clears it.</p></li>
-      <li class="step rv"><span class="n" aria-hidden="true">04</span><h3>Act</h3><p>A Lockout Playbook walks the operator through what to do next, alerts go to a private channel, and every step goes into a tamper-evident log.</p></li>
-    </ol>
+
+    <div class="stats">
+      <div class="stat rv">
+        <b>3 recent pump &amp; tank incidents</b>
+        <p><strong>Aliquippa, Pennsylvania (Nov 2023):</strong> a booster-station PLC was disabled; the authority switched to manual operation and reported no known risk to drinking water (<a href="https://waterworld.com/water-utility-management/article/14302077/aliquippa-pennsylvania-suffers-cyberattack-on-booster-station-plc">WaterWorld</a>). <strong>Muleshoe, Texas (Jan 2024):</strong> a tank overflowed after what the city manager called "a software hack" (<a href="https://govtech.com/security/overflowing-water-tank-linked-to-russian-cyber-attack">GovTech</a>). <strong>Two small Colorado utilities (Aug 2026):</strong> attackers changed equipment settings, disabled remote access and alarms, and altered pumping cycles (<a href="https://www.securityweek.com/colorado-water-utilities-hit-by-cyberattacks-targeting-ot-systems/">SecurityWeek</a>).</p>
+      </div>
+      <div class="stat rv">
+        <b>Over 70% failed EPA cyber checks</b>
+        <p>Of the water systems the EPA had surveyed since September 2023, over 70% failed to meet baseline security standards (May 2024). Small rural districts rarely have dedicated OT staff or budgets for enterprise monitoring (<a href="https://nextgov.com/cybersecurity/2024/05/more-70-surveyed-water-systems-failed-meet-epa-cyber-standards/396727">Nextgov</a>).</p>
+      </div>
+    </div>
+    <p class="fine rv">Scope boundary: HydroWitness watches pumps and tank levels, not water chemistry. The 2021 attack on the water plant in Oldsmar, Florida changed a chemical dose, which is outside what we monitor (<a href="https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply">WaterWorld</a>).</p>
   </div>
 </section>
 
-<section class="sec tight">
+<section class="sec alt">
   <div class="wrap">
     <div class="night rv">
       <div class="two">
         <div>
-          <p class="kicker">Time-to-Trouble clock</p>
-          <h2>A clock that still runs when SCADA doesn't.</h2>
-          <p>From the tank level and a physical model, HydroWitness estimates how many minutes until pressure at the system's critical point falls below 20 psi. The worst case assumes peak demand and gives no credit for water coming in until a witness shows it moving.</p>
-          <div class="cta"><a class="btn on-night" href="how-it-works.html">See how it works</a><a class="btn on-night-ghost" href="demo.html">Try the demo</a></div>
+          <h2>Time-to-Trouble clock: runs even when SCADA is untrusted.</h2>
+          <p>From the tank level and pipe elevations, HydroWitness estimates worst-case minutes until pressure at the farthest or highest customer falls below 20 psi. Once trust drops to amber or red, it ignores uncorroborated SCADA pump status and gives zero credit for pump inflow unless an independent witness confirms it.</p>
+          <div class="cta"><a class="btn on-night" href="how-it-works.html">How it works</a><a class="btn on-night-ghost" href="demo.html">Try the dashboard</a></div>
         </div>
         <figure class="fig" style="margin:0">
           <img src="assets/img/dash_red.webp" width="1290" height="1140" alt="The HydroWitness dashboard during the frozen-screen drill: a red banner reading Do not trust the screen, and a clock showing a worst case of 14 hours 10 minutes until the farthest customer falls below 20 psi.">
         </figure>
       </div>
     </div>
-  </div>
-</section>
 
-<section class="sec tight">
-  <div class="wrap">
-    <div class="night rv" style="text-align:center">
-      <div class="head center" style="margin-bottom:24px">
-        <h2>Run a small water system?</h2>
-        <p>Tell us how you would use this, and what would stop you. We are students and would rather learn from an operator than guess.</p>
+    <div class="feedback-bar rv" style="margin-top:24px">
+      <div>
+        <h2>Run a small water or wastewater system?</h2>
+        <p>Tell us where our assumptions break on real equipment. We are student engineers and want blunt field critique rather than guesses.</p>
       </div>
-      <div class="cta" style="justify-content:center">
-        <a class="btn on-night" href="contact.html">Contact us</a>
-        <a class="btn on-night-ghost" href="technology.html#results">Inspect evidence</a>
+      <div class="cta">
+        <a class="btn primary" href="contact.html">Contact us</a>
+        <a class="btn ghost" href="technology.html#results">Inspect test evidence</a>
       </div>
     </div>
   </div>

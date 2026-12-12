@@ -173,7 +173,7 @@
 
 <section class="sec" id="security-controls">
   <div class="wrap">
-    <div class="head center rv">
+    <div class="head rv">
       <h2>Built so a bad actor can't make it lie too.</h2>
     </div>
     <div class="cards">
@@ -189,8 +189,8 @@
 
 <section class="sec alt" id="hardware">
   <div class="wrap">
-    <div class="head center rv">
-      <h2>Explore the Witness Node.</h2>
+    <div class="head rv">
+      <h2>Witness Node hardware &amp; signal-processing method</h2>
       <p>Drag to inspect the 3D enclosure concept from any angle, or open the exploded view to see the off-the-shelf electronics inside.</p>
     </div>
 
@@ -210,8 +210,8 @@
 
     <div class="split" style="margin-top:40px">
       <div class="prose rv">
-        <h3>Cheap on purpose.</h3>
-        <p>The only hardware is the Witness Node, and it has no pressure sensor. It listens to the pump instead of measuring the pipe.</p>
+        <h3>Signal-processing method (no pressure measurement from vibration)</h3>
+        <p>The Witness Node checks <b>mechanical motor spin only</b>; it does not measure pipe PSI. The ESP32 samples the MPU6050 at 1 kHz (256-sample windows, Hann-windowed FFT + RMS vibration energy) and the I2S microphone at 16 kHz (band-limited acoustic energy), then compares both channels against an on-device off/on baseline learned during install calibration (exact C++ DSP code in <code>firmware/</code>, verified to 10<sup>-5</sup> dB against Python across 49 unit tests).</p>
         <p>The parts are all off-the-shelf. The firmware's signal processing was tested against synthetic pumps on a normal computer. The firmware has booted on a real ESP32 development board. It has not yet been recorded on a real pump, so we have no real measurement of how well it tells a pump&#x27;s on from its off. Our team also reports an unrecorded trial on a pump owned by someone outside the team, and says it worked. We do not count that as a result, because there is no recording of it.</p>
       </div>
       <div class="rv">

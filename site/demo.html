@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="assets/site.css">
 <script>document.documentElement.className += " js";(function(){function quiet(e){var t=e.viewTransition;if(!t)return;["ready","finished","updateCallbackDone"].forEach(function(k){if(t[k]&&t[k].catch)t[k].catch(function(){})})}addEventListener("pagereveal",function(e){if(e.viewTransition)document.documentElement.classList.add("vt");quiet(e)});addEventListener("pageswap",quiet)})();</script>
 </head>
-<body class="dark-page">
+<body>
 <a class="skip" href="#main">Skip to the content</a>
 
 <header class="nav">
@@ -50,8 +50,8 @@
 <main id="main">
 <section class="page-head">
   <div class="wrap seq">
-    <h1>The real dashboard, in your browser.</h1>
-    <p class="lede">This is the same page the software serves, driven by recordings of the real engines running each drill on a simulated plant. Pick an attack, press play, and watch the trust light, clock, and evidence log respond.</p>
+    <h1>Interactive dashboard sandbox</h1>
+    <p class="lede">This is the actual dashboard served by the software, replaying recorded runs of our real engines on a simulated plant. Pick an attack, press play, record an operator reading, tick playbook steps, and verify the SHA-256 log.</p>
   </div>
 </section>
 
@@ -77,7 +77,6 @@
 
     <div class="frame">
       <div class="frame-head">
-        <span class="frame-dot" aria-hidden="true"></span>
         <span class="frame-title" id="frame-label">Frozen screen</span>
         <span class="frame-badge">Recorded simulation + in-browser sandbox</span>
       </div>
