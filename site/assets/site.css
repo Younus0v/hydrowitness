@@ -394,6 +394,27 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #fff
 .chart-card figcaption{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:.9rem;line-height:1.58;color:var(--muted)}
 .chart-card figcaption b{color:var(--ink)}
 
+/* ---------- clean gallery exhibit cards (scientific validation) ---------- */
+.exhibit-list{display:flex;flex-direction:column;gap:32px;margin-top:28px}
+.exhibit-card{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:clamp(24px,4vw,44px);align-items:center;padding:clamp(22px,3vw,34px);border:1px solid var(--line);border-radius:20px;background:var(--white);box-shadow:0 2px 6px rgba(10,20,32,.03),0 18px 40px -24px rgba(10,20,32,.14)}
+@media (max-width:900px){.exhibit-card{grid-template-columns:minmax(0,1fr);gap:24px}}
+.exhibit-plot{margin:0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--white);box-shadow:0 10px 26px -18px rgba(10,20,32,.14)}
+.exhibit-plot img{display:block;width:100%;height:auto;border-radius:8px}
+.exhibit-body h3{margin:0 0 8px;font:700 clamp(1.24rem,2vw,1.48rem)/1.22 var(--sans);letter-spacing:-.02em;color:var(--ink)}
+.exhibit-stat{margin:0 0 18px;font:600 .96rem/1.45 var(--sans);color:var(--body)}
+.exhibit-tldr{margin:0 0 18px;padding:18px 20px;border-left:3.5px solid var(--brand);border-radius:0 12px 12px 0;background:var(--brand-soft)}
+.exhibit-tldr-label{display:block;margin:0 0 6px;color:var(--brand);font:800 .76rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.exhibit-tldr p{margin:0;font-size:.96rem;line-height:1.62;color:var(--ink)}
+.exhibit-details{margin-top:4px}
+.exhibit-details > summary{display:inline-flex;align-items:center;gap:8px;padding:6px 0 8px;border-bottom:1px solid var(--line-strong);color:var(--ink);font:700 .95rem/1.2 var(--sans);cursor:pointer;list-style:none;transition:color .15s,border-color .15s}
+.exhibit-details > summary::-webkit-details-marker{display:none}
+.exhibit-details > summary::before{content:"\25B8";color:var(--brand);font-size:.92em;display:inline-block;transition:transform .16s var(--ease)}
+.exhibit-details[open] > summary::before{transform:rotate(90deg)}
+.exhibit-details > summary:hover{color:var(--brand);border-bottom-color:var(--brand)}
+.exhibit-deep{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.9rem;line-height:1.62;color:var(--body)}
+.exhibit-deep p{margin:0 0 10px}
+.exhibit-deep p:last-child{margin-bottom:0}
+
 /* ---------- team page (signature offset frame on founder portraits) ---------- */
 .founders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin:0}
 @media (max-width:840px){.founders{grid-template-columns:minmax(0,1fr)}}
@@ -448,5 +469,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #fff
   .frame iframe{transition:none}
   .pane.verdict{transition:none}
   .exp-fill{transition:none}
+  .exhibit-details > summary::before{transition:none}
   @keyframes vt-in{from{opacity:0}}
 }

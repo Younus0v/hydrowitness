@@ -149,7 +149,62 @@
   </div>
 </section>
 
-<section class="sec alt" id="cost">
+<section class="sec alt" id="validation">
+  <div class="wrap">
+    <div class="head center rv">
+      <h2>Scientific Validation</h2>
+      <p>Independent hydraulic simulation across 310 randomized water systems and third-party cyberattack testing on the public BATADAL benchmark.</p>
+    </div>
+
+    <div class="exhibit-list">
+      <article class="exhibit-card rv">
+        <figure class="exhibit-plot">
+          <img src="assets/img/chart-epanet.webp" width="1100" height="938" decoding="async" alt="Single-panel bar chart showing EPANET/WNTR worst-case hydraulic clock bounds across 310 randomized water systems with exact 95% Clopper-Pearson confidence intervals: 0 of 200 unsafe inside assumptions, and adaptive 5-minute drawdown fitting cutting extreme-demand errors from 12 of 40 (30.0%) down to 3 of 40 (7.5%).">
+        </figure>
+        <div class="exhibit-body">
+          <h3>Hydraulic Clock Bounds</h3>
+          <p class="exhibit-stat">0 / 200 unsafe · 75% lower stress-demand error</p>
+          <div class="exhibit-tldr">
+            <span class="exhibit-tldr-label">TL;DR</span>
+            <p>When SCADA freezes and a pump stops, HydroWitness counts down minutes until the farthest customer drops below 20 psi without needing a calibrated digital twin. Across 200 randomized EPANET networks inside operating assumptions, the worst-case bound was never late—and under extreme demand spikes, adaptive drawdown fitting cuts late estimates from 30.0% to 7.5%.</p>
+          </div>
+          <details class="exhibit-details">
+            <summary>In-Depth Analysis</summary>
+            <div class="exhibit-deep">
+              <p>The clock against EPANET: on 200 randomized systems inside the clock&#x27;s stated assumptions, its worst case promised more time than the simulator&#x27;s truth in 0 of them. A sample of 200 cannot prove the rate is zero: the honest statement is that it is below 1.8% with 95% confidence.</p>
+              <p>Adaptive worst-case demand fitting: when real demand exceeds the configured peak and 5-minute tank readings keep arriving, fitting the observed tank drawdown cut unsafe cases among those 40 stressed EPANET systems from 12 of 40 down to 3 of 40 (95% interval 1.6% to 20.4%). With only a single stale reading (no recent fall to fit), 8 of 40 stay unsafe.</p>
+              <p><b>Scope &amp; caveat:</b> Checked in US EPA WNTR/EPANET hydraulic simulation; physical gravity tank-drawdown testing is scheduled next. Inspect all claim-by-claim evidence in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/VALIDATION_MATRIX.md"><code>docs/VALIDATION_MATRIX.md</code></a> or full confidence intervals on <a href="technology.html#how-sure">Technology</a>.</p>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <article class="exhibit-card rv">
+        <figure class="exhibit-plot">
+          <img src="assets/img/chart-batadal.webp" width="1100" height="925" decoding="async" alt="Single-panel grouped bar chart comparing official BATADAL C-Town benchmark combined score S across Dataset 04 development attacks and unseen Held-out Test attacks: HydroWitness paired with standard threshold alarms catches 7 of 7 unseen test attacks (S=0.766, 98.6% precision, 8-hour median detection latency) with 0 false positives in 365 clean days.">
+        </figure>
+        <div class="exhibit-body">
+          <h3>BATADAL Cyberattack Benchmark</h3>
+          <p class="exhibit-stat">7 / 7 unseen attacks (S = 0.766) · 0 FP in 365 days</p>
+          <div class="exhibit-tldr">
+            <span class="exhibit-tldr-label">TL;DR</span>
+            <p>To test against attacks we did not write, we ran HydroWitness's SCADA consistency rules on the independent BATADAL water-cyberattack dataset. Paired with standard alarm thresholds, it catches all 7 unseen held-out attacks at 98.6% precision and cuts median detection time from 20 hours down to 8 hours—with zero false alarms across a full clean year.</p>
+          </div>
+          <details class="exhibit-details">
+            <summary>In-Depth Analysis</summary>
+            <div class="exhibit-deep">
+              <p>Strict split separation was enforced: all thresholds calibrated on the 365 clean days of Dataset 03, developed on Dataset 04 (7 attacks), and scored once on the untouched Held-out Test set (1,682 normal hours + 407 attack hours).</p>
+              <p>Real blind spot caught and fixed on BATADAL: Initial BATADAL dataset04 run found that ConsistencyChecker._observe_replay checked only the joint (tank_level, pressure, demand) tuple, so partial-channel tank-level replays (Attacks 1, 2, 6, 7) slipped past while downstream pressure stayed live. Adding a single-channel non-trivial tank-level replay check (&gt;= 0.5 ft travel, &gt;= 5 distinct readings) raised dataset04 detection from 3 of 7 (TPR 10.0%) to 6 of 7 (TPR 46.5%) with 0 false positives across 365 clean days in dataset03. (Dataset 04: 3 of 7, S=0.354 → 6 of 7, S=0.622).</p>
+              <p><b>Scope &amp; caveat:</b> C-Town is itself a hydraulic simulation and contains SCADA telemetry only (no physical Witness Nodes). See per-attack tables and SHA-256 checksums on <a href="technology.html#batadal">Technology</a> and <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/batadal.md"><code>results/batadal.md</code></a>.</p>
+            </div>
+          </details>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="cost">
   <div class="wrap">
     <div class="head rv">
       <h2>6. Commercial open-core model and target pricing</h2>
