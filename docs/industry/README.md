@@ -5,7 +5,7 @@ This folder tracks auditable external feedback from water-systems researchers, O
 | File | Contents |
 |---|---|
 | `EXTERNAL_REVIEWS.md` | Written external technical critiques, concrete engineering changes made in response, and anonymized utility operator survey/community feedback |
-| `OUTREACH_LOG.csv` | Anonymized outreach record (62 emails sent Dec 10–12, 2026: 60 delivered, 2 bounced; 2 written technical critiques + 1 referral reply received; zero personal emails stored) |
+| `OUTREACH_LOG.csv` | Anonymized outreach record (78 emails sent Dec 10–12, 2026: 76 delivered, 2 bounced; 2 written technical reviews + 1 referral reply received; zero personal emails stored) |
 
 ## Disclosure & Privacy Policy
 
