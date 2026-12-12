@@ -394,6 +394,12 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #fff
 .chart-card figcaption{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:.9rem;line-height:1.58;color:var(--muted)}
 .chart-card figcaption b{color:var(--ink)}
 
+/* ---------- self-hosted launch film showcase ---------- */
+.film-shell{max-width:960px;margin:0 auto;overflow:hidden;border:1px solid var(--line-strong);border-radius:20px;background:var(--night);box-shadow:0 4px 12px rgba(10,20,32,.06),0 26px 56px -26px rgba(10,20,32,.24)}
+.film-video{display:block;width:100%;aspect-ratio:16/9;background:var(--night)}
+.film-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:13px 20px;background:var(--surface);border-top:1px solid var(--line);font-size:.86rem;color:var(--muted)}
+.film-meta b{color:var(--ink)}
+
 /* ---------- clean gallery exhibit cards (scientific validation) ---------- */
 .exhibit-list{display:flex;flex-direction:column;gap:32px;margin-top:28px}
 .exhibit-card{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:clamp(24px,4vw,44px);align-items:center;padding:clamp(22px,3vw,34px);border:1px solid var(--line);border-radius:20px;background:var(--white);box-shadow:0 2px 6px rgba(10,20,32,.03),0 18px 40px -24px rgba(10,20,32,.14)}

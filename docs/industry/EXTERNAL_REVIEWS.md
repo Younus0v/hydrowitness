@@ -39,7 +39,7 @@ This log records written critiques from independent external practitioners and t
 
 ---
 
-## Operator Field Survey Log (Anonymous Responses Received — 3 Total)
+## Operator Field Survey Log (Anonymous Responses Received — 4 Total)
 
 *Note: Optional follow-up email addresses submitted on Question 11 are kept strictly private outside this repository.*
 
@@ -63,6 +63,12 @@ This log records written critiques from independent external practitioners and t
 - **SCADA outage backup:** Calls someone on site / checks local gauge or sight glass; `15 to 30 min` drive time at 2 a.m.; 0 untrusted SCADA incidents in last 12 months.
 - **Adoption blocker & price:** *"Ease of install and reliability"*; max willingness to pay `Under $100` per box at 150-asset scale; approval authority: `"Myself"`.
 
+### Response 4 — Small-Town Water Utility Operator (Dec 12, 2026)
+- **Role & system size:** Operator · `3,301 to 10,000` residents (`1` storage tank/pump at largest site — directly matching HydroWitness V1's single-tank hydraulic clock scope).
+- **SCADA outage backup & reliability:** Walks to the tank; **`Over an hour`** to physically reach the site at 2 a.m.; reported **`3 to 5` times in the last 12 months** when SCADA or a remote screen showed data they did not trust (second independent active operator reporting 3–5 untrusted incidents/yr).
+- **False-alarm tolerance:** **`2 to 3` false alarms per month** breaks trust (matching Response 1's strict false-alarm bar).
+- **Price & procurement authority:** Max one-time willingness to pay: **`$100 to $199` per box** (confirming price sensitivity at single-site small towns and supporting RWA bulk / grant-subsidized discounts below the $299 commercial list price). Approval: `"Purchasing"`.
+
 ### Community Practitioner Feedback — Water Operators & Industrial PLC Integrators (`r/WaterTreatment` & `r/PLC`, Dec 12, 2026)
 - **Key engineering & market insights from active water/wastewater operators and municipal PLC integrators:**
   1. **Zero-PLC-code-modification reality (`r/PLC`):** Experienced rural-water integrators warned that roughly 85% of legacy rural stations (SLC500 / MicroLogix / undocumented 2000s code) will **not** modify PLC ladder logic to enable Modbus or OPC UA. Integrators shared a proven field technique: **passive serial eavesdropping (RS-485/Modbus RTU wiretap with TX physically disconnected)**, which requires zero spare PLC ports, zero PLC edits, and enforces physical read-only isolation—alongside historian CSV exports, existing Modbus TCP/OPC UA gateways, and **DNP3** (increasingly standard on Micro800/cellular municipal lift stations).
@@ -76,4 +82,4 @@ This log records written critiques from independent external practitioners and t
 
 ### Still open under audit item 43
 - Full line-by-line independent code, OT threat-model, and FMEA audit (additional university water-cybersecurity & ICS researchers contacted across Waves 1–4; follow-ups scheduled Dec 15–17).
-- Direct small-rural (`<3,300` population) water operator interviews and signed letters of support (active outreach to 60 delivered rural water association, circuit rider, RCAP, EFC, academic, and water-facility contacts in `docs/industry/OUTREACH_LOG.csv`).
+- Direct small-rural (`<3,300` population) water operator interviews and signed letters of support (active outreach to 76 delivered rural water association, circuit rider, RCAP, EFC, academic, and water-facility contacts in `docs/industry/OUTREACH_LOG.csv`).
