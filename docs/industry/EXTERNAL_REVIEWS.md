@@ -39,9 +39,9 @@ This log records written critiques from independent external practitioners and t
 
 ---
 
-## Operator Field Survey Log (Anonymous Responses Received — 4 Total)
+## Operator Field Survey Log (Anonymous Responses Received — 6 Verified)
 
-*Note: Optional follow-up email addresses submitted on Question 11 are kept strictly private outside this repository.*
+*Note: Optional follow-up email addresses submitted on Question 11 are kept strictly private outside this repository. Unverified spam/test submissions are excluded.*
 
 ### Response 1 — Utility Superintendent / Manager (Dec 12, 2026)
 - **Role & system size:** Superintendent or manager · Over 10,000 residents (`19 tanks and 27 pumps throughout the system`)
@@ -68,6 +68,20 @@ This log records written critiques from independent external practitioners and t
 - **SCADA outage backup & reliability:** Walks to the tank; **`Over an hour`** to physically reach the site at 2 a.m.; reported **`3 to 5` times in the last 12 months** when SCADA or a remote screen showed data they did not trust (second independent active operator reporting 3–5 untrusted incidents/yr).
 - **False-alarm tolerance:** **`2 to 3` false alarms per month** breaks trust (matching Response 1's strict false-alarm bar).
 - **Price & procurement authority:** Max one-time willingness to pay: **`$100 to $199` per box** (confirming price sensitivity at single-site small towns and supporting RWA bulk / grant-subsidized discounts below the $299 commercial list price). Approval: `"Purchasing"`.
+
+### Response 5 — Small-Rural Water Utility Operator (Dec 12, 2026)
+- **Role & system size:** Operator · **`500 to 3,300` residents** (`11` storage tanks / `11` pumps) — EPA small-rural community water system tier.
+- **SCADA outage backup & reliability:** Walks to the tank; **`30 to 60 min`** drive time at 2 a.m.; 0 untrusted SCADA incidents in last 12 months.
+- **False-alarm tolerance:** **`0` false alarms per month** tolerance (reinforcing HydroWitness's strict zero-false-alarm latching design).
+- **Adoption pushback & price:** Stated *"Nothing. They already exist."* and selected `I would not buy it` — an important negative market signal showing we must clearly differentiate read-only external verification from wired PLC/RTU monitors.
+- **Procurement authority:** **`"$1000 limit with no quote, manager/oro approval"`** — directly corroborating our `$1,000` municipal micro-purchase threshold audit (`docs/PROCUREMENT_THRESHOLDS.md`) and confirming a `$299/node` starter unit sits well under rural ORO no-quote spending authority.
+
+### Response 6 — Regional Municipal Water SCADA Integrator (Dec 12, 2026)
+- **Role & system size:** Engineer / SCADA Integrator supporting **`3,301 to 10,000`-resident municipal water systems across South Carolina** (*"I'm an integrator, so most of the ones in South Carolina"*).
+- **SCADA outage backup & reliability:** Relies on local gauge or sight glass when SCADA is blank; **`Over an hour`** to reach critical tanks/pumps at 2 a.m.; reported **`More than 5` times in the last 12 months** when SCADA or a remote screen showed untrusted data.
+- **Adoption blocker & price:** Primary blocker: **`"Money"`**; max one-time willingness to pay: **`Over $600` per box** (more than 2× our proposed `$299/node` commercial price).
+- **Procurement authority:** **`"Treatment superintendent can approve up to $10k before going to city council"`** — aligning directly with Responses 1 & 2 (`$10k–$15k` direct superintendent spending authority).
+- **Follow-up opt-in:** Voluntarily opted in for written engineering follow-up (corporate email kept strictly private outside this repository).
 
 ### Community Practitioner Feedback — Water Operators & Industrial PLC Integrators (`r/WaterTreatment` & `r/PLC`, Dec 12, 2026)
 - **Key engineering & market insights from active water/wastewater operators and municipal PLC integrators:**
