@@ -141,6 +141,38 @@ def evaluation_fields() -> dict[str, str]:
     failure = (f"When we jam the witnesses as well, HydroWitness still warns ({_got(both['hydrowitness_warned'])}), but only because a Witness Node "
                f"went silent. It cannot tell what the pumps are doing, so it reaches red in {both['hydrowitness_red']['detected']} of {nruns} runs with a "
                f"forged screen, and in {rep_['hydrowitness_red']['detected']} of {nruns} when the screen replays old data (the repeated sequence gives it away).")
+    hw_pct = round(100.0 * hw_hit / n_runs, 1) if n_runs else 0.0
+    fl_pct = round(100.0 * fl_hit / n_runs, 1) if n_runs else 0.0
+    al_pct = round(100.0 * al_hit / n_runs, 1) if n_runs else 0.0
+    home_graph = (
+        '<div class="sci-graph" role="img" '
+        f'aria-label="Bar chart comparing attack detection rates across {n_runs} simulated water-system attacks: '
+        f'HydroWitness {hw_pct:g}% ({hw_hit} of {n_runs}), Alarm panel with flat-line check {fl_pct:g}% ({fl_hit} of {n_runs}), '
+        f'and Plain SCADA alarm panel {al_pct:g}% ({al_hit} of {n_runs}).">\n'
+        '      <div class="sg-head">\n'
+        '        <div><h3>Attack detection across simulated water-system attacks</h3>'
+        f'<p>{n_runs} no-operator attack runs across {len(c.get("attack_plants") or ("demo", "small"))} small-utility plant profiles</p></div>\n'
+        '        <span class="sg-tag">Simulation · 0 false alarms</span>\n'
+        '      </div>\n'
+        '      <div class="sg-rows">\n'
+        '        <div class="sg-row is-primary">\n'
+        '          <div class="sg-meta"><b>HydroWitness</b><span>Witness Node + 7 consistency rules</span></div>\n'
+        f'          <div class="sg-track"><div class="sg-fill" style="width:{hw_pct:.1f}%"></div></div>\n'
+        f'          <div class="sg-val"><b>{hw_pct:g}%</b><small>{hw_hit} / {n_runs}</small></div>\n'
+        '        </div>\n'
+        '        <div class="sg-row">\n'
+        '          <div class="sg-meta"><b>Alarm panel + flat-line check</b><span>300 s freeze timeout added</span></div>\n'
+        f'          <div class="sg-track"><div class="sg-fill muted" style="width:{fl_pct:.1f}%"></div></div>\n'
+        f'          <div class="sg-val"><b>{fl_pct:g}%</b><small>{fl_hit} / {n_runs}</small></div>\n'
+        '        </div>\n'
+        '        <div class="sg-row">\n'
+        '          <div class="sg-meta"><b>Standard SCADA alarm panel</b><span>Level, pressure &amp; timeout limits</span></div>\n'
+        f'          <div class="sg-track"><div class="sg-fill light" style="width:{al_pct:.1f}%"></div></div>\n'
+        f'          <div class="sg-val"><b>{al_pct:g}%</b><small>{al_hit} / {n_runs}</small></div>\n'
+        '        </div>\n'
+        '      </div>\n'
+        '    </div>'
+    )
     return {
         "EVAL_TABLE": "\n          ".join(rows), "EVAL_MISSED_TEXT": html.escape(missed), "EVAL_FALSE_TEXT": html.escape(false),
         "EVAL_COUNTDOWN_TEXT": html.escape(countdown, quote=False), "EVAL_FAILURE_TEXT": html.escape(failure),
@@ -150,6 +182,7 @@ def evaluation_fields() -> dict[str, str]:
         "EVAL_ATTACK_TOTAL": str(n_runs), "EVAL_HW_HIT": str(hw_hit), "EVAL_ALARM_HIT": str(al_hit),
         "EVAL_LOW_LEVEL_FT": f"{c['alarm_panel']['low_level_ft']:g}", "EVAL_LOW_PSI": f"{c['alarm_panel']['low_pressure_psi']:g}",
         "EVAL_NO_DATA_S": f"{c['alarm_panel']['no_data_after_s']:g}", "EVAL_FLAT_S": f"{c['alarm_panel']['flat_line_after_s']:g}",
+        "HOME_SCI_GRAPH": home_graph,
     }
 
 

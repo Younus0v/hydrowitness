@@ -55,8 +55,8 @@
         <h1>When the screen lies, the pipes still tell the truth.</h1>
         <p class="lede">A clamp-on sensor for water pumps that catches frozen or spoofed SCADA screens and counts down minutes of safe water pressure—without ever touching the control system.</p>
         <div class="cta">
-          <a class="btn primary" href="#demo">See it catch an attack</a>
-          <a class="btn ghost" href="demo.html">Try live dashboard</a>
+          <a class="btn primary" href="demo.html">Try live demo</a>
+          <a class="btn ghost" href="how-it-works.html">How it works</a>
         </div>
       </div>
       <figure class="hero-visual seq">
@@ -98,109 +98,61 @@
   </div>
 </section>
 
-<section class="sec">
+<section class="sec" id="external-validation">
   <div class="wrap">
-    <div class="head center rv">
-      <h2>How it works in three simple steps.</h2>
-      <p>HydroWitness runs on its own separate read-only computer outside the PLC. It never sends commands to the plant.</p>
+    <div class="head rv">
+      <h2>Scientific &amp; market validation.</h2>
+      <p>Verified across <b>310 randomized EPANET systems</b> and the public BATADAL water-cyberattack benchmark, and validated with researchers, water operators, and PLC integrators across <b>75+</b> water-sector engagements.</p>
+    </div>
+
+    <div class="rv">
+      <div class="sci-graph" role="img" aria-label="Bar chart comparing attack detection rates across 210 simulated water-system attacks: HydroWitness 100% (210 of 210), Alarm panel with flat-line check 57.1% (120 of 210), and Plain SCADA alarm panel 28.6% (60 of 210).">
+      <div class="sg-head">
+        <div><h3>Attack detection across simulated water-system attacks</h3><p>210 no-operator attack runs across 3 small-utility plant profiles</p></div>
+        <span class="sg-tag">Simulation · 0 false alarms</span>
+      </div>
+      <div class="sg-rows">
+        <div class="sg-row is-primary">
+          <div class="sg-meta"><b>HydroWitness</b><span>Witness Node + 7 consistency rules</span></div>
+          <div class="sg-track"><div class="sg-fill" style="width:100.0%"></div></div>
+          <div class="sg-val"><b>100%</b><small>210 / 210</small></div>
+        </div>
+        <div class="sg-row">
+          <div class="sg-meta"><b>Alarm panel + flat-line check</b><span>300 s freeze timeout added</span></div>
+          <div class="sg-track"><div class="sg-fill muted" style="width:57.1%"></div></div>
+          <div class="sg-val"><b>57.1%</b><small>120 / 210</small></div>
+        </div>
+        <div class="sg-row">
+          <div class="sg-meta"><b>Standard SCADA alarm panel</b><span>Level, pressure &amp; timeout limits</span></div>
+          <div class="sg-track"><div class="sg-fill light" style="width:28.6%"></div></div>
+          <div class="sg-val"><b>28.6%</b><small>60 / 210</small></div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <div class="big-stats four rv">
+      <div class="big-stat"><b>0 / 446</b><span>0 false alarms in 446 simulated healthy site-days</span></div>
+      <div class="big-stat"><b>&lt;95 s</b><span>Frozen screen: red in 95 seconds · Replayed data: red in 50 seconds</span></div>
+      <div class="big-stat"><b>310</b><span>Randomized EPANET hydraulic networks verified</span></div>
+      <div class="big-stat"><b>7 / 7</b><span>Held-out BATADAL attacks caught (98.6% precision)</span></div>
     </div>
 
     <div class="cards rv">
       <div class="card">
-        <span class="num-step">01</span>
-        <h3>Clamp on the pump</h3>
-        <p>A small box clamps onto the outside of the motor and listens to vibration and sound to confirm whether the pump is actually spinning—using zero PLC inputs.</p>
+        <h3>Hydraulic Engineering</h3>
+        <p>Reviewed by a <b>Water Distribution Systems Analysis SME</b> (<em>"Time-to-Trouble would be a useful metric for water utilities"</em>; anonymous, no endorsement implied), shaping our WNTR methodology and single-zone scope.</p>
       </div>
       <div class="card">
-        <span class="num-step">02</span>
-        <h3>Catch a lying screen</h3>
-        <p>Seven physics and signal checks compare SCADA against the pump. Frozen screens turn red in 95 seconds; replayed data turns red in 50 seconds.</p>
+        <h3>OT Cybersecurity Review</h3>
+        <p>Reviewed by a <b>University Cybersecurity Center Director</b> (name withheld pending permission), driving our BATADAL precision (98.6%), median latency (8 h), and physical motor-vs-flow limit.</p>
       </div>
       <div class="card">
-        <span class="num-step">03</span>
-        <h3>Count down safe pressure</h3>
-        <p>From the tank water level (not vibration), a hydraulic clock shows exact worst-case minutes left before customer pressure drops below 20 psi.</p>
+        <h3>Market Validation</h3>
+        <p>Municipal operator surveys and PLC integrator reviews confirmed <b>3–5 untrusted SCADA incidents/yr</b>, <b>30–60 min 2 a.m. drive times</b>, <b>$10k–$15k</b> direct purchase approval, and <b>$350–$600/box</b> willingness to pay.</p>
       </div>
     </div>
-    <p class="fine rv" style="text-align:center;margin-inline:auto">Want full PLC topology, 1 kHz / 16 kHz signal processing, and known limits (including air-bound pumps)? <a href="technology.html">Read the technical specs →</a></p>
-  </div>
-</section>
-
-<section class="sec alt" id="demo">
-  <div class="wrap">
-    <div class="head rv">
-      <h2>Watch it catch a fake screen live.</h2>
-      <p>Pick an attack below and press play. Software is verified in simulation; the ESP32 prototype has booted on the bench, with real-pump tests next.</p>
-    </div>
-
-    <div class="demo">
-      <fieldset class="scen">
-        <legend>Pick an attack</legend>
-        <button type="button" data-scen="frozen" aria-pressed="true">Frozen screen</button>
-        <button type="button" data-scen="replay" aria-pressed="false">Replayed data</button>
-        <button type="button" data-scen="forged" aria-pressed="false">Forged screen</button>
-      </fieldset>
-      <p class="blurb" id="blurb"></p>
-      <p class="timing" id="timing"></p>
-
-      <div class="box">
-        <div class="stage">
-          <section class="pane" aria-labelledby="p1">
-            <h3 id="p1">What SCADA says<small>Operator control-room screen</small></h3>
-            <div class="hmi" role="img" aria-label="A mock SCADA screen showing the tank level, Pump 2 running and communications OK">
-              <div class="hmi-bar"><span>Demo Valley Water</span><span id="h-clock">14:02:00</span></div>
-              <dl class="hmi-grid">
-                <dt>Tank 1 level</dt><dd id="h-level">14.20 ft</dd>
-                <dt>Pump 1</dt><dd>STOPPED<small>0 gpm</small></dd>
-                <dt>Pump 2</dt><dd>RUNNING<small id="h-flow">183 gpm</small></dd>
-                <dt>Comms</dt><dd>OK</dd>
-                <dt>Alarms</dt><dd>None</dd>
-              </dl>
-              <svg id="h-trend" viewBox="0 0 200 52" preserveAspectRatio="none" aria-hidden="true">
-                <line x1="0" y1="26" x2="200" y2="26" stroke="#A4B0B8" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="3 3"/>
-                <polyline id="h-line" class="trace" points="" style="stroke:#1F2D38"/>
-              </svg>
-            </div>
-            <p class="hmi-cap">Tank level, last 60 seconds. This is what the operator sees.</p>
-          </section>
-
-          <section class="pane" aria-labelledby="p2">
-            <h3 id="p2">What the pipes say<small>A Witness Node clamped on Pump 2</small></h3>
-            <svg id="chart" class="chart" viewBox="0 0 400 226" role="img" aria-labelledby="chart-t">
-              <title id="chart-t">Strip chart of Pump 2 vibration and sound over time</title>
-              <defs><clipPath id="reveal"><rect id="rev" x="0" y="0" width="0" height="226"/></clipPath></defs>
-              <g id="grid"></g>
-              <text class="lbl" x="4" y="14">Vibration</text>
-              <text class="lbl" x="4" y="124">Sound</text>
-              <line id="atk" x1="0" y1="20" x2="0" y2="206" stroke="#0A1420" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
-              <polyline id="tr-vib" class="trace" points="" clip-path="url(#reveal)"/>
-              <polyline id="tr-snd" class="trace" points="" clip-path="url(#reveal)"/>
-              <g id="marks"></g>
-            </svg>
-            <p class="reading" id="reading"></p>
-          </section>
-
-          <section class="pane verdict" id="verdict" data-state="green" aria-labelledby="p3">
-            <h3 id="p3">What HydroWitness says</h3>
-            <div class="light" id="light" aria-hidden="true"></div>
-            <p class="vword" id="vword">Green</p>
-            <div style="display:contents" aria-live="polite" aria-atomic="false">
-              <p class="vhead" id="vhead">Screen and witnesses agree</p>
-              <p class="vact" id="vact">Nothing to do.</p>
-              <ul class="why" id="why"></ul>
-            </div>
-          </section>
-        </div>
-
-        <div class="controls">
-          <button class="play" id="play" type="button">Play</button>
-          <input id="t" type="range" min="-20" max="130" step="0.5" value="-20" aria-label="Time since the attack began">
-          <output class="tlabel" id="tlabel" for="t"></output>
-        </div>
-      </div>
-      <noscript><p class="fine">The drill replay needs JavaScript. The same numbers are on the Technology page.</p></noscript>
-      <p class="fine">Simulated plant and simulated Witness Node at 10× speed (medians of five runs each). For the interactive dashboard sandbox, <a href="demo.html">open the Demo page</a>.</p>
-    </div>
+    <p class="fine rv">Want all 4 publication validation graphs, BATADAL splits, 3D hardware viewer, and full limits? <a href="technology.html#graphs">Inspect the Technology page →</a></p>
   </div>
 </section>
 
@@ -209,9 +161,9 @@
     <div class="two rv">
       <div>
         <h2>Know how many minutes you have left.</h2>
-        <p>When SCADA goes dark or turns red, HydroWitness gives operators a clear worst-case countdown until pressure drops below 20 psi, plus a step-by-step Lockout Playbook and tamper-evident evidence log.</p>
+        <p>When SCADA freezes or turns red, HydroWitness gives operators a worst-case countdown until pressure drops below 20 psi, a Lockout Playbook, and a tamper-evident evidence log—completely read-only.</p>
         <div class="cta">
-          <a class="btn on-night" href="demo.html">Try the live dashboard</a>
+          <a class="btn on-night" href="demo.html">Open interactive demo</a>
           <a class="btn on-night-ghost" href="how-it-works.html">How it works</a>
         </div>
       </div>
@@ -222,72 +174,12 @@
   </div>
 </section>
 
-<section class="sec" id="external-validation">
-  <div class="wrap">
-    <div class="head rv">
-      <h2>Verified in benchmarks. Validated with the water industry.</h2>
-      <p>Tested across open hydraulic and cybersecurity benchmarks, and refined with researchers, utility operators, and PLC integrators across <b>75+</b> water-sector outreach engagements.</p>
-    </div>
-
-    <div class="big-stats four rv">
-      <div class="big-stat"><b>0 / 446</b><span>0 false alarms in 446 simulated healthy site-days</span></div>
-      <div class="big-stat"><b>210 / 210</b><span>simulated attacks caught across 3 plant profiles</span></div>
-      <div class="big-stat"><b>310</b><span>Clock verified on 310 randomized EPANET systems</span></div>
-      <div class="big-stat"><b>7 / 7</b><span>held-out BATADAL attacks caught (98.6% precision)</span></div>
-    </div>
-
-    <div class="chart-deck rv" data-chart-deck>
-      <div class="chart-bar">
-        <span class="chart-bar-title">Scientific Validation Graphs</span>
-        <div class="chart-tabs" role="tablist" aria-label="Select validation graph">
-          <button type="button" role="tab" data-chart-tab="ablation" aria-selected="true">Detection &amp; Ablation</button>
-          <button type="button" role="tab" data-chart-tab="batadal" aria-selected="false">BATADAL Benchmark</button>
-          <button type="button" role="tab" data-chart-tab="epanet" aria-selected="false">EPANET 310 &amp; Sensitivity</button>
-          <button type="button" role="tab" data-chart-tab="soak" aria-selected="false">2-Hour Soak Test</button>
-        </div>
-      </div>
-      <figure class="chart-panel" data-chart-panel="ablation">
-        <img src="assets/img/chart-ablation.webp" width="1500" height="584" decoding="async" alt="Two-panel scientific bar chart showing HydroWitness layer-by-layer attack detection ablation across 210 runs (60/210 plain alarm panel vs. 210/210 full HydroWitness) and false-alarm safeguard ablation (35 false alarms without the 8-second grace window vs. 0 with full HydroWitness).">
-        <figcaption><b>Figure 1 · Controlled Component Ablation (210 attack runs across 3 plant profiles):</b> Plain alarm panels catch only 60/210 (28.6%) no-operator attacks, while full HydroWitness catches 210/210 (100%). Removing the 8 s command-lag grace window causes 35 false alarms across 35 normal pump cycles vs. 0 with safeguards enabled. (Simulation data; <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/ablation.md"><code>results/ablation.md</code></a>.)</figcaption>
-      </figure>
-      <figure class="chart-panel" data-chart-panel="batadal" hidden>
-        <img src="assets/img/chart-batadal.webp" width="1500" height="548" loading="lazy" decoding="async" alt="Two-panel scientific bar chart of the public BATADAL water-cyberattack benchmark: HydroWitness paired with threshold alarms reaches S=0.816 on dev and S=0.766 on held-out test with 0 false positives in 365 clean days, and fixing Rule 7 partial-channel replay raised dev detection from 3/7 to 6/7.">
-        <figcaption><b>Figure 2 · Public Third-Party BATADAL Water-Cyberattack Benchmark (15,027 hours, SCADA-only):</b> Calibrated strictly on 365 clean days (0 FP), HydroWitness paired with standard threshold alarms catches 7/7 unseen held-out test attacks (S=0.766, 98.6% precision, 8 h median latency vs. 20 h plain alarm panel) without ML. (<a href="https://github.com/Younus0v/hydrowitness/blob/main/results/batadal.md"><code>results/batadal.md</code></a>.)</figcaption>
-      </figure>
-      <figure class="chart-panel" data-chart-panel="epanet" hidden>
-        <img src="assets/img/chart-epanet.webp" width="1500" height="581" loading="lazy" decoding="async" alt="Two-panel scientific chart: left shows EPANET/WNTR worst-case clock bounds with 95% confidence intervals across 310 systems (0/200 unsafe inside assumptions; adaptive fitting cutting stress-demand unsafe cases from 12/40 to 3/40); right shows 4,000-trial Monte Carlo survey-error trade-off from 10.0% at 0 ft down to 1.0% at 4 ft.">
-        <figcaption><b>Figure 3 · EPANET/WNTR Hydraulic Validation (310 Systems) &amp; Survey-Error Monte Carlo (4,000 Trials):</b> 0/200 unsafe worst-case predictions inside assumptions; adaptive drawdown fitting slashes extreme-stress unsafe cases from 30.0% (12/40) to 7.5% (3/40), and a 2 ft setup allowance cuts assumed survey-error risk from 10.0% to 3.5%.</figcaption>
-      </figure>
-      <figure class="chart-panel" data-chart-panel="soak" hidden>
-        <img src="assets/img/chart-soak.webp" width="1500" height="545" loading="lazy" decoding="async" alt="Two-panel scientific chart of a continuous 2-hour server soak test across 1x, 10x, and 20x load (56,457 HTTP 200 responses, 0 errors, 9.4 ms p95 latency at 1x) and flat server resident memory (61 MB start to 46 MB end, 77 MB peak, zero memory leak).">
-        <figcaption><b>Figure 4 · 2-Hour Multi-Load Server Soak Test (56,457 HTTP 200s, 0 Errors):</b> Verified flat resident memory (61 MB start, 46 MB end, 77 MB peak — no leak), 9.4 ms p95 dashboard latency at 1× load, and an intact SHA-256 hash-chained evidence log. (<a href="https://github.com/Younus0v/hydrowitness/blob/main/results/soak.md"><code>results/soak.md</code></a>.)</figcaption>
-      </figure>
-    </div>
-
-    <div class="cards rv">
-      <div class="card">
-        <h3>Hydraulic Engineering</h3>
-        <p>Reviewed by a <b>Water Distribution Systems Analysis SME</b> (<em>"Time-to-Trouble would be a useful metric for water utilities"</em>; anonymous, no endorsement implied), shaping our WNTR Methods and single-zone scope.</p>
-      </div>
-      <div class="card">
-        <h3>OT Cybersecurity Review</h3>
-        <p>Reviewed by a <b>University Cybersecurity Center Director</b> (name withheld pending permission), driving our BATADAL precision (98.6%), median latency (8 h), and physical motor-vs-flow limit.</p>
-      </div>
-      <div class="card">
-        <h3>Market Validation</h3>
-        <p>Municipal water operator surveys and PLC integrator reviews confirmed <b>3–5 untrusted SCADA incidents/yr</b>, <b>30–60 min 2 a.m. drive times</b>, <b>$10k–$15k</b> direct purchase approval, and <b>$350–$600/box</b> willingness to pay.</p>
-      </div>
-    </div>
-    <p class="fine rv">Full transparent validation logs, open limits, and benchmark checksums are public in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/industry/EXTERNAL_REVIEWS.md"><code>EXTERNAL_REVIEWS.md</code></a> and <a href="technology.html#how-sure">Technology &amp; Limits</a>. Physical two-pump hardware tests are next.</p>
-  </div>
-</section>
-
-<section class="sec tight">
+<section class="sec">
   <div class="wrap">
     <div class="feedback-bar rv">
       <div>
         <h2>Run a water system or review OT security?</h2>
-        <p>Try the open-source software, inspect every test log, or tell us what would make HydroWitness more useful in the field.</p>
+        <p>Try the open-source verification core, inspect every benchmark log, or tell us what would make HydroWitness more useful in the field.</p>
       </div>
       <div class="cta">
         <a class="btn primary" href="contact.html">Contact us</a>
@@ -349,7 +241,5 @@
 
 <script src="assets/vendor/lenis.min.js"></script>
 <script src="assets/site.js"></script>
-<script src="assets/replay-logic.js"></script>
-<script src="assets/replay.js"></script>
 </body>
 </html>

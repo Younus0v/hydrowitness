@@ -1,6 +1,6 @@
 title: Demo · HydroWitness
 description: The real HydroWitness dashboard, running in your browser. Pick an attack drill and watch the trust light, the clock and the evidence log respond.
-scripts: assets/demo.js
+scripts: assets/demo.js, assets/replay-logic.js, assets/replay.js
 ---
 <section class="page-head">
   <div class="wrap seq">
@@ -44,7 +44,83 @@ scripts: assets/demo.js
   </div>
 </section>
 
-<section class="sec alt">
+<section class="sec alt" id="quick-replay">
+  <div class="wrap">
+    <div class="head rv">
+      <h2>Quick 10× waveform &amp; verdict replay</h2>
+      <p>Side-by-side timeline comparing what SCADA claims, what the clamp-on pump node measures, and when HydroWitness escalates to amber and red.</p>
+    </div>
+    <div class="demo">
+      <fieldset class="scen">
+        <legend>Pick an attack</legend>
+        <button type="button" data-scen="frozen" aria-pressed="true">Frozen screen</button>
+        <button type="button" data-scen="replay" aria-pressed="false">Replayed data</button>
+        <button type="button" data-scen="forged" aria-pressed="false">Forged screen</button>
+      </fieldset>
+      <p class="blurb" id="blurb"></p>
+      <p class="timing" id="timing"></p>
+
+      <div class="box">
+        <div class="stage">
+          <section class="pane" aria-labelledby="p1">
+            <h3 id="p1">What SCADA says<small>Operator control-room screen</small></h3>
+            <div class="hmi" role="img" aria-label="A mock SCADA screen showing the tank level, Pump 2 running and communications OK">
+              <div class="hmi-bar"><span>Demo Valley Water</span><span id="h-clock">14:02:00</span></div>
+              <dl class="hmi-grid">
+                <dt>Tank 1 level</dt><dd id="h-level">14.20 ft</dd>
+                <dt>Pump 1</dt><dd>STOPPED<small>0 gpm</small></dd>
+                <dt>Pump 2</dt><dd>RUNNING<small id="h-flow">183 gpm</small></dd>
+                <dt>Comms</dt><dd>OK</dd>
+                <dt>Alarms</dt><dd>None</dd>
+              </dl>
+              <svg id="h-trend" viewBox="0 0 200 52" preserveAspectRatio="none" aria-hidden="true">
+                <line x1="0" y1="26" x2="200" y2="26" stroke="#A4B0B8" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="3 3"/>
+                <polyline id="h-line" class="trace" points="" style="stroke:#1F2D38"/>
+              </svg>
+            </div>
+            <p class="hmi-cap">Tank level, last 60 seconds. This is what the operator sees.</p>
+          </section>
+
+          <section class="pane" aria-labelledby="p2">
+            <h3 id="p2">What the pipes say<small>A Witness Node clamped on Pump 2</small></h3>
+            <svg id="chart" class="chart" viewBox="0 0 400 226" role="img" aria-labelledby="chart-t">
+              <title id="chart-t">Strip chart of Pump 2 vibration and sound over time</title>
+              <defs><clipPath id="reveal"><rect id="rev" x="0" y="0" width="0" height="226"/></clipPath></defs>
+              <g id="grid"></g>
+              <text class="lbl" x="4" y="14">Vibration</text>
+              <text class="lbl" x="4" y="124">Sound</text>
+              <line id="atk" x1="0" y1="20" x2="0" y2="206" stroke="#0A1420" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
+              <polyline id="tr-vib" class="trace" points="" clip-path="url(#reveal)"/>
+              <polyline id="tr-snd" class="trace" points="" clip-path="url(#reveal)"/>
+              <g id="marks"></g>
+            </svg>
+            <p class="reading" id="reading"></p>
+          </section>
+
+          <section class="pane verdict" id="verdict" data-state="green" aria-labelledby="p3">
+            <h3 id="p3">What HydroWitness says</h3>
+            <div class="light" id="light" aria-hidden="true"></div>
+            <p class="vword" id="vword">Green</p>
+            <div style="display:contents" aria-live="polite" aria-atomic="false">
+              <p class="vhead" id="vhead">Screen and witnesses agree</p>
+              <p class="vact" id="vact">Nothing to do.</p>
+              <ul class="why" id="why"></ul>
+            </div>
+          </section>
+        </div>
+
+        <div class="controls">
+          <button class="play" id="play" type="button">Play</button>
+          <input id="t" type="range" min="-20" max="130" step="0.5" value="-20" aria-label="Time since the attack began">
+          <output class="tlabel" id="tlabel" for="t"></output>
+        </div>
+      </div>
+      <p class="fine">Simulated plant and simulated Witness Node shown at 10× speed (medians of five runs each).</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
   <div class="wrap cols">
     <div class="prose rv">
       <h2>What is real, and what is recorded.</h2>

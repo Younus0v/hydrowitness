@@ -355,7 +355,27 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #fff
 .deep-dive > summary{cursor:pointer;font-weight:600;color:var(--ink);font-size:.95rem;list-style-position:outside;margin-left:18px}
 .deep-dive[open] > summary{margin-bottom:12px;color:var(--brand)}
 
-/* ---------- scientific validation chart deck & gallery ---------- */
+/* ---------- clean native homepage scientific graph ---------- */
+.sci-graph{margin:0 0 36px;padding:clamp(24px,3.2vw,34px);border:1px solid var(--line);border-radius:var(--r-lg);background:var(--white);box-shadow:var(--shadow)}
+.sg-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 20px;margin-bottom:26px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.sg-head h3{margin:0 0 4px;font-size:1.18rem;color:var(--ink)}
+.sg-head p{margin:0;font-size:.93rem;color:var(--muted)}
+.sg-tag{padding:6px 12px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font:600 .8rem/1 var(--mono);white-space:nowrap}
+.sg-rows{display:flex;flex-direction:column;gap:20px}
+.sg-row{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr) 92px;gap:14px 22px;align-items:center}
+@media (max-width:740px){.sg-row{grid-template-columns:minmax(0,1fr) auto;gap:8px 14px}.sg-track{grid-column:1/-1}}
+.sg-meta b{display:block;color:var(--ink);font:700 .98rem/1.25 var(--sans)}
+.sg-meta span{display:block;margin-top:2px;font-size:.84rem;color:var(--muted)}
+.sg-track{height:14px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.sg-fill{height:100%;border-radius:999px;background:var(--brand)}
+.sg-fill.muted{background:#64748B}
+.sg-fill.light{background:#94A3B8}
+.sg-val{text-align:right}
+.sg-val b{display:block;color:var(--ink);font:800 1.25rem/1.05 var(--mono)}
+.sg-row.is-primary .sg-val b{color:var(--brand)}
+.sg-val small{display:block;margin-top:2px;font:500 .78rem/1 var(--mono);color:var(--muted)}
+
+/* ---------- scientific validation chart gallery (technology page) ---------- */
 .chart-deck{margin:0 0 36px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--white);box-shadow:var(--shadow);overflow:hidden}
 .chart-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding:16px 22px;border-bottom:1px solid var(--line);background:var(--surface)}
 .chart-bar-title{font:700 .95rem/1.2 var(--sans);color:var(--ink)}
