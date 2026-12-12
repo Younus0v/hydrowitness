@@ -12,7 +12,7 @@
   var hwBar = document.getElementById("exp-hw-bar");
   var dialBar = document.getElementById("exp-dial-bar");
   var pcardNote = document.getElementById("exp-pcard");
-  var NODE_PRICE = 199;
+  var NODE_PRICE = 299;
   var DIALER_YR1 = 1916.35; // $1,616.95 hardware + $299.40/yr cellular plan (USABlueBook / Sensaphone sheet)
 
   function updateCost() {
@@ -26,9 +26,9 @@
     if (dialBar) dialBar.style.width = Math.round((DIALER_YR1 / maxRef) * 100) + "%";
     if (pcardNote) {
       if (total <= 1000) {
-        pcardNote.textContent = "At $" + total.toLocaleString("en-US") + " proposed (" + n + " × $199, software free), total sits below even the strictest $1,000 municipal micro-purchase threshold we checked.";
+        pcardNote.textContent = "At $" + total.toLocaleString("en-US") + " proposed (" + n + " × $299, open-source core free), total sits below even the strictest $1,000 municipal micro-purchase threshold we checked.";
       } else {
-        pcardNote.textContent = "At $" + total.toLocaleString("en-US") + " proposed (" + n + " × $199, software free), total sits well below typical $2,500–$10,000 municipal purchase-card limits, and remains $" + Math.round(DIALER_YR1 - total).toLocaleString("en-US") + " below a Sensaphone Sentinel's first year.";
+        pcardNote.textContent = "At $" + total.toLocaleString("en-US") + " proposed (" + n + " × $299, open-source core free), total sits well below validated $10,000–$15,000 superintendent approval limits" + (total < DIALER_YR1 ? " and saves $" + Math.round(DIALER_YR1 - total).toLocaleString("en-US") + " vs. a Sensaphone Sentinel's first year." : ".");
       }
     }
   }

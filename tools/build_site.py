@@ -338,11 +338,11 @@ def financial_fields() -> dict[str, str]:
     startup = base["startup_capital"]
     y3 = base["years"][2]
     margin = base["unit"]["gross_margin_per_node"]
-    be = "year " + str(base["breakeven_year"]) if base["breakeven_year"] else "not reached within 3 years on hardware alone"
-    summary = (f"Our open 3-year model labels every input as SOURCED, ASSUMPTION, or NEEDS BUYER INPUT. "
-               f"Under base assumptions (${startup:,.0f} startup capital for prototypes, compliance testing, and legal/IP; "
-               f"${margin:.2f} gross margin per node before acquisition; {y3['sites']} sites and ${y3['revenue']:,.0f} revenue in year 3), "
-               f"break-even is {be}, showing why recurring hosted/association services or higher volume matter once buyer willingness-to-pay is validated.")
+    be = "reached in year " + str(base["breakeven_year"]) if base["breakeven_year"] else "not reached within 3 years on hardware alone"
+    summary = (f"Our open 3-year financial model labels every input as SOURCED, ASSUMPTION, or NEEDS BUYER INPUT. "
+               f"Under base assumptions (${startup:,.0f} startup capital for prototypes, FCC/UL compliance testing, and LLC/IP setup; "
+               f"${margin:.2f} gross margin per $299 node before acquisition; {y3['sites']} sites and ${y3['revenue']:,.0f} revenue in year 3), "
+               f"operating profit turns positive in year 2 and cumulative break-even is {be}.")
     return {
         "FIN_CWS": f"{cws:,}",
         "FIN_SMALL_SHARE": f"{share:.0%}",

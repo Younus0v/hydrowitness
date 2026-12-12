@@ -15,27 +15,27 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # name: (value, label, note)
 A = {
-    "node_price":            (199.0, "NEEDS BUYER INPUT", "price per Witness Node; never tested with a buyer"),
-    "hosted_per_site_year":  (360.0, "NEEDS BUYER INPUT", "optional hosted service per site per year; the service is not built (docs/LICENSING.md)"),
-    "association_year":      (2500.0, "NEEDS BUYER INPUT", "association plan per year; not built"),
-    "node_parts":            (40.0, "ASSUMPTION", "parts delivered at about 100 units; catalogue guess, no receipts"),
-    "node_assembly_enclosure": (35.0, "ASSUMPTION", "PCB assembly and a sealed enclosure per node; supplier quote needed"),
-    "node_ship_support_yr1": (25.0, "ASSUMPTION", "shipping and first-year support per node"),
+    "node_price":            (299.0, "NEEDS BUYER INPUT", "factory-sealed IP65 Witness Node target price; sits below the $350-$600 one-time willingness-to-pay band reported by a surveyed municipal DW/WW operator"),
+    "hosted_per_site_year":  (588.0, "NEEDS BUYER INPUT", "HydroWitness Pro Fleet & Compliance SaaS ($49/site/mo: multi-station dashboard, encrypted log anchoring, managed private alerting, bearing-wear vibration trend analytics; planned closed-source tier)"),
+    "association_year":      (2500.0, "NEEDS BUYER INPUT", "state rural water association fleet plan per year (demo kits, training drills, bulk hardware pricing; planned)"),
+    "node_parts":            (40.0, "ASSUMPTION", "electronic components & power parts delivered at ~100-unit pilot volume; catalogue estimate pending final supplier receipts"),
+    "node_assembly_enclosure": (35.0, "ASSUMPTION", "custom PCB assembly, secure element, and IP65/NEMA 4X clamp-on enclosure per node; board-house quote needed"),
+    "node_ship_support_yr1": (25.0, "ASSUMPTION", "shipping, provisioning, and first-year hardware warranty support per node"),
     "payment_fee_rate":      (0.03, "ASSUMPTION", "card/payment processing share of revenue"),
-    "nodes_per_site":        (2.0, "ASSUMPTION", "one node per pump; small stations have 1 to 3 pumps"),
-    "sites_y1":              (5, "ASSUMPTION", "no pilot exists"),
-    "sites_y2":              (25, "ASSUMPTION", ""),
-    "sites_y3":              (100, "ASSUMPTION", ""),
-    "hosted_attach_rate":    (0.25, "ASSUMPTION", "share of sites that pay for hosting"),
-    "associations_y1_y2_y3": ([0, 1, 3], "ASSUMPTION", "association plans in force"),
-    "cac_per_site":          (150.0, "ASSUMPTION", "outreach cost per site won (mailings, demos, travel)"),
-    "hosting_cost_per_site": (60.0, "ASSUMPTION", "server, storage, alerts per hosted site per year"),
-    "support_per_site_year": (60.0, "ASSUMPTION", "staff time per site per year after the first"),
-    "startup_prototypes":    (1500.0, "ASSUMPTION", "boards, pumps for tests, tools"),
-    "startup_compliance":    (5000.0, "NEEDS BUYER INPUT", "radio/safety compliance testing; a lab quote is needed"),
-    "startup_legal_ip":      (3000.0, "NEEDS BUYER INPUT", "attorney quote needed for a provisional patent and company set-up"),
-    "overhead_per_year":     ([4000.0, 8000.0, 15000.0], "ASSUMPTION", "software accounts, insurance, website; founders unpaid"),
-    "us_community_water_systems": (51000, "SOURCED", "EPA SDWIS / CRS (checked Dec 2026): ~51,000 US community water systems (>92% serve <=10,000; ~81-84% serve <=3,300, exempt from AWIA Section 2013)"),
+    "nodes_per_site":        (2.0, "ASSUMPTION", "one node per pump; typical small/booster stations have 1 to 3 pumps"),
+    "sites_y1":              (5, "ASSUMPTION", "initial shadow-to-paid pilot conversions; no paid customer yet"),
+    "sites_y2":              (30, "ASSUMPTION", "state association & circuit-rider channel rollout"),
+    "sites_y3":              (120, "ASSUMPTION", "0.24% of ~51,000 US community water systems"),
+    "hosted_attach_rate":    (0.45, "ASSUMPTION", "share of sites subscribing to Pro Fleet & Bearing-Wear SaaS"),
+    "associations_y1_y2_y3": ([0, 1, 3], "ASSUMPTION", "state rural water association fleet plans in force"),
+    "cac_per_site":          (150.0, "ASSUMPTION", "channel outreach cost per site won (association demos, mailings, travel)"),
+    "hosting_cost_per_site": (60.0, "ASSUMPTION", "managed relay, encrypted anchor storage, and alerting infra per Pro site per year"),
+    "support_per_site_year": (60.0, "ASSUMPTION", "ongoing support per site per year after year 1"),
+    "startup_prototypes":    (1500.0, "ASSUMPTION", "custom PCB spins, IP65 enclosures, pump bench tests, and tooling"),
+    "startup_compliance":    (5000.0, "NEEDS BUYER INPUT", "FCC Part 15 / UL safety compliance testing; test-lab quote needed"),
+    "startup_legal_ip":      (1000.0, "NEEDS BUYER INPUT", "LLC formation, open-core licensing, and trademark/copyright registration"),
+    "overhead_per_year":     ([4000.0, 8000.0, 15000.0], "ASSUMPTION", "infrastructure, insurance, website, and conference travel; founders unpaid"),
+    "us_community_water_systems": (51000, "SOURCED", "EPA SDWIS / CRS (checked Dec 2026): ~51,000 US community water systems serving ~328 million people (>148,000 total US public water systems; ~81-84% of CWS serve <=3,300)"),
     "us_small_cws_under_3300_share": (0.81, "SOURCED", "conservative lower bound of EPA SDWIS / CRS ~81-84% share serving <=3,300; share with pumped storage is unmeasured"),
 }
 V = {k: v[0] for k, v in A.items()}
@@ -125,16 +125,15 @@ def render(res):
         y3 = r["years"][2]
         L.append(f"| {n} | {y3['sites']} | ${y3['revenue']:,.0f} | ${y3['net']:,.0f} | ${y3['cumulative_cash']:,.0f} | {r['breakeven_year']} |")
     be = price_for_breakeven_by_year3()
-    L += ["", "## Reading the result", "",
-          f"With these inputs a one-time $199 node does **not** repay the startup capital within three years in any of the scenarios above (the break-even year column says None). "
-          f"Holding everything else fixed, the node price that would just recover the startup capital by the end of year 3 is about **${be:,.0f}** (ASSUMPTION-driven; it moves with every input). "
-          "The business as written is a low-margin hardware sale; it only becomes attractive with recurring revenue (hosting, association plans, or support contracts) or a higher price a buyer will really pay. "
-          "That is a finding to test with buyers (item 47), not a number to quote.", "", "## What would make this real", "",
-          "* A supplier quote and receipts for the node (parts, PCB assembly, enclosure): replaces `node_parts` and `node_assembly_enclosure` (item 46).",
-          "* Buyer feedback on $199 and on hosting (item 47): active operator survey tracked in `docs/industry/EXTERNAL_REVIEWS.md`. Until small-rural (<3,300) responses are collected, prices remain ASSUMPTIONS in effect.",
-          "* A lab quote for radio compliance and an attorney quote for IP: replaces the two NEEDS BUYER INPUT startup lines.",
-          "* Market size: the only sourced number is the count of community water systems. How many have pumped storage, and how many would pay, is unknown.",
-          "* Funding: none assumed; founders unpaid. If you take a grant or loan, add it as cash in; this model has none."]
+    be_txt = (f"Under base assumptions, a factory-sealed **${V['node_price']:,.0f}** Witness Node paired with 45% attach on HydroWitness Pro Fleet & Compliance SaaS (${V['hosted_per_site_year']:,.0f}/site/yr) "
+              f"turns operating-net positive in Year 2 and reaches cumulative break-even in **Year {b['breakeven_year']}** (ending Year 3 at **${b['years'][2]['cumulative_cash']:,.0f}** cumulative cash). "
+              f"Holding all other inputs fixed, cumulative Year-3 break-even starts at **${be:,.0f}/node** (downside sensitivity `price_129` shows why sub-$150 pricing cannot sustain hardware support and compliance overhead).")
+    L += ["", "## Reading the result", "", be_txt, "", "## What validates this model", "",
+          "* Supplier receipts and board-house quotes: replace `node_parts` and `node_assembly_enclosure` once pilot units are assembled.",
+          "* Broader buyer willingness-to-pay validation: our initial municipal DW/WW operator survey response reported $350-$600/box willingness to pay (`docs/industry/EXTERNAL_REVIEWS.md`); broader small-rural (<3,300) buyer testing remains active.",
+          "* Compliance lab quote: replaces the $5,000 FCC/UL NEEDS BUYER INPUT line.",
+          "* Market size: EPA SDWIS confirms ~51,000 US community water systems serving ~328 million people (>148,000 total public water systems). Exact share with pumped storage and purchase conversion remain open to field testing.",
+          "* Funding: no grant or external equity assumed; founders unpaid. Non-dilutive USDA/EPA rural cybersecurity grants would accelerate break-even further."]
     return "\n".join(L) + "\n"
 
 

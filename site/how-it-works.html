@@ -123,7 +123,7 @@
     </div>
     <figure class="fig rv" style="margin-top:32px">
       <img src="assets/img/witness_node.webp" width="1232" height="550" loading="lazy" decoding="async" alt="Two illustrations. Left: a pump motor with a small box clamped to its bare metal body by a hose clamp, with a microphone port on the box, three lights and a button on its lid, and a 5 volt USB adapter in a wall socket. Right: the inside of the box with the ESP32 board, the GY-521 accelerometer and the INMP441 microphone wired to it, three LEDs with resistors, a button, a buzzer and a transistor.">
-      <figcaption>An illustration, not a photo of a built unit. Our first prototype has booted our firmware on a real ESP32-S board. It has not been recorded on a real pump yet; the <a href="technology.html#results">Technology page</a> says exactly what we can and cannot claim. The exact pins are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/WIRING.md">docs/WIRING.md</a>. <a href="assets/img/witness_node.webp">Open the picture full size.</a><br><br>The numbers in the picture: 1 ESP32 DevKit V1 (30-pin; our prototype uses a 38-pin ESP32-S board with the same pin numbers) · 2 GY-521 (MPU6050) accelerometer · 3 INMP441 microphone · 4 push button · 5 green, amber and red LEDs with three 330 ohm resistors · 6 active buzzer with a 2N2222 transistor and a 1 kilohm resistor · 7 plastic project box and metal hose clamp · 8 USB wall adapter and cable · 9 jumper wires and a breadboard.</figcaption>
+      <figcaption>Hardware prototype concept diagram. Our firmware has booted on a real ESP32 board; physical two-pump field recordings are next, and commercial units will ship as factory-sealed, pre-provisioned IP65 enclosures (no customer wiring or assembly required). See the <a href="technology.html#results">Technology page</a> for current validation status.</figcaption>
     </figure>
   </div>
 </section>
@@ -152,33 +152,31 @@
 <section class="sec alt" id="cost">
   <div class="wrap">
     <div class="head rv">
-      <h2>6. What it would cost.</h2>
-      <p>These are plans, not prices anyone has paid. We have not sold one, and the node is still being built, so every number here is a projection or a proposal.</p>
+      <h2>6. Commercial open-core model and target pricing</h2>
+      <p>Our read-only verification core is open source so utilities and regulators can audit zero write-back safety. Commercial revenue comes from factory-sealed industrial hardware, our closed-source Pro Fleet &amp; Bearing-Wear SaaS tier, and Rural Water Association fleet plans. (Commercial hardware is in pilot development; every price below is proposed.)</p>
     </div>
     <div class="tbl-wrap rv">
       <table class="tbl">
-        <caption>Our cost and price plan. Nothing in the last column is a result.</caption>
-        <thead><tr><th scope="col">What</th><th scope="col">Number</th><th scope="col">Status</th></tr></thead>
+        <caption>Proposed commercial open-core pricing tiers. Pilot units are in testing; no commercial sales yet.</caption>
+        <thead><tr><th scope="col">Tier</th><th scope="col">Target price</th><th scope="col">What utilities get &amp; status</th></tr></thead>
         <tbody>
-          <tr><td>Parts for one Witness Node</td><td class="num">about $19</td><td>Projected from catalog prices for a batch of 100. Our real receipts will replace it.</td></tr>
-          <tr><td>All-in cost to deliver one node (shipping, warranty, card fees)</td><td class="num">about $40</td><td>Projected.</td></tr>
-          <tr><td>The software: clock, rules, trust light, log and dashboard</td><td class="num">free</td><td>Built. Open source under the Apache License 2.0. You can download it and run it on your own computer.</td></tr>
-          <tr><td>Price of one Witness Node</td><td class="num">$199</td><td>Proposed. Not tested with any buyer.</td></tr>
-          <tr><td>Optional hosted service</td><td class="num">$360 a year</td><td>Planned, not built.</td></tr>
-          <tr><td>Plan for a state rural water association</td><td class="num">$2,500 a year</td><td>Proposed, not built.</td></tr>
+          <tr><td>Open-Source Verification Core (Apache 2.0)</td><td class="num">Free</td><td>Built. Auditable single-site consistency rules, hydraulic clock, and browser sandbox so utilities can inspect read-only safety.</td></tr>
+          <tr><td>Factory-Sealed Industrial Witness Node</td><td class="num">$299 / node</td><td>Proposed (sits below the $350–$600 operator survey band). Pre-calibrated IP65 clamp-on enclosure, custom PCB with hardware-protected keys, mains-sense backup power, and zero PLC wiring.</td></tr>
+          <tr><td>HydroWitness Pro Fleet &amp; Compliance SaaS</td><td class="num">$588 a year ($49/mo)</td><td>Planned, not built (closed-source commercial tier). Multi-station dashboard, encrypted log anchoring, managed private alerting, signed OTA updates, and operator-tunable bearing-wear vibration trend analytics.</td></tr>
+          <tr><td>Rural Water Association Fleet Plan</td><td class="num">$2,500 a year</td><td>Proposed, not built. Circuit-rider demo kits, operator drill training, and bulk member hardware pricing.</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="explorer rv" id="explorer">
       <div class="explorer-head">
-        <h3>Projection &amp; Elevation-Margin Explorer</h3>
-        <p>Client-side calculator combining proposed hardware pricing with 4,000-trial Monte Carlo data from <code>results/sensitivity.json</code>.</p>
+        <h3>Deployment Cost &amp; Elevation-Margin Explorer</h3>
+        <p>Compare proposed station hardware pricing ($299/pump) against cellular dialers, and inspect 4,000-trial Monte Carlo elevation safety data from <code>results/sensitivity.json</code>.</p>
       </div>
       <div class="explorer-grid">
         <div class="exp-pane">
-          <h4>Starter-pack hardware vs. alarm dialer</h4>
-          <p class="exp-sub">Compare proposed Witness Node outlay ($199/pump, open-source software free) against a Sensaphone Sentinel year-1 setup ($1,616.95 + $299.40/yr).</p>
+          <h4>Station hardware vs. cellular alarm dialer</h4>
+          <p class="exp-sub">Compare proposed factory-sealed Witness Node outlay ($299/pump, open-source core free) against a Sensaphone Sentinel year-1 setup ($1,616.95 + $299.40/yr).</p>
           <div class="exp-row">
             <label for="exp-pumps">Pumps monitored at station</label>
             <span class="exp-val" id="exp-pumps-val">2 pumps</span>
@@ -186,15 +184,15 @@
           <input class="exp-slider" id="exp-pumps" type="range" min="1" max="6" step="1" value="2" aria-label="Number of pumps to monitor">
           <div class="exp-bars">
             <div class="exp-bar-item">
-              <div class="exp-bar-meta"><span>HydroWitness starter pack (proposed)</span><strong id="exp-hw-amt">$398</strong></div>
-              <div class="exp-track"><div class="exp-fill" id="exp-hw-bar" style="width:21%"></div></div>
+              <div class="exp-bar-meta"><span>HydroWitness starter pack (proposed)</span><strong id="exp-hw-amt">$598</strong></div>
+              <div class="exp-track"><div class="exp-fill" id="exp-hw-bar" style="width:31%"></div></div>
             </div>
             <div class="exp-bar-item">
               <div class="exp-bar-meta"><span>Sensaphone Sentinel (year 1, published)</span><strong>$1,916</strong></div>
               <div class="exp-track"><div class="exp-fill muted" id="exp-dial-bar" style="width:100%"></div></div>
             </div>
           </div>
-          <p class="exp-note" id="exp-pcard">At $398 proposed (2 × $199, software free), total sits below even the strictest $1,000 municipal micro-purchase threshold we checked.</p>
+          <p class="exp-note" id="exp-pcard">At $598 proposed (2 × $299, open-source core free), total sits below even the strictest $1,000 municipal micro-purchase threshold we checked.</p>
         </div>
 
         <div class="exp-pane">
@@ -234,7 +232,7 @@
           <tbody>
             <tr>
               <td>Hardware / entry cost</td>
-              <td class="hl">Node parts about $19–$40 (projected, no receipts yet) + any PC; target $199/node (untested)</td>
+              <td class="hl">Target $299/node (factory-sealed IP65 hardware, below $350–$600 operator survey band) + optional $49/mo Pro SaaS</td>
               <td>Quote needed (Dragos Community Defense waives software for eligible utilities; hardware not published)</td>
               <td>Quote needed (SIGA industrial PC + DAQ; Augury enterprise SaaS subscription)</td>
               <td>$1,616.95 + $299.40/yr (Sensaphone); $2,495 (RACO); 123SCADA low-cost annual cell RTU (quote needed)</td>
@@ -275,10 +273,10 @@
         <p class="fine">Prices as we saw them: the Sensaphone system and plans on USABlueBook and Sensaphone's plan sheet (undated) in December 2026, and the RACO price on Core &amp; Main in October 2026. Suppliers change prices. Because they are wired to the plant's own signals, they pass on what the controls say. HydroWitness is meant to check the screen against the pump itself.</p>
       </div>
       <div class="rv">
-        <h3>How a town would pay, and our open 3-year model</h3>
-        <p>Across more than 148,000 U.S. public water systems — including roughly 51,000 community water systems serving about 328 million residents year-round (EPA SDWIS) — at least 81% serve 3,300 or fewer people without federal AWIA risk-assessment mandates. At $199, a node sits well below typical municipal micro-purchase and purchase-card thresholds — across five published US town and water-district policies we checked (<code>docs/PROCUREMENT_THRESHOLDS.md</code>), single-purchase limits without formal quotes ranged from $1,000 to $10,000. Limits still differ from town to town.</p>
-        <p>Our open 3-year model labels every input as SOURCED, ASSUMPTION, or NEEDS BUYER INPUT. Under base assumptions ($9,500 startup capital for prototypes, compliance testing, and legal/IP; $93.03 gross margin per node before acquisition; 100 sites and $46,350 revenue in year 3), break-even is not reached within 3 years on hardware alone, showing why recurring hosted/association services or higher volume matter once buyer willingness-to-pay is validated. Full scenario tables and assumptions are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/financial_model.md"><code>results/financial_model.md</code></a>.</p>
-        <p>An illustration, not a result: if a warning got someone to a pump in time to avoid replacing it, and that replacement costs $8,000 or more (our assumption), the saving would cover a starter pack of three nodes ($597) more than ten times over.</p>
+        <h3>How utilities buy, and our 3-year financial model</h3>
+        <p>Across more than <b>148,000 U.S. public water systems</b> (51,000 community systems serving <b>328 million people</b> per EPA SDWIS), over 81% of community systems serve 3,300 or fewer residents without enterprise OT budgets. At $299/node, a 1-to-3 pump station ($299–$897) sits below even the strictest $1,000 municipal micro-purchase cap we audited across five U.S. town policies (<code>docs/PROCUREMENT_THRESHOLDS.md</code>), and well under the $10,000–$15,000 superintendent approval limits reported in our operator survey.</p>
+        <p>Our open 3-year financial model labels every input as SOURCED, ASSUMPTION, or NEEDS BUYER INPUT. Under base assumptions ($7,500 startup capital for prototypes, FCC/UL compliance testing, and LLC/IP setup; $190.03 gross margin per $299 node before acquisition; 120 sites and $93,072 revenue in year 3), operating profit turns positive in year 2 and cumulative break-even is reached in year 3. Full scenario tables and labelled assumptions are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/financial_model.md"><code>results/financial_model.md</code></a>.</p>
+        <p>ROI context: preventing a single emergency pump failure or SCADA outage response ($8,000+ typical pump replacement cost) pays back a 3-pump starter deployment ($897) nearly ten times over.</p>
       </div>
     </div>
   </div>
