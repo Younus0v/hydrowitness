@@ -58,6 +58,7 @@
       <a href="#security-controls">Security</a>
       <a href="#hardware">Hardware</a>
       <a href="#results">Drills</a>
+      <a href="#graphs">Graphs</a>
       <a href="#alarm-panel">vs. Alarm panel</a>
       <a href="#batadal">BATADAL</a>
       <a href="#how-sure">Confidence &amp; limits</a>
@@ -240,6 +241,29 @@
       <div class="m-cell"><b>7 / 7</b><span>held-out BATADAL attacks caught w/ alarm panel (S=0.766)</span></div>
     </div>
     <p class="fine rv" style="margin:12px 0 32px">All four numbers come directly from our saved simulation and public-benchmark reports below. None is from a real water plant or real pump recording yet.</p>
+
+    <div class="rv" id="graphs" style="margin:0 0 44px">
+      <h3>Scientific validation graphs</h3>
+      <p>Generated directly from our reproducible JSON result artifacts (exact 95% Clopper-Pearson intervals, multi-plant ablation, third-party BATADAL benchmark, and 2-hour load soak).</p>
+      <div class="chart-stack">
+        <figure class="chart-card">
+          <img src="assets/img/chart-epanet.webp" width="1500" height="581" loading="lazy" decoding="async" alt="EPANET/WNTR worst-case clock bounds with 95% confidence intervals across 310 randomized systems and 4,000-trial Monte Carlo elevation setup-error trade-off.">
+          <figcaption><b>Figure 1 · EPANET/WNTR Clock Bounds (310 Systems) &amp; Setup-Error Sensitivity (4,000 Trials):</b> 0/200 unsafe worst-case predictions inside assumptions; adaptive drawdown fitting reduces extreme-demand unsafe cases from 12/40 (30.0%) to 3/40 (7.5%, 95% CI 1.6%–20.4%).</figcaption>
+        </figure>
+        <figure class="chart-card">
+          <img src="assets/img/chart-ablation.webp" width="1500" height="584" loading="lazy" decoding="async" alt="Layer-by-layer component ablation across 210 simulated attack runs on 3 plant profiles and false-alarm safeguard ablation.">
+          <figcaption><b>Figure 2 · Component &amp; Safeguard Ablation (210 Runs, 3 Plant Profiles):</b> Removing Witness Nodes drops warnings from 210/210 to 150/210; removing the 8 s command-lag grace window raises 35 false alarms across 35 normal pump cycles versus 0 with full HydroWitness (<a href="https://github.com/Younus0v/hydrowitness/blob/main/results/ablation.md"><code>results/ablation.md</code></a>).</figcaption>
+        </figure>
+        <figure class="chart-card">
+          <img src="assets/img/chart-batadal.webp" width="1500" height="548" loading="lazy" decoding="async" alt="Public third-party BATADAL benchmark comparison across Dataset 04 and Held-out Test plus before/after Rule 7 partial-replay fix.">
+          <figcaption><b>Figure 3 · Public BATADAL C-Town Benchmark (SCADA-only, 0 FP in 365 Clean Days):</b> HydroWitness paired with standard threshold alarms catches 7/7 dev (S=0.816) and 7/7 unseen held-out test attacks (S=0.766, 98.6% precision, 8 h median latency) with strict Dataset 03 → 04 → Test separation (<a href="https://github.com/Younus0v/hydrowitness/blob/main/results/batadal.md"><code>results/batadal.md</code></a>).</figcaption>
+        </figure>
+        <figure class="chart-card">
+          <img src="assets/img/chart-soak.webp" width="1500" height="545" loading="lazy" decoding="async" alt="Continuous 2-hour multi-load server soak latency at 1x, 10x, and 20x load and resident memory stability over 120 minutes.">
+          <figcaption><b>Figure 4 · 2-Hour Multi-Load Server Soak &amp; Memory Stability:</b> 56,457 HTTP 200 responses, 0 HTTP 4xx/5xx errors, 9.4 ms p95 dashboard latency at 1× load, flat RAM (61 MB start to 46 MB end, 77 MB peak), and intact SHA-256 evidence chain (<a href="https://github.com/Younus0v/hydrowitness/blob/main/results/soak.md"><code>results/soak.md</code></a>).</figcaption>
+        </figure>
+      </div>
+    </div>
 
     <div class="tbl-wrap rv">
       <table class="tbl">

@@ -190,6 +190,34 @@ scripts: assets/replay-logic.js, assets/replay.js
       <div class="big-stat"><b>7 / 7</b><span>held-out BATADAL attacks caught (98.6% precision)</span></div>
     </div>
 
+    <div class="chart-deck rv" data-chart-deck>
+      <div class="chart-bar">
+        <span class="chart-bar-title">Scientific Validation Graphs</span>
+        <div class="chart-tabs" role="tablist" aria-label="Select validation graph">
+          <button type="button" role="tab" data-chart-tab="ablation" aria-selected="true">Detection &amp; Ablation</button>
+          <button type="button" role="tab" data-chart-tab="batadal" aria-selected="false">BATADAL Benchmark</button>
+          <button type="button" role="tab" data-chart-tab="epanet" aria-selected="false">EPANET 310 &amp; Sensitivity</button>
+          <button type="button" role="tab" data-chart-tab="soak" aria-selected="false">2-Hour Soak Test</button>
+        </div>
+      </div>
+      <figure class="chart-panel" data-chart-panel="ablation">
+        <img src="assets/img/chart-ablation.webp" width="1500" height="584" decoding="async" alt="Two-panel scientific bar chart showing HydroWitness layer-by-layer attack detection ablation across 210 runs (60/210 plain alarm panel vs. 210/210 full HydroWitness) and false-alarm safeguard ablation (35 false alarms without the 8-second grace window vs. 0 with full HydroWitness).">
+        <figcaption><b>Figure 1 · Controlled Component Ablation (210 attack runs across 3 plant profiles):</b> Plain alarm panels catch only 60/210 (28.6%) no-operator attacks, while full HydroWitness catches 210/210 (100%). Removing the 8 s command-lag grace window causes 35 false alarms across 35 normal pump cycles vs. 0 with safeguards enabled. (Simulation data; <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/ablation.md"><code>results/ablation.md</code></a>.)</figcaption>
+      </figure>
+      <figure class="chart-panel" data-chart-panel="batadal" hidden>
+        <img src="assets/img/chart-batadal.webp" width="1500" height="548" loading="lazy" decoding="async" alt="Two-panel scientific bar chart of the public BATADAL water-cyberattack benchmark: HydroWitness paired with threshold alarms reaches S=0.816 on dev and S=0.766 on held-out test with 0 false positives in 365 clean days, and fixing Rule 7 partial-channel replay raised dev detection from 3/7 to 6/7.">
+        <figcaption><b>Figure 2 · Public Third-Party BATADAL Water-Cyberattack Benchmark (15,027 hours, SCADA-only):</b> Calibrated strictly on 365 clean days (0 FP), HydroWitness paired with standard threshold alarms catches 7/7 unseen held-out test attacks (S=0.766, 98.6% precision, 8 h median latency vs. 20 h plain alarm panel) without ML. (<a href="https://github.com/Younus0v/hydrowitness/blob/main/results/batadal.md"><code>results/batadal.md</code></a>.)</figcaption>
+      </figure>
+      <figure class="chart-panel" data-chart-panel="epanet" hidden>
+        <img src="assets/img/chart-epanet.webp" width="1500" height="581" loading="lazy" decoding="async" alt="Two-panel scientific chart: left shows EPANET/WNTR worst-case clock bounds with 95% confidence intervals across 310 systems (0/200 unsafe inside assumptions; adaptive fitting cutting stress-demand unsafe cases from 12/40 to 3/40); right shows 4,000-trial Monte Carlo survey-error trade-off from 10.0% at 0 ft down to 1.0% at 4 ft.">
+        <figcaption><b>Figure 3 · EPANET/WNTR Hydraulic Validation (310 Systems) &amp; Survey-Error Monte Carlo (4,000 Trials):</b> 0/200 unsafe worst-case predictions inside assumptions; adaptive drawdown fitting slashes extreme-stress unsafe cases from 30.0% (12/40) to 7.5% (3/40), and a 2 ft setup allowance cuts assumed survey-error risk from 10.0% to 3.5%.</figcaption>
+      </figure>
+      <figure class="chart-panel" data-chart-panel="soak" hidden>
+        <img src="assets/img/chart-soak.webp" width="1500" height="545" loading="lazy" decoding="async" alt="Two-panel scientific chart of a continuous 2-hour server soak test across 1x, 10x, and 20x load (56,457 HTTP 200 responses, 0 errors, 9.4 ms p95 latency at 1x) and flat server resident memory (61 MB start to 46 MB end, 77 MB peak, zero memory leak).">
+        <figcaption><b>Figure 4 · 2-Hour Multi-Load Server Soak Test (56,457 HTTP 200s, 0 Errors):</b> Verified flat resident memory (61 MB start, 46 MB end, 77 MB peak — no leak), 9.4 ms p95 dashboard latency at 1× load, and an intact SHA-256 hash-chained evidence log. (<a href="https://github.com/Younus0v/hydrowitness/blob/main/results/soak.md"><code>results/soak.md</code></a>.)</figcaption>
+      </figure>
+    </div>
+
     <div class="cards rv">
       <div class="card">
         <h3>Hydraulic Engineering</h3>

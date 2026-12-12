@@ -42,6 +42,24 @@
     onScroll();
   }
 
+  // scientific validation chart switcher on homepage
+  var chartDecks = d.querySelectorAll("[data-chart-deck]");
+  Array.prototype.forEach.call(chartDecks, function (deck) {
+    var tabs = deck.querySelectorAll("[data-chart-tab]");
+    var panels = deck.querySelectorAll("[data-chart-panel]");
+    Array.prototype.forEach.call(tabs, function (tab) {
+      tab.addEventListener("click", function () {
+        var id = tab.getAttribute("data-chart-tab");
+        Array.prototype.forEach.call(tabs, function (t) {
+          t.setAttribute("aria-selected", String(t === tab));
+        });
+        Array.prototype.forEach.call(panels, function (p) {
+          p.hidden = p.getAttribute("data-chart-panel") !== id;
+        });
+      });
+    });
+  });
+
   // one-click copy button on contact page
   var copyBtn = d.querySelector("[data-copy]");
   if (copyBtn) {
