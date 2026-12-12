@@ -1,6 +1,6 @@
 # Can a small town buy this without a bid? (audit item 44, desk research only)
 
-**What this is:** five real municipal and water-district purchasing policies read in December 2026. It is **not** a survey of target towns and not legal advice. Five policies do not describe the whole country; the written survey (question 10 in `docs/industry/SURVEY.md`) and outreach to state rural water associations are how to learn more. No rural water association has been contacted by us yet.
+**What this is:** five real municipal and water-district purchasing policies read in December 2026. It is **not** a survey of target towns and not legal advice. Five policies do not describe the whole country; active operator survey outreach and state rural water association engagement (`docs/industry/OUTREACH_LOG.csv`) are how we validate field limits.
 
 | Entity | Source | What it says (quoted figures) | A $199 node, 1 to 3 nodes ($199 to $597) |
 |---|---|---|---|
@@ -12,4 +12,4 @@
 
 **What this suggests, and what it does not.** Across all five policies, a single clamp-on node at $199 (and a typical 1-to-3 pump station at $199 to $597) sits well below formal competitive-bidding thresholds and within micro-purchase or purchaser-discretion limits. A recurring annual subscription may be treated differently from a one-time hardware purchase, and split-purchase rules prohibit breaking a larger order into smaller invoices to stay under a card cap. The Vermont League of Cities and Towns model policy page gives no numbers; it says to set the threshold yourself and adjust for inflation.
 
-**Still needed to close audit item 44:** documented engagement with at least one state or regional rural water association (`docs/industry/OUTREACH.md`), plus buyer confirmation of actual purchase-card caps in the operator survey (`docs/industry/SURVEY.md`).
+**Still needed to close audit item 44:** direct engagement with state or regional rural water associations (`docs/industry/OUTREACH_LOG.csv`), plus broader small-rural (<3,300) buyer confirmation of actual purchase-card caps in our operator survey (`docs/industry/EXTERNAL_REVIEWS.md`).

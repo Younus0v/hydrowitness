@@ -7,7 +7,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ["VALIDATION_MATRIX.md", "LIMITATIONS.md", "THREAT_MODEL.md", "FMEA.md", "PUMP_TEST_PROTOCOL.md", "RESEARCH_BASIS.md",
-        "industry/README.md", "industry/INTERVIEW_GUIDE.md", "industry/SURVEY.md", "industry/PILOT_PROPOSAL.md", "industry/OUTREACH.md"]
+        "ADAPTERS.md", "COMPLIANCE_MAPPING.md", "PROCUREMENT_THRESHOLDS.md",
+        "industry/README.md", "industry/EXTERNAL_REVIEWS.md"]
 STATS = json.loads((ROOT / "results" / "statistics.json").read_text(encoding="utf-8"))
 PATH = re.compile(r"^(?:docs|results|tools|tests|training|hydrowitness|firmware|measurements|site)/[A-Za-z0-9_./-]*$")
 
@@ -45,10 +46,10 @@ def test_the_pump_trial_is_never_described_as_a_result():
 
 
 def test_the_industry_kit_reports_no_results_and_protects_people():
-    kit = "\n".join((ROOT / "docs" / "industry" / n).read_text(encoding="utf-8") for n in ("README.md", "INTERVIEW_GUIDE.md", "SURVEY.md", "OUTREACH.md"))
-    assert "Nothing in this folder reports a result" in kit
-    assert "Never ask for a password" in kit or "Never ask for a password, a network diagram" in kit
-    assert "adult" in kit.lower() and "without your name" in kit
+    readme = (ROOT / "docs" / "industry" / "README.md").read_text(encoding="utf-8")
+    assert "No unverified claims" in readme
+    assert "never request passwords, network diagrams" in readme
+    assert "adult" in readme.lower() and "written permission" in readme.lower()
     log_text = (ROOT / "docs" / "industry" / "OUTREACH_LOG.csv").read_text(encoding="utf-8")
     assert "@" not in log_text, "outreach log must stay anonymized (no personal emails)"
     rows = log_text.strip().splitlines()

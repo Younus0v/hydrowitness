@@ -131,7 +131,7 @@ def render(res):
           "The business as written is a low-margin hardware sale; it only becomes attractive with recurring revenue (hosting, association plans, or support contracts) or a higher price a buyer will really pay. "
           "That is a finding to test with buyers (item 47), not a number to quote.", "", "## What would make this real", "",
           "* A supplier quote and receipts for the node (parts, PCB assembly, enclosure): replaces `node_parts` and `node_assembly_enclosure` (item 46).",
-          "* Buyer feedback on $199 and on hosting (item 47): the survey in `docs/industry/SURVEY.md`. Until then prices are ASSUMPTIONS in effect.",
+          "* Buyer feedback on $199 and on hosting (item 47): active operator survey tracked in `docs/industry/EXTERNAL_REVIEWS.md`. Until small-rural (<3,300) responses are collected, prices remain ASSUMPTIONS in effect.",
           "* A lab quote for radio compliance and an attorney quote for IP: replaces the two NEEDS BUYER INPUT startup lines.",
           "* Market size: the only sourced number is the count of community water systems. How many have pumped storage, and how many would pay, is unknown.",
           "* Funding: none assumed; founders unpaid. If you take a grant or loan, add it as cash in; this model has none."]

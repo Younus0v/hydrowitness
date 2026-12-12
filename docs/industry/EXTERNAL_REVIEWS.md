@@ -48,6 +48,11 @@ This log records written critiques from independent external practitioners and t
 - **Adoption blocker at large utility:** *"We already have redundant monitors of different types for every pump."* (Empirically validates why HydroWitness targets **small underserved rural systems under 3,300 residents**, which lack per-pump redundancy, rather than large 27-pump municipal utilities.)
 - **Price & procurement authority:** Max willingness to pay at an already-redundant 27-pump utility: `Under $100` per box. Purchasing authority: *"I approve it. Over $10,000 needs multiple quotes, over $50,000 needs council approval."*
 
+### Community Practitioner Feedback — Water Treatment Operator (`r/WaterTreatment`, Dec 12, 2026)
+- **Key observations from an active water utility operator:**
+  1. **PLC I/O exhaustion in budget-limited towns:** Noted that larger plants wire motor contacts, current, flow, pressure, and tank level into a PLC—and even at larger sites, PLCs frequently run out of spare I/O slots, while small towns often lack the budget for PLC upgrades. Confirmed the need to state clearly how the clamp-on Witness Node uses zero PLC inputs while the server reads SCADA read-only (Modbus TCP FC 1–4, OPC UA `read_value`, or historian CSV export).
+  2. **Bearing-wear vibration trending (dual-use product insight):** Highlighted that trending baseline pump vibration over time to spot early bearing degradation or mechanical wear would provide immediate day-to-day operational value beyond cyber-deception defense. Logged as a V2 firmware/dashboard roadmap priority on the same clamp-on MPU6050 Witness Node.
+
 ---
 
 ### Still open under audit item 43
