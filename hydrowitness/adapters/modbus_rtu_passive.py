@@ -48,7 +48,7 @@ def build_rtu_frame(payload: bytes) -> bytes:
 
 
 class ModbusRtuPassiveParser:
-    """Pairs overheard Modbus RTU master read requests (FC 1-4) with slave replies.
+    """Pairs overheard Modbus RTU master read queries (FC 1-4) with slave replies.
 
     Uses the same register ``map`` structure as :class:`ModbusAdapter` so one plant
     configuration works for both active Modbus TCP and passive RS-485 eavesdropping.
