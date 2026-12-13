@@ -311,7 +311,7 @@
               <td>Hardware / entry cost</td>
               <td class="hl">Target $299/node (factory-sealed IP65 hardware, below $350–$600 operator survey band) + optional $49/mo Pro SaaS</td>
               <td>Quote needed (Dragos Community Defense waives software for eligible utilities; hardware not published)</td>
-              <td>Quote needed (SIGA industrial PC + DAQ; Augury SaaS); Monnit ~$150–$300 wireless sensor + gateway</td>
+              <td>Quote needed (SIGA industrial PC + DAQ; Augury SaaS; Monnit wireless sensor + gateway, model-dependent)</td>
               <td>$1,616.95 + $299.40/yr (Sensaphone); $2,495 (RACO); 123SCADA low-cost annual cell RTU (quote needed)</td>
             </tr>
             <tr>
@@ -350,10 +350,10 @@
         <p class="fine">Prices as we saw them: the Sensaphone system and plans on USABlueBook and Sensaphone's plan sheet (undated) in December 2026, and the RACO price on Core &amp; Main in October 2026. Suppliers change prices. Because they are wired to the plant's own signals, they pass on what the controls say. HydroWitness is meant to check the screen against the pump itself.</p>
       </div>
       <div class="rv">
-        <h3>First customer focus, switching ROI &amp; 3-year model</h3>
-        <p><b>Beachhead customer:</b> rural U.S. community drinking-water utilities serving 500–3,300 residents with 1–2 pumped storage tanks and one on-call operator facing 30–60+ minute drives at 2:00 a.m. (inside a wider market of <b>148,000+ U.S. public water systems</b> and 51,000 community systems serving <b>328 million people</b>, where over 81% serve 3,300 or fewer residents). Switching requires zero PLC edits or cabinet wiring: existing SCADA and dialers stay untouched while a 2-pump kit ($598) fits under the strictest $1,000 municipal micro-purchase cap we audited (<code>docs/PROCUREMENT_THRESHOLDS.md</code>) and the $10,000–$15,000 superintendent limits in our survey.</p>
-        <p>Our open 3-year financial model labels every input as SOURCED, ASSUMPTION, or NEEDS BUYER INPUT. Under base assumptions ($7,500 startup capital for prototypes, FCC/UL compliance testing, and LLC/IP setup; $190.03 gross margin per $299 node before acquisition; 120 sites and $93,072 revenue in year 3), operating profit turns positive in year 2 and cumulative break-even is reached in year 3. Stress-testing at $129/node loses $99.74 per site after $100 loaded COGS and $150 CAC; at $299/node, each 2-pump site nets +$230.06 after CAC, and even 70% slower Low-scenario adoption (36 sites) reaches +$6,214 Year-3 operating profit. Full scenario tables are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/financial_model.md"><code>results/financial_model.md</code></a>.</p>
-        <p>ROI context: preventing a single emergency pump failure, boil-water event ($5,000–$25,000+), or repeated $200–$400 2:00 a.m. truck rolls pays back a 2-pump starter deployment ($598) immediately.</p>
+        <h3>Who it is built for, and our 3-year model</h3>
+        <p>HydroWitness starts with rural U.S. drinking-water utilities serving 500–3,300 residents—systems with 1–2 pumped storage tanks and a single on-call operator facing a 30–60+ minute drive at 2:00 a.m. (inside a broader U.S. footprint of <b>148,000+ public water systems</b> and 51,000 community systems serving <b>328 million people</b>, where over 81% serve 3,300 or fewer). Existing PLCs, SCADA screens, and dialers stay untouched, and a 2-pump kit ($598) fits under the strictest $1,000 town micro-purchase limit we checked (<code>docs/PROCUREMENT_THRESHOLDS.md</code>) and the $10,000–$15,000 superintendent approval limits from our survey.</p>
+        <p>Our open 3-year financial model labels every input as SOURCED, ASSUMPTION, or NEEDS BUYER INPUT. Under base assumptions ($7,500 startup capital for prototypes, FCC/UL compliance testing, and LLC/IP setup; $190.03 gross margin per $299 node before acquisition; 120 sites and $93,072 revenue in year 3), operating profit turns positive in year 2 and cumulative break-even is reached in year 3. Full scenario tables and labelled assumptions are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/financial_model.md"><code>results/financial_model.md</code></a>.</p>
+        <p>Avoiding a single emergency pump failure, boil-water event, or repeated 2:00 a.m. overtime callout pays back a 2-pump starter kit ($598) immediately.</p>
       </div>
     </div>
   </div>
@@ -383,7 +383,12 @@
       </div>
     </div>
     <div class="callout-box rv" style="margin-top:26px">
-      <p><b>Deliberate engineering trade-offs (what we sacrifice — and why small utilities accept it):</b> (1) <b>External read-only sensing vs. PLC/flow-meter wiring:</b> we give up automatic pump shutoff and direct pipe-flow measurement; small-town operators accept this because zero cabinet wiring avoids PLC liability while tank mass-balance and hydraulic-delivery checks flag dry or air-bound runs separately. (2) <b>Single-tank physics vs. EPANET digital twin:</b> we give up multi-zone pipe-by-pipe precision; utilities serving 3,300 or fewer residents rarely own calibrated hydraulic models. (3) <b>Dual-channel veto &amp; human-in-the-loop Red:</b> single-pump spoofs raise Amber first and wait for operator verification (or a second Witness Node) before Red, preventing trust-destroying false lockouts at 2:00 a.m.</p>
+      <p style="margin-bottom:8px"><b>Intentional design trade-offs for small utilities:</b></p>
+      <ul class="list" style="margin:0">
+        <li><b>External read-only sensing over PLC wiring:</b> No automated pump shutoff or direct pipe-flow tap—eliminating control-cabinet risk while tank mass-balance and hydraulic-delivery checks flag dry or air-bound runs separately.</li>
+        <li><b>Single-tank physics over calibrated digital twins:</b> Built for towns serving 3,300 or fewer residents that rarely own an EPANET model, rather than multi-zone city pipe networks.</li>
+        <li><b>Human confirmation over hair-trigger lockouts:</b> Single-pump spoofs alert Amber first and wait for an operator (or a second Witness Node) before Red, protecting 2:00 a.m. operator trust.</li>
+      </ul>
     </div>
   </div>
 </section>
