@@ -246,7 +246,7 @@ static bool flush_backfill() {
   if (code != 200) return false;                   // not taken: keep everything, try again later
   evbuf->ack(last);
   sync_evbuf_pending();
-  backfill_sent++;
+  backfill_sent = backfill_sent + 1;
   return true;
 }
 
@@ -499,7 +499,7 @@ static bool mic_init() {
           .ws = (gpio_num_t)PIN_I2S_WS,
           .dout = I2S_GPIO_UNUSED,
           .din = (gpio_num_t)PIN_I2S_SD,
-          .invert_flags = {.mclk_inv = false, .bclk_inv = (bool)MIC_BCLK_INV, .ws_inv = false},
+          .invert_flags = {.mclk_inv = 0, .bclk_inv = (uint32_t)(MIC_BCLK_INV ? 1 : 0), .ws_inv = 0},
       },
   };
   std_cfg.slot_cfg.slot_mask = MIC_USE_RIGHT_SLOT ? I2S_STD_SLOT_RIGHT : I2S_STD_SLOT_LEFT;
