@@ -60,6 +60,8 @@ header.top { display: flex; align-items: baseline; justify-content: space-betwee
 header.top h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -.01em; }
 header.top .site { color: var(--muted); }
 header.top .right { display: flex; gap: .9rem; align-items: center; }
+.advisory-bar { max-width: 1280px; margin: .25rem auto .35rem; padding: .42rem 1rem; font-size: .88rem; color: var(--muted); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 65%, var(--bg)); }
+.advisory-bar strong { color: var(--text); }
 
 main { max-width: 1280px; margin: 0 auto; padding: .5rem 1rem 3rem; }
 
@@ -285,6 +287,8 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
     <button class="btn quiet small" data-act="theme" type="button" aria-label="Switch between night and day colors">Night / day</button>
   </div>
 </header>
+
+<div id="advisorybar" class="advisory-bar" role="note"><strong>Advisory only · read-only monitor.</strong> Never sends commands to plant equipment and never overrides SCADA, alarms, or required operator response.</div>
 
 <main id="main">
   <section id="verdict" aria-labelledby="verdict-title"></section>

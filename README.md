@@ -29,7 +29,7 @@ are verified in CI (`--no-browser --selftest`) on Windows, macOS and Linux.
 
 | part | status |
 |---|---|
-| server: Time-to-Trouble clock, seven consistency rules, trust engine, node verification, evidence log, playbook, private alerts with a retry queue, API, dashboard with an offline Emergency view | built; 602 automated tests pass, including property-based fuzz tests |
+| server: Time-to-Trouble clock, seven consistency rules, trust engine, node verification, evidence log, playbook, private alerts with a retry queue, API, dashboard with an offline Emergency view | built; 614 automated tests pass, including property-based fuzz tests |
 | simulated plant, simulated Witness Node, seven attack drills across three plant profiles, false-alarm runs | built; results below |
 | clock against EPANET hydraulics (310 randomized systems) | done; results below |
 | exact confidence intervals, component ablation study, setup-error sensitivity analysis, long false-alarm study (400 simulated site-days), and public BATADAL SCADA-only benchmark (14 attacks, 365 clean days) | done; `results/statistics.md`, `results/ablation.md`, `results/sensitivity.md`, `results/long_normal.md`, `results/batadal.md` |
@@ -52,7 +52,7 @@ To host it, see `site/README.md` (Vercel with Root Directory `site`, or Netlify 
 
 ```
 pip install -r requirements.txt
-python3 -m pytest tests -q -n 4                              # 602 tests (1 more is optional and needs a real ntfy server), about 1 to 3 minutes (needs g++ for the firmware tests)
+python3 -m pytest tests -q -n 4                              # 614 tests (1 more is optional and needs a real ntfy server), about 1 to 3 minutes (needs g++ for the firmware tests)
 python3 tools/verify_all.py                                  # one command: tests, and that the reports and website match the saved results
 HYDROWITNESS_TOKEN=choose-a-long-random-token uvicorn hydrowitness.api:app --port 8000
 ```
@@ -118,7 +118,7 @@ Every count above has an exact 95% interval in `results/statistics.md` (for exam
 | `docs/THREAT_MODEL.md` | OT threat model, built-in mitigations, and planned production controls |
 | `docs/COMPLIANCE_MAPPING.md` | alignment with MITRE ATT&CK for ICS, NIST SP 800-82, AWWA G430, and EPA/CISA Top 8 |
 | `docs/DATA_DIODE_SETUP.md` | one-way data path for a diode or tap (software side) |
-| `docs/ADAPTERS.md` | read-only Modbus TCP (FC 1–4), OPC UA, and historian CSV adapters |
+| `docs/ADAPTERS.md` | read-only Modbus TCP (FC 1–4), passive RX-only Modbus RTU, OPC UA, and historian CSV adapters |
 | `docs/PUMP_TEST_PROTOCOL.md` | pre-registered pass criteria for physical two-pump validation |
 | `docs/RESEARCH_BASIS.md` | cited hydraulic, OT cybersecurity, and water-sector sources |
 | `docs/industry/` | external engineering reviews, verified operator & integrator survey logs, and anonymized outreach log |
@@ -135,7 +135,7 @@ firmware/witness_node/   portable C++ DSP/HMAC core and bench firmware; firmware
 training/                node_reference.py (reference DSP definition), train_classifier.py (V3 analysis), synth.py,
                          measure.py (record and report real measurement sessions: bench, development, evaluation)
 measurements/            recorded bench sessions and upcoming physical pump datasets
-tests/                   602 tests (one optional), including tests/test_properties.py (Hypothesis fuzzing; HW_FUZZ_EXAMPLES=3000 for a deep run)
+tests/                   614 tests (one optional), including tests/test_properties.py (Hypothesis fuzzing; HW_FUZZ_EXAMPLES=3000 for a deep run)
 results/                 saved validation, evaluation, component ablation, statistics, sensitivity, long-study and measurement output
 docs/                    INTERFACES.md, HARDWARE_STAGE.md, and the validation documents listed above
 .github/workflows/       CI: runs tools/verify_all.py on every push
@@ -146,7 +146,7 @@ docs/                    INTERFACES.md, HARDWARE_STAGE.md, and the validation do
 * **Physical two-pump & drawdown testing (next milestone):** Software engines, C++ DSP/HMAC parity, and hydraulic bounds are verified reproducibly in simulation and on public BATADAL data; two-pump physical recordings and gravity drawdown verification are our active next stage (`docs/PUMP_TEST_PROTOCOL.md`, `docs/DRAWDOWN_TEST_PROTOCOL.md`).
 * **Human-in-the-loop safety by design:** Single-pump careful forgeries raise Amber immediately and escalate to Red upon operator confirmation (dual-pump forgeries escalate to Red automatically via two-witness corroboration); hidden valve closures cap at Amber so false customer calls can never force a lockout.
 * **Hydraulic & chemical scope:** V1 targets elevated and ground storage tank systems with peak-demand plus adaptive drawdown fitting (`setup_uncertainty_ft` handles survey uncertainty); water chemistry/dosing is outside scope.
-* **Private-only alerting & read-only boundary:** Alerts route strictly to a utility-controlled private channel; read-only Modbus TCP, OPC UA, and historian CSV readers are verified against simulated servers ahead of live utility pilots.
+* **Private-only alerting & read-only boundary:** Alerts route strictly to a utility-controlled private channel; read-only Modbus TCP, passive RX-only Modbus RTU serial eavesdropping, OPC UA, and historian CSV readers are verified against simulated servers and captured frames ahead of live utility pilots.
 * Full scope register: `docs/LIMITATIONS.md`.
 
 HydroWitness is an early-stage prototype under active validation, not a certified safety system. Do not rely on it as the sole protection for a live water system.

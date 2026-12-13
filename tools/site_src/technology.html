@@ -24,7 +24,7 @@ scripts: assets/node3d.js
   <div class="wrap">
     <div class="head rv">
       <h2>Data flows one way: into HydroWitness.</h2>
-      <p>SCADA values reach the server through a documented read-only interface: a data call, a spreadsheet import, or readings typed in. Ready-made readers for Modbus TCP, OPC UA and historian CSV files exist, and have been run only against simulated servers, never a real plant or SCADA product. Nothing in HydroWitness has a path back to a pump, valve or controller.</p>
+      <p>SCADA values reach the server through a documented read-only interface: a data call, a spreadsheet import, or readings typed in. Ready-made readers for Modbus TCP, passive RX-only Modbus RTU serial eavesdropping (for legacy PLCs that cannot be edited), OPC UA and historian CSV files exist, and have been run only against simulated servers and captured frames, never a real plant or SCADA product. Nothing in HydroWitness has a path back to a pump, valve or controller, and the live dashboard displays a persistent <b>Advisory only · read-only monitor</b> notice.</p>
     </div>
     <div class="flow rv">
       <div class="flow-col">
@@ -48,8 +48,8 @@ scripts: assets/node3d.js
     </div>
 
     <details class="deep-dive rv" style="margin-top:20px">
-      <summary>Read-only protocol input examples (Modbus TCP, OPC UA, Historian CSV, JSON snapshot)</summary>
-      <p class="fine" style="margin:0 0 14px">Every built-in reader only reads — Modbus TCP implements function codes 1–4 only and refuses any write code before sending a byte; OPC UA calls <code>read_value</code> only; Historian CSV opens the export file read-only. <b>Tested against simulated servers only, never a real PLC or utility historian.</b></p>
+      <summary>Read-only protocol input examples (Modbus TCP, Passive Modbus RTU, OPC UA, Historian CSV, JSON snapshot)</summary>
+      <p class="fine" style="margin:0 0 14px">Every built-in reader only reads — Modbus TCP implements function codes 1–4 only and refuses any write code before sending a byte; Passive Modbus RTU verifies CRC-16 on RX-only serial taps (zero TX wire, zero PLC ladder-logic edits) and drops all write codes; OPC UA calls <code>read_value</code> only; Historian CSV opens the export file read-only. <b>Tested against simulated servers and captured frames only, never a real PLC, RS-485 bus, or utility historian.</b></p>
       <div class="cols">
         <div>
           <p class="fine" style="margin:0 0 6px"><b>Modbus TCP register map</b> (FC 1–4 read-only)</p>
@@ -174,7 +174,7 @@ scripts: assets/node3d.js
           <li><b>Dual-channel sensing core:</b> 1 kHz 3-axis vibration and 16 kHz band-limited acoustics confirm physical motor spin together.</li>
           <li><b>On-device calibration &amp; DSP:</b> Learns each pump's own signature locally with one button; single-channel spoofing is rejected.</li>
           <li><b>Hardware-signed telemetry:</b> Per-device HMAC-SHA256 keys, monotonic anti-replay counters, and offline event backfill.</li>
-          <li><b>Sealed clamp-on enclosure:</b> External IP65 housing with local status LEDs, piezo buzzer, and zero PLC cabinet wiring.</li>
+          <li><b>Sealed clamp-on enclosure &amp; PM drift:</b> External IP65 housing with local status LEDs, piezo buzzer, zero PLC cabinet wiring, and an isolated user-adjustable (5–25%) bearing-wear vibration drift module (<code>hydrowitness/engine/maintenance.py</code>) that logs preventive-maintenance tickets without ever triggering cyber lockouts.</li>
         </ul>
       </div>
     </div>
@@ -308,11 +308,11 @@ scripts: assets/node3d.js
     <div class="rv" style="margin-top:44px">
         <h3>Engineering rigor &amp; bugs caught</h3>
         <ul class="list">
-          <li>602 automated tests pass, covering the clock, the rules, the trust light, message signing, the log, the BATADAL runner, component ablation and the dashboard.</li>
+          <li>614 automated tests pass, covering the clock, the rules, the trust light, passive serial/protocol readers, maintenance drift advisories, message signing, the log, the BATADAL runner, component ablation and the dashboard.</li>
           <li>Verified across 310 randomized systems in EPANET/WNTR: 0 of 200 worst-case estimates were late inside stated assumptions, and under extreme spikes above configured peak our adaptive 5-minute drawdown fitting cut late cases by 75% (from 12 of 40 down to 3 of 40; 8 of 40 stress cases with only a single stale reading, which is why the dashboard always displays its assumed demand).</li>
           <li>{{SOAK_TEXT}} Full per-level latency and memory logs are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/soak.md"><code>results/soak.md</code></a>.</li>
           <li>Private alert delivery, wrong-token rejection, real server stop/restart outage queuing with delayed retry, and unacknowledged-RED escalation were verified live against a real private <code>ntfy</code> v2.38.4 server (<code>results/ntfy_live.md</code>). The Emergency view opens by itself while an alert is waiting or the server can't be reached. A Witness Node that loses the server buffers signed events in a local ring buffer and backfills them on reconnect (host-tested; physical ESP32 flash test pending).</li>
-          <li>Technical &amp; market validation: written engineering validation from an anonymous Water Distribution Systems Analysis Subject Matter Expert (hydraulic clock &amp; WNTR validation) and a university cybersecurity innovation center director (anonymized pending written permission; OT architecture, BATADAL metrics &amp; physical sensing), alongside 75+ water-sector outreach engagements (<code>docs/industry/OUTREACH_LOG.csv</code>), six verified utility &amp; SCADA integrator surveys (spanning 500–3,300 rural systems to a regional South Carolina integrator; three reporting 3 to &gt;5 untrusted SCADA incidents/yr, 30 min to over 1 hr 2 a.m. response times, $1,000 ORO no-quote to $10k–$15k superintendent approval limits, and up to Over $600/box willingness to pay), and active water-operator / municipal PLC integrator field reviews — all logged transparently in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/industry/EXTERNAL_REVIEWS.md"><code>docs/industry/EXTERNAL_REVIEWS.md</code></a>.</li>
+          <li>Technical &amp; market validation: written engineering validation from an anonymous Water Distribution Systems Analysis Subject Matter Expert (hydraulic clock &amp; WNTR validation), a university cybersecurity innovation center director (anonymized pending written permission; OT architecture, BATADAL metrics &amp; physical sensing), and an authorized written review from a Licensed Municipal Water/Wastewater Operator ("LC"; 2 a.m. verification &amp; persistent advisory-only dashboard bar), alongside 75+ water-sector outreach engagements (<code>docs/industry/OUTREACH_LOG.csv</code>), six verified utility &amp; SCADA integrator surveys (spanning 500–3,300 rural systems to a regional South Carolina integrator; three reporting 3 to &gt;5 untrusted SCADA incidents/yr, 30 min to over 1 hr 2 a.m. response times, $1,000 ORO no-quote to $10k–$15k superintendent approval limits, and up to Over $600/box willingness to pay), and active water-operator / municipal PLC integrator field reviews — all logged transparently in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/industry/EXTERNAL_REVIEWS.md"><code>docs/industry/EXTERNAL_REVIEWS.md</code></a>.</li>
           <li>Automated fuzz testing (thousands of random and hostile inputs against the countdown, the trust light and the web interface) found two real defects that ordinary tests had missed: an absurdly large tank level crashed the display text, and a malformed request body caused a server error. Both are fixed, and tests guard them.</li>
           <li>A longer run on two tank sizes found a real bug: on a small tank, a normal pump stop could look like a tank that rises while every pump is stopped, and the light turned amber for nothing. It is fixed, and a test guards it.</li>
           <li>Running the consistency rules on the public BATADAL water-cyberattack dataset uncovered a real blind spot: replaying only the tank level while pressure stayed live slipped past the joint-tuple replay check. Adding a single-channel tank-level replay check with a minimum movement floor caught those partial replays with zero false positives across 365 clean days, and regression tests guard it.</li>

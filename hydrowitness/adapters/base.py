@@ -20,13 +20,18 @@ def load_adapter(config: dict):
     if kind == "modbus_tcp":
         from .modbus import ModbusAdapter
         return ModbusAdapter(config)
+    if kind == "modbus_rtu_passive":
+        from .modbus_rtu_passive import ModbusRtuPassiveAdapter
+        return ModbusRtuPassiveAdapter(config)
     if kind == "opcua":
         from .opcua import OpcUaAdapter
         return OpcUaAdapter(config)
     if kind == "historian_csv":
         from .historian_csv import HistorianCsvAdapter
         return HistorianCsvAdapter(config)
-    raise AdapterError(f"unknown adapter type {kind!r}; use modbus_tcp, opcua or historian_csv (dnp3 is not built)")
+    raise AdapterError(
+        f"unknown adapter type {kind!r}; use modbus_tcp, modbus_rtu_passive, opcua or historian_csv (dnp3 is not built)"
+    )
 
 
 def poll_once(adapter, post, now: Optional[float] = None) -> int:

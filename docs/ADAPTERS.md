@@ -5,11 +5,14 @@ reads. This is guaranteed in the code, not just by configuration:
 
 * **Modbus TCP:** the client implements function codes 1 to 4 (read coils, discrete inputs, holding registers, input registers) and
   refuses any other code before sending anything. There is no write method.
+* **Passive Modbus RTU (RX-only serial tap):** listens passively to overheard RS-485/RS-232 frames with the TX line disconnected
+  (or replays a raw capture file), verifies CRC-16, pairs FC 1–4 read requests with slave replies, and drops all write codes (FC 5, 6,
+  15, 16) so legacy PLCs (e.g., SLC500 / MicroLogix) need zero ladder-logic edits and zero spare ports.
 * **OPC UA:** only `read_value` is called. No write, method call or subscription.
 * **Historian CSV:** the file is opened for reading.
 
-**Tested only against simulated servers** (a local Modbus TCP server that records every function code it receives, a local OPC UA
-server, and CSV files). No real PLC, SCADA product or historian has been tried. **DNP3 is not built**: no usable Python library
+**Tested only against simulated servers and captured frames** (a local Modbus TCP server that records every function code it receives, simulated Modbus RTU frame streams, a local OPC UA
+server, and CSV files). No real PLC, SCADA product, RS-485 bus or historian has been tried. **DNP3 is not built**: no usable Python library
 could be installed here. Treat each adapter as a starting point for a utility's own IT staff to verify.
 
 ## Run one
@@ -34,6 +37,18 @@ which is the truth.
 
 Register types: `int16`, `uint16`, `int32`, `uint32`, `float32` (big-endian, high word first). Check your PLC's word order and the
 address base (some documentation counts from 1, the protocol from 0) before trusting any value.
+
+## Passive Modbus RTU (RX-only serial tap) config
+
+Uses the exact same `map` structure as Modbus TCP, listening on an RX-only serial tap (`port`, requires optional `pyserial`) or tailing a raw capture file (`capture_path`, stdlib only):
+
+```json
+{"type": "modbus_rtu_passive", "unit": 1, "capture_path": "rtu_tap.bin", "poll_s": 2, "map": {
+  "tank_level_ft": {"fc": 3, "addr": 0, "type": "int16", "scale": 0.01},
+  "pumps": {"P1": {"status": {"fc": 1, "addr": 0}, "flow_gpm": {"fc": 3, "addr": 10, "scale": 0.1}}}}}
+```
+
+For live RS-485 eavesdropping, replace `"capture_path"` with `"port": "/dev/ttyUSB0", "baudrate": 9600` and leave the adapter's TX wire physically disconnected so transmission is impossible at the wire level.
 
 ## OPC UA config
 
