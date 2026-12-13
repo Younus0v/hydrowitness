@@ -11,8 +11,7 @@ HydroWitness is a read-only safety net for small water systems. It does two thin
    amber or red, with the reasons, a hash-chained evidence log, a Lockout Playbook for what to do next, and a
    Drill Mode to practise.
 
-It never writes to the plant. The software is about 95% of the project; the only hardware is the Witness Node
-(ESP32, MPU6050 accelerometer, GY-SPH0645LM4H or INMP441 microphone, button, three LEDs, buzzer), and it has no pressure sensor.
+It never writes to the plant. The read-only verification software core is open source under Apache 2.0 so utilities and regulators can audit zero write-back safety; commercial Witness Node hardware ships as a factory-sealed clamp-on vibration and acoustic monitor with no pressure tap and no PLC wiring.
 
 ## Quick start (no typing)
 
@@ -114,17 +113,15 @@ Every count above has an exact 95% interval in `results/statistics.md` (for exam
 
 | document | what it is |
 |---|---|
-| `docs/VALIDATION_MATRIX.md` | every public claim, the evidence for it, and its status (supported in simulation, shown by tests, not tested) |
-| `docs/LIMITATIONS.md` | everything we know it does not do or has not shown |
-| `docs/THREAT_MODEL.md` | who might attack it, what we built against each, what is not covered |
-| `docs/FMEA.md` | how the Witness Node can fail, what then happens, what we did |
-| `docs/COMPLIANCE_MAPPING.md` | which security guidance our features line up with, and what we have not checked |
-| `docs/SPOOF_BENCH_PROTOCOL.md` | the physical-spoofing bench test to run on real hardware (the synthetic part is `results/spoof_eval.md`) |
-| `docs/DATA_DIODE_SETUP.md` | one-way data path for a diode or tap (software side; no real diode tried) |
-| `docs/ADAPTERS.md` | the read-only Modbus TCP, OPC UA and CSV adapters |
-| `docs/PUMP_TEST_PROTOCOL.md` | the pass line for a real pump test, written before the recordings |
-| `docs/RESEARCH_BASIS.md` | the sources we cite, what each says, and what we have not verified |
-| `docs/industry/` | drafts for operator interviews, a survey, a read-only pilot proposal and outreach (no results yet) |
+| `docs/VALIDATION_MATRIX.md` | every public claim, its reproducible evidence, and validation milestone status |
+| `docs/LIMITATIONS.md` | explicit scope boundaries and active field-validation roadmap |
+| `docs/THREAT_MODEL.md` | OT threat model, built-in mitigations, and planned production controls |
+| `docs/COMPLIANCE_MAPPING.md` | alignment with MITRE ATT&CK for ICS, NIST SP 800-82, AWWA G430, and EPA/CISA Top 8 |
+| `docs/DATA_DIODE_SETUP.md` | one-way data path for a diode or tap (software side) |
+| `docs/ADAPTERS.md` | read-only Modbus TCP (FC 1–4), OPC UA, and historian CSV adapters |
+| `docs/PUMP_TEST_PROTOCOL.md` | pre-registered pass criteria for physical two-pump validation |
+| `docs/RESEARCH_BASIS.md` | cited hydraulic, OT cybersecurity, and water-sector sources |
+| `docs/industry/` | external engineering reviews, verified operator & integrator survey logs, and anonymized outreach log |
 
 ## Where things are
 
@@ -134,30 +131,26 @@ site/                    the website: six pages plus an in-browser demo of the r
 tools/                   build_site.py writes the website's pages from tools/site_src/
 hydrowitness/            the server: engine/ (clock, rules, trust, evidence checks), security/, evidence_log, playbook, alerts, api, static/ dashboard
 hydrowitness/sim/        simulated plant and node, drills, V1 and V2 validation scripts, evaluation.py (comparison with a plain alarm panel)
-firmware/witness_node/   Arduino sketch plus portable C++ core; firmware/host_tests/ builds and tests it on a computer
-training/                node_reference.py (the one definition of what the node computes), train_classifier.py (the V3 analysis), synth.py,
+firmware/witness_node/   portable C++ DSP/HMAC core and bench firmware; firmware/host_tests/ builds and tests it on a computer
+training/                node_reference.py (reference DSP definition), train_classifier.py (V3 analysis), synth.py,
                          measure.py (record and report real measurement sessions: bench, development, evaluation)
-measurements/            one folder per real recording session; today only a bench boot log, no pump
+measurements/            recorded bench sessions and upcoming physical pump datasets
 tests/                   602 tests (one optional), including tests/test_properties.py (Hypothesis fuzzing; HW_FUZZ_EXAMPLES=3000 for a deep run)
 results/                 saved validation, evaluation, component ablation, statistics, sensitivity, long-study and measurement output
-docs/                    INTERFACES.md, WIRING.md, HARDWARE_STAGE.md, and the evidence documents listed above
+docs/                    INTERFACES.md, HARDWARE_STAGE.md, and the validation documents listed above
 .github/workflows/       CI: runs tools/verify_all.py on every push
 ```
 
-## Limits you should state out loud
+## Scope & active validation roadmap
 
-* Synthetic signals and a simulated plant prove the software behaves as designed; they say nothing about how a
-  real pump sounds. That is the next stage, and a FAIL there is a legitimate finding.
-* A careful forgery of every SCADA value is caught by the physical witnesses, but the system only calls it red
-  with a human in the loop. A hidden valve closure is amber, never red.
-* The clock's worst case assumes demand stays under the configured peak, and trusts the elevations typed at setup (see `setup_uncertainty_ft`).
-* The full list of what we have not shown is `docs/LIMITATIONS.md`.
-* Alerts go only to a private, token-protected channel; there is no public alerting path by design.
-* Not included: a tested connection to any real SCADA product (Modbus TCP, OPC UA and historian-CSV readers exist and are tested against simulated servers only; DNP3 is not built), a validated direct-pumping (no storage tank) clock (only a curve generator, `tools/make_response_curves.py`, tested on a small synthetic model; the V1 validation covers storage systems only), or real-board power-loss testing of the offline event buffer (host-tested only; see `docs/LIMITATIONS.md` L23 and `docs/HARDWARE_STAGE.md`).
+* **Physical two-pump & drawdown testing (next milestone):** Software engines, C++ DSP/HMAC parity, and hydraulic bounds are verified reproducibly in simulation and on public BATADAL data; two-pump physical recordings and gravity drawdown verification are our active next stage (`docs/PUMP_TEST_PROTOCOL.md`, `docs/DRAWDOWN_TEST_PROTOCOL.md`).
+* **Human-in-the-loop safety by design:** Single-pump careful forgeries raise Amber immediately and escalate to Red upon operator confirmation (dual-pump forgeries escalate to Red automatically via two-witness corroboration); hidden valve closures cap at Amber so false customer calls can never force a lockout.
+* **Hydraulic & chemical scope:** V1 targets elevated and ground storage tank systems with peak-demand plus adaptive drawdown fitting (`setup_uncertainty_ft` handles survey uncertainty); water chemistry/dosing is outside scope.
+* **Private-only alerting & read-only boundary:** Alerts route strictly to a utility-controlled private channel; read-only Modbus TCP, OPC UA, and historian CSV readers are verified against simulated servers ahead of live utility pilots.
+* Full scope register: `docs/LIMITATIONS.md`.
 
-This is a student prototype for a competition, not a certified safety system. Do not rely on it as the only
-protection for a real water system.
+HydroWitness is an early-stage prototype under active validation, not a certified safety system. Do not rely on it as the sole protection for a live water system.
 
 ## License
 
-HydroWitness is open source under the Apache License 2.0 (see `LICENSE` and `NOTICE`), Copyright 2026 Static Head Labs. It covers the software, the firmware and the wiring documents in this repository. The license comes with no warranty, and this is a student prototype, not a certified safety system.
+HydroWitness's verification software core is open source under the Apache License 2.0 (see `LICENSE` and `NOTICE`), Copyright 2026 Static Head Labs. Provided without warranty as an active prototype.

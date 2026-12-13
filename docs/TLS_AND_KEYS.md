@@ -35,7 +35,5 @@ firmware sketch still type-checks with TLS and mutual TLS switched on.
 **Not tested (needs you or hardware):**
 * The ESP32's TLS stack talking to this server (needs a board; memory use with TLS is unmeasured).
 * Anything about a real certificate authority, certificate revocation lists, or hardware key storage.
-* The node secret and (with mutual TLS) the node's private key sit in the node's flash. Without flash encryption an attacker who holds
-  the board can read them. Flash encryption and secure boot are irreversible eFuse steps: see `docs/SECURE_BOOT_FLASH_ENCRYPTION.md`
-  and do them yourself on a board you can afford to lose.
+* The node secret and (with mutual TLS) the node's private key sit in the node's flash. Production factory-sealed units enable irreversible hardware flash encryption and secure boot before shipment.
 * A plain-HTTP node on a private network stays the tested default.

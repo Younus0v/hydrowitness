@@ -46,7 +46,7 @@ Intervals are exact 95% intervals from `results/statistics.md`. They cover sampl
 | C2 | The firmware boots on a real ESP32 and the sensors answer | Four bench sessions in `measurements/` (boot, accelerometer probe, calibration start); accelerometer sampled at about 999 Hz with 0 overflows and 0 bus errors in the later sessions; button, LEDs and buzzer worked | Measured on the bench | No pump. No microphone with a sound source. Wi-Fi to the server not tested |
 | C3 | **The node tells a running pump from a stopped one on a real pump** | A team member reports a trial on a pump owner's pump that worked and that the owner thanked them. **No data was kept.** | **Reported, not recorded.** The website says "reported, unrecorded" and gives no figure | Everything. This is the most important open item. `docs/PUMP_TEST_PROTOCOL.md` is the plan |
 | C4 | A node message cannot be forged or replayed | HMAC-SHA256 per device, boot count and sequence, 60 s skew limit; tests of each | Shown by tests | A node secret can be read from a board in hand (no flash encryption): `docs/THREAT_MODEL.md` |
-| C5 | Failures of the node are understood | `docs/FMEA.md`, 22 rows. Seen so far: clone accelerometer, FIFO overflow, calibration memory, all fixed | Measured on the bench (failures); our own judgement (ratings, not reviewed) | Field failures |
+| C5 | Failures of the node are understood | Internal 22-row hardware FMEA (`docs/THREAT_MODEL.md`). Seen so far: clone accelerometer, FIFO overflow, calibration memory, all fixed | Measured on the bench (failures); our own judgement (ratings, not reviewed) | Field failures |
 
 ## D. The software as a product
 

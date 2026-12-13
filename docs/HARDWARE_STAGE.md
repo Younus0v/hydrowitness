@@ -6,7 +6,7 @@ The three stages below are the only ones that need the parts. Do them in order; 
 
 ## Stage 7: parts and wiring (gate: the node boots, sees both sensors, and the server accepts its messages)
 
-1. Build the circuit from `docs/WIRING.md`. No pressure sensor is part of this design.
+1. Assemble the bench sensor circuit per the internal hardware build guide. No pressure sensor is part of this design.
 2. Install the Arduino IDE (or arduino-cli) and the **esp32 core by Espressif, version 3.0 or newer**.
    Board: "ESP32 Dev Module". Follow `firmware/README.md` to fill in `config.h` and `secrets.h`.
 3. Start a server for the test: `HYDROWITNESS_TOKEN=test-token uvicorn hydrowitness.api:app --host 0.0.0.0 --port 8000`
@@ -47,7 +47,7 @@ The accelerometer gate (`acc_rate` between 990 and 1010) is passed on this board
 The question: on this real equipment, do the node's features separate **on** from **off** for time periods the
 model has never seen? Everything else depends on the answer.
 
-1. Mount the node as it will be installed (`docs/WIRING.md`, Mounting). If no water-system pump is available, use
+1. Mount the enclosure directly onto bare motor housing metal with a metal hose clamp. If no water-system pump is available, use
    a real pump or motor of any size (a sump pump, a workshop motor) and say so in the write-up. A fan or a speaker
    playing a recording does not count.
 2. Connect USB, start logging the serial output to a file (any terminal program can do that).

@@ -23,7 +23,7 @@ change goes out immediately as an event.
 | `st` | combined verdict: `R` running, `S` stopped, `U` unknown (`T` transition is accepted by the server; this firmware never sends it) |
 | `c` | confidence in permille. Two channels agreeing: 850-975. One channel: 500-760. Channels contradicting: 300. No usable channel: 200 |
 | `ca`, `cm` | accelerometer and microphone verdicts, `R`, `S` or `U` |
-| `p` | 1 = mains power present, 0 = running on backup. Always 1 unless the mains-sense circuit is built (docs/WIRING.md) |
+| `p` | 1 = mains power present, 0 = running on backup. Always 1 unless the optional mains-sense input is enabled |
 | `f` | first 8 hex characters of the firmware's MD5, so a changed firmware is visible |
 | `sig` | HMAC-SHA256 over the canonical string, hex |
 

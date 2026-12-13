@@ -205,12 +205,12 @@
   addBox(0, -0.26, -0.09, 0.52, 1.06, 0.045, 0.045, BODY_DARK, 0.2); // Header pins
   addBox(0, -0.26, -0.09, 0.04, 1.06, 0.045, 0.045, BODY_DARK, 0.2);
 
-  // Internal Component 2: Genuine MPU6050 GY-521 (blue board rigidly mounted on vibration floor)
+  // Internal Component 2: 3-axis 1 kHz vibration sensor module (rigidly mounted on floor)
   addBox(0, 0.32, -0.14, -0.24, 0.46, 0.055, 0.36, PCB_MPU, 0.38);
   addBox(0, 0.32, -0.10, -0.24, 0.12, 0.03, 0.12, BODY_DARK, 0.25); // QFN MEMS IC
   addBox(0, 0.52, -0.10, -0.24, 0.04, 0.05, 0.28, GOLD, 0.85);      // I2C pin strip
 
-  // Internal Component 3: GY-SPH0645LM4H I2S microphone (near right-side acoustic port)
+  // Internal Component 3: 16 kHz digital acoustic sensing module (near right-side acoustic port)
   addBox(0, 0.86, -0.13, 0.26, 0.28, 0.05, 0.32, PCB_MIC, 0.35);
   addBox(0, 0.86, -0.09, 0.26, 0.12, 0.03, 0.10, METAL, 0.85);
 

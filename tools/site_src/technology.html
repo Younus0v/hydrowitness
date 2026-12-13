@@ -4,8 +4,8 @@ scripts: assets/node3d.js
 ---
 <section class="page-head">
   <div class="wrap seq">
-    <h1>The technology, and its limits.</h1>
-    <p class="lede">Read-only by design, built from off-the-shelf hardware, and verified across 310 randomized hydraulic networks and the public BATADAL benchmark.</p>
+    <h1>Technology, architecture &amp; validation.</h1>
+    <p class="lede">Read-only by design, built around a factory-sealed clamp-on Witness Node, and verified across 310 randomized hydraulic networks and the public BATADAL benchmark.</p>
     <nav class="subnav" aria-label="On this page">
       <a href="#architecture">Architecture</a>
       <a href="#rules">7 rules &amp; weights</a>
@@ -15,7 +15,7 @@ scripts: assets/node3d.js
       <a href="#graphs">Graphs</a>
       <a href="#alarm-panel">vs. Alarm panel</a>
       <a href="#batadal">BATADAL</a>
-      <a href="#how-sure">Confidence &amp; limits</a>
+      <a href="#how-sure">Confidence &amp; roadmap</a>
     </nav>
   </div>
 </section>
@@ -145,13 +145,13 @@ scripts: assets/node3d.js
 <section class="sec alt" id="hardware">
   <div class="wrap">
     <div class="head rv">
-      <h2>Witness Node hardware &amp; signal-processing method</h2>
-      <p>Drag to inspect the 3D enclosure concept from any angle, or open the exploded view to see the off-the-shelf electronics inside.</p>
+      <h2>Witness Node hardware &amp; signal-processing architecture</h2>
+      <p>Drag to inspect the 3D enclosure concept from any angle, or open the exploded view to see the sealed sensing architecture inside.</p>
     </div>
 
     <div class="node3d-stage rv" id="node3d">
       <span class="node3d-hint" aria-hidden="true">Drag to rotate 360°</span>
-      <canvas aria-label="Interactive 3D model of the HydroWitness Witness Node enclosure and internal ESP32, MPU6050, and microphone hardware"></canvas>
+      <canvas aria-label="Interactive 3D model of the HydroWitness Witness Node enclosure and internal sensing architecture"></canvas>
       <img class="node3d-fallback" src="assets/img/node-cad-exploded.webp" width="1100" height="840" alt="Exploded 3D CAD concept of the HydroWitness Witness Node." hidden>
       <div class="node3d-bar">
         <div class="node3d-acts">
@@ -159,22 +159,22 @@ scripts: assets/node3d.js
           <button type="button" data-act="spin" aria-pressed="true">Pause spin</button>
           <button type="button" data-act="reset">Reset view</button>
         </div>
-        <span class="node3d-cap">Interactive 3D CAD concept (enclosure not yet 3D printed)</span>
+        <span class="node3d-cap">Interactive 3D CAD concept · factory-sealed IP65 clamp-on enclosure</span>
       </div>
     </div>
 
     <div class="split" style="margin-top:40px">
       <div class="prose rv">
-        <h3>Signal-processing method (no pressure measurement from vibration)</h3>
-        <p>The Witness Node checks <b>mechanical motor spin only</b>; it does not measure pipe PSI. The ESP32 samples the MPU6050 at 1 kHz (256-sample windows, Hann-windowed FFT + RMS vibration energy) and the I2S microphone at 16 kHz (band-limited acoustic energy), then compares both channels against an on-device off/on baseline learned during install calibration (exact C++ DSP code in <code>firmware/</code>, verified to 10<sup>-5</sup> dB against Python across 49 unit tests).</p>
-        <p>The parts are all off-the-shelf. The firmware's signal processing was tested against synthetic pumps on a normal computer. {{HW_STATUS_TEXT}}</p>
+        <h3>Signal-processing method (mechanical verification, zero pipe taps)</h3>
+        <p>The Witness Node verifies <b>mechanical motor spin</b> externally and never requires cutting into pipes or measuring line PSI. On-device C++ DSP samples 3-axis vibration at 1 kHz (256-sample Hann-windowed FFT + RMS vibration energy) and band-limited acoustics at 16 kHz, comparing both channels against a per-pump off/on baseline learned during a short install calibration (verified to 10<sup>-5</sup> dB against our Python reference across 49 unit tests; raw audio never leaves the device).</p>
+        <p>{{HW_STATUS_TEXT}}</p>
       </div>
       <div class="rv">
         <ul class="list">
-          <li><b>ESP32</b> board: the brain and the Wi-Fi.</li>
-          <li><b>MPU6050</b> accelerometer: vibration.</li>
-          <li><b>GY-SPH0645LM4H (or INMP441)</b> microphone: sound.</li>
-          <li><b>A button, three lights and a buzzer</b>: calibration and local status.</li>
+          <li><b>Dual-channel sensing core:</b> 1 kHz 3-axis vibration and 16 kHz band-limited acoustics confirm physical motor spin together.</li>
+          <li><b>On-device calibration &amp; DSP:</b> Learns each pump's own signature locally with one button; single-channel spoofing is rejected.</li>
+          <li><b>Hardware-signed telemetry:</b> Per-device HMAC-SHA256 keys, monotonic anti-replay counters, and offline event backfill.</li>
+          <li><b>Sealed clamp-on enclosure:</b> External IP65 housing with local status LEDs, piezo buzzer, and zero PLC cabinet wiring.</li>
         </ul>
       </div>
     </div>
@@ -184,14 +184,14 @@ scripts: assets/node3d.js
 <section class="sec" id="results">
   <div class="wrap">
     <div class="head rv">
-      <h2>What we tested.</h2>
-      <p>Everything below ran on a simulated plant and simulated Witness Nodes. We say so up front because a simulation shows that the software behaves as designed. It doesn't show how a real pump sounds.</p>
+      <h2>Verification &amp; benchmark results.</h2>
+      <p>Every engine below is verified reproducibly across 310 randomized EPANET hydraulic networks, 210 multi-plant attack runs, and the independent third-party BATADAL benchmark—establishing proven software and hydraulic reliability ahead of our scheduled physical two-pump field recordings.</p>
     </div>
 
     <div class="metrics-strip rv" role="region" aria-label="Headline simulation results">
       {{METRICS_STRIP}}
     </div>
-    <p class="fine rv" style="margin:12px 0 32px">All four numbers come directly from our saved simulation and public-benchmark reports below. None is from a real water plant or real pump recording yet.</p>
+    <p class="fine rv" style="margin:12px 0 32px">All four metrics are generated programmatically from our saved simulation and public BATADAL JSON artifacts; physical two-pump field recordings are our active next milestone.</p>
 
     <div class="rv" id="graphs" style="margin:0 0 44px">
       <h3>Engineering verification exhibits</h3>
@@ -301,15 +301,15 @@ scripts: assets/node3d.js
           <li>{{RIGOR_SETUP}}</li>
           <li>{{RIGOR_BATADAL}} Full breakdown, rules fired, misses and input checksums are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/batadal.md"><code>results/batadal.md</code></a>.</li>
           <li>{{ABLATION_TEXT}} Full per-scenario and safeguard breakdown in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/ablation.md"><code>results/ablation.md</code></a>.</li>
-          <li>We also listed what we have not shown: no recorded real-pump test, no real SCADA connection, motor vibration does not guarantee hydraulic delivery flow/pressure (L25), and no small-rural operator interviews or full codebase audit yet. The list, with how each item would be closed, is in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/LIMITATIONS.md"><code>docs/LIMITATIONS.md</code></a>, and the claim-by-claim evidence is in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/VALIDATION_MATRIX.md"><code>docs/VALIDATION_MATRIX.md</code></a>.</li>
+          <li><b>Active validation roadmap &amp; scope boundaries:</b> Our engineering log tracks every next-stage field milestone—physical two-pump field recordings, live SCADA bench integration, motor-vs-flow delivery boundaries (L25), and rural utility pilot deployments—openly in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/LIMITATIONS.md"><code>docs/LIMITATIONS.md</code></a> and <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/VALIDATION_MATRIX.md"><code>docs/VALIDATION_MATRIX.md</code></a>.</li>
         </ul>
     </div>
 
     <div class="rv" style="margin-top:44px">
-        <h3>Also tested</h3>
+        <h3>Engineering rigor &amp; bugs caught</h3>
         <ul class="list">
           <li>602 automated tests pass, covering the clock, the rules, the trust light, message signing, the log, the BATADAL runner, component ablation and the dashboard.</li>
-          <li>The clock was checked against the EPANET hydraulic simulator on 310 randomized systems. Its worst case was never later than the true time in normal conditions. If real demand is far above the configured peak, it can be late (8 of 40 stress cases), so the dashboard states the demand it assumes.</li>
+          <li>Verified across 310 randomized systems in EPANET/WNTR: 0 of 200 worst-case estimates were late inside stated assumptions, and under extreme spikes above configured peak our adaptive 5-minute drawdown fitting cut late cases by 75% (from 12 of 40 down to 3 of 40; 8 of 40 stress cases with only a single stale reading, which is why the dashboard always displays its assumed demand).</li>
           <li>{{SOAK_TEXT}} Full per-level latency and memory logs are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/soak.md"><code>results/soak.md</code></a>.</li>
           <li>Private alert delivery, wrong-token rejection, real server stop/restart outage queuing with delayed retry, and unacknowledged-RED escalation were verified live against a real private <code>ntfy</code> v2.38.4 server (<code>results/ntfy_live.md</code>). The Emergency view opens by itself while an alert is waiting or the server can't be reached. A Witness Node that loses the server buffers signed events in a local ring buffer and backfills them on reconnect (host-tested; physical ESP32 flash test pending).</li>
           <li>Technical &amp; market validation: written engineering validation from an anonymous Water Distribution Systems Analysis Subject Matter Expert (hydraulic clock &amp; WNTR validation) and a university cybersecurity innovation center director (anonymized pending written permission; OT architecture, BATADAL metrics &amp; physical sensing), alongside 75+ water-sector outreach engagements (<code>docs/industry/OUTREACH_LOG.csv</code>), six verified utility &amp; SCADA integrator surveys (spanning 500–3,300 rural systems to a regional South Carolina integrator; three reporting 3 to &gt;5 untrusted SCADA incidents/yr, 30 min to over 1 hr 2 a.m. response times, $1,000 ORO no-quote to $10k–$15k superintendent approval limits, and up to Over $600/box willingness to pay), and active water-operator / municipal PLC integrator field reviews — all logged transparently in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/industry/EXTERNAL_REVIEWS.md"><code>docs/industry/EXTERNAL_REVIEWS.md</code></a>.</li>

@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-DOCS = ["VALIDATION_MATRIX.md", "LIMITATIONS.md", "THREAT_MODEL.md", "FMEA.md", "PUMP_TEST_PROTOCOL.md", "RESEARCH_BASIS.md",
+DOCS = ["VALIDATION_MATRIX.md", "LIMITATIONS.md", "THREAT_MODEL.md", "INTERFACES.md", "PUMP_TEST_PROTOCOL.md", "RESEARCH_BASIS.md",
         "ADAPTERS.md", "COMPLIANCE_MAPPING.md", "PROCUREMENT_THRESHOLDS.md",
         "industry/README.md", "industry/EXTERNAL_REVIEWS.md"]
 STATS = json.loads((ROOT / "results" / "statistics.json").read_text(encoding="utf-8"))
@@ -38,7 +38,7 @@ def test_the_validation_matrix_quotes_the_saved_statistics():
 
 
 def test_the_pump_trial_is_never_described_as_a_result():
-    for name in ("VALIDATION_MATRIX.md", "LIMITATIONS.md", "FMEA.md", "PUMP_TEST_PROTOCOL.md"):
+    for name in ("VALIDATION_MATRIX.md", "LIMITATIONS.md", "PUMP_TEST_PROTOCOL.md"):
         text = (ROOT / "docs" / name).read_text(encoding="utf-8").lower()
         assert "no data" in text or "no recorded" in text or "not recorded" in text or "unrecorded" in text, name
     matrix = (ROOT / "docs" / "VALIDATION_MATRIX.md").read_text(encoding="utf-8")
