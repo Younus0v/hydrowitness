@@ -142,7 +142,7 @@ class Capture:
             else:
                 self.send(f"label {LABEL_KEYS[key]}")
                 self.event("label", LABEL_KEYS[key])
-        elif key in ("dump on", "dump off", "status"):
+        elif key in ("dump on", "dump off", "status", "mpu", "mic"):
             if self.send is None:
                 self.event("command_not_sent", f"{key}: no serial port, so the node was not told")
             else:

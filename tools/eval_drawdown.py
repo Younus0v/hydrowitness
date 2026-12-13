@@ -21,10 +21,12 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from hydrowitness import stats
 from hydrowitness.engine.time_to_trouble import LevelReading, compute_clock, observed_demand_gpm
 from hydrowitness.schemas import PSI_TO_FT, SiteProfile
 
 CM_PER_FT = 30.48
+L_PER_GAL = 3.785411784
 
 
 def _load_run_csv(path: Path) -> list[dict[str, float]]:
@@ -121,23 +123,48 @@ def evaluate_run(profile: SiteProfile, rows: list[dict[str, float]], name: str) 
     }
 
 
+def _ft(meta: dict, ft_key: str, cm_key: str, default: float | None = None) -> float:
+    if ft_key in meta and meta[ft_key] is not None:
+        return float(meta[ft_key])
+    if cm_key in meta and meta[cm_key] is not None:
+        return float(meta[cm_key]) / CM_PER_FT
+    if default is not None:
+        return float(default)
+    raise ValueError(f"rig metadata requires {ft_key!r} or {cm_key!r}")
+
+
+def _gpm(meta: dict, gpm_key: str, lpm_key: str) -> float:
+    if gpm_key in meta and meta[gpm_key] is not None:
+        return float(meta[gpm_key])
+    if lpm_key in meta and meta[lpm_key] is not None:
+        return float(meta[lpm_key]) / L_PER_GAL
+    raise ValueError(f"rig metadata requires {gpm_key!r} or {lpm_key!r}")
+
+
 def _profile_from_meta(meta: dict) -> SiteProfile:
-    diam_ft = float(meta["tank_diameter_ft"])
+    diam_ft = _ft(meta, "tank_diameter_ft", "tank_diameter_cm")
     area_sqft = math.pi * (diam_ft / 2.0) ** 2
-    typ = float(meta["typical_demand_gpm"])
+    typ = _gpm(meta, "typical_demand_gpm", "typical_demand_lpm")
+    peak = _gpm(meta, "peak_demand_gpm", "peak_demand_lpm")
+    if "min_pressure_psi" in meta and meta["min_pressure_psi"] is not None:
+        min_psi = float(meta["min_pressure_psi"])
+    elif "min_head_cm" in meta and meta["min_head_cm"] is not None:
+        min_psi = (float(meta["min_head_cm"]) / CM_PER_FT) / PSI_TO_FT
+    else:
+        raise ValueError("rig metadata requires 'min_pressure_psi' or 'min_head_cm'")
     return SiteProfile(
-        site_id=meta.get("site_id", "bench_drawdown_rig"),
-        name=meta.get("name", "Physical Drawdown Bench Rig"),
+        site_name=str(meta.get("site_name") or meta.get("name") or "Physical Drawdown Bench Rig"),
         mode="storage",
+        tank_diameter_ft=diam_ft,
         tank_area_sqft=area_sqft,
-        tank_height_ft=float(meta["tank_height_ft"]),
-        tank_floor_elev_ft=float(meta["tank_floor_elev_ft"]),
-        critical_point_elev_ft=float(meta["critical_point_elev_ft"]),
-        min_pressure_psi=float(meta["min_pressure_psi"]),
-        headloss_margin_ft=float(meta.get("headloss_margin_ft", 0.05)),
-        peak_demand_gpm=float(meta["peak_demand_gpm"]),
+        tank_height_ft=_ft(meta, "tank_height_ft", "tank_height_cm"),
+        tank_floor_elev_ft=_ft(meta, "tank_floor_elev_ft", "tank_floor_elev_cm", default=0.0),
+        critical_point_elev_ft=_ft(meta, "critical_point_elev_ft", "critical_point_elev_cm", default=0.0),
+        min_pressure_psi=min_psi,
+        headloss_margin_ft=_ft(meta, "headloss_margin_ft", "headloss_margin_cm", default=0.05),
+        peak_demand_gpm=peak,
         typical_demand_gpm_by_hour=[typ] * 24,
-        setup_uncertainty_ft=float(meta.get("setup_uncertainty_ft", 0.0)),
+        setup_uncertainty_ft=_ft(meta, "setup_uncertainty_ft", "setup_uncertainty_cm", default=0.0),
     )
 
 
@@ -188,12 +215,20 @@ def main(argv: list[str] | None = None) -> int:
     meta = json.loads(args.meta.read_text(encoding="utf-8"))
     prof = _profile_from_meta(meta)
     runs_out = [evaluate_run(prof, _load_run_csv(p), p.stem) for p in args.runs]
+    total_cp = sum(r["checkpoints_scored"] for r in runs_out)
+    total_held = sum(r["worst_bound_held"] for r in runs_out)
+    total_late = sum(r["worst_late"] for r in runs_out)
+    ci_lo, ci_hi = stats.clopper_pearson(total_held, total_cp) if total_cp else (0.0, 1.0)
     summary = {
         "schema": 1,
         "rig_meta": meta,
-        "total_checkpoints": sum(r["checkpoints_scored"] for r in runs_out),
-        "total_worst_bound_held": sum(r["worst_bound_held"] for r in runs_out),
-        "total_worst_late": sum(r["worst_late"] for r in runs_out),
+        "rig_name": prof.site_name,
+        "tank_diameter_ft": round(prof.tank_diameter_ft or 0.0, 4),
+        "min_pressure_psi": round(prof.min_pressure_psi, 4),
+        "total_checkpoints": total_cp,
+        "total_worst_bound_held": total_held,
+        "total_worst_late": total_late,
+        "worst_bound_held_ci95": [round(ci_lo, 4), round(ci_hi, 4)],
         "runs": runs_out,
     }
     if args.out:
@@ -204,8 +239,8 @@ def main(argv: list[str] | None = None) -> int:
         lines = [
             "# Empirical Storage Tank Drawdown Validation",
             "",
-            f"- **Rig:** {prof.name} (diameter {meta['tank_diameter_ft']} ft, threshold {prof.min_pressure_psi} psi)",
-            f"- **Worst-case bound held:** **{summary['total_worst_bound_held']} / {summary['total_checkpoints']}** checkpoints",
+            f"- **Rig:** {prof.site_name} (diameter {prof.tank_diameter_ft:.3f} ft / {prof.tank_diameter_ft * CM_PER_FT:.1f} cm, threshold {prof.min_pressure_psi:.3f} psi)",
+            f"- **Worst-case bound held:** **{total_held} / {total_cp}** checkpoints (95% Clopper-Pearson CI: {ci_lo:.1%}–{ci_hi:.1%})",
             "",
             "| Run | Crossing (s) | Checkpoints | Worst-Case Bound Held | Max Late (min) | Expected Median APE |",
             "|---|---:|---:|---:|---:|---:|",

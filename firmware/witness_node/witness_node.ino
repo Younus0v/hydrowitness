@@ -82,6 +82,7 @@ static int mpu_cfg_idx = -1;                         // which MPU_CFGS entry is 
 static uint8_t mpu_who = 0;                          // WHO_AM_I as read at the last start
 static float mpu_seen_hz[MPU_NCFG] = {0, 0};         // FIFO rate measured with each set-up at boot (negative: faster than 1.7 kHz)
 static volatile bool mpu_probe_req = false;          // set by the `mpu` command, handled by the sense task so the I2C bus has one user
+static volatile bool mic_probe_req = false;          // set by the `mic` command, handled by the sense task so I2S has one user
 
 // counters, printed by `status`
 static uint32_t acc_total = 0, acc_overflows = 0, acc_i2c_errs = 0, acc_i2c_run = 0, mic_errs = 0;
@@ -209,7 +210,14 @@ struct FlashStore : hw::Storage {
 };
 static FlashStore flash_store;
 static hw::EventBuffer* evbuf = nullptr;           // only the network task touches it
-static uint32_t backfill_sent = 0;
+static volatile uint32_t evbuf_pending_cnt = 0;    // cached 32-bit count for status reporting across cores
+static volatile uint32_t backfill_sent = 0;
+
+static void sync_evbuf_pending() {
+  if (!evbuf) { evbuf_pending_cnt = 0; return; }
+  const int64_t diff = evbuf->next_ec() - 1 - evbuf->acked();
+  evbuf_pending_cnt = diff > 0 ? (uint32_t)diff : 0;
+}
 
 static int post(const OutMsg& m);
 // Send one batch of saved events. Returns true if the server took it (or had it already).
@@ -237,6 +245,7 @@ static bool flush_backfill() {
   http.end();
   if (code != 200) return false;                   // not taken: keep everything, try again later
   evbuf->ack(last);
+  sync_evbuf_pending();
   backfill_sent++;
   return true;
 }
@@ -296,7 +305,7 @@ static void net_task(void*) {
     if (code > 0) msgs_sent++;
     else {
       msgs_dropped++;
-      if (evbuf && strstr(m.json, "\"k\":\"ev\"")) evbuf->put(m.json);        // keep events (not heartbeats) for later, still signed as they were
+      if (evbuf && strstr(m.json, "\"k\":\"ev\"")) { evbuf->put(m.json); sync_evbuf_pending(); }   // keep events (not heartbeats) for later, still signed as they were
     }
   }
 }
@@ -490,12 +499,62 @@ static bool mic_init() {
           .ws = (gpio_num_t)PIN_I2S_WS,
           .dout = I2S_GPIO_UNUSED,
           .din = (gpio_num_t)PIN_I2S_SD,
-          .invert_flags = {.mclk_inv = false, .bclk_inv = false, .ws_inv = false},
+          .invert_flags = {.mclk_inv = false, .bclk_inv = (bool)MIC_BCLK_INV, .ws_inv = false},
       },
   };
   std_cfg.slot_cfg.slot_mask = MIC_USE_RIGHT_SLOT ? I2S_STD_SLOT_RIGHT : I2S_STD_SLOT_LEFT;
   if (i2s_channel_init_std_mode(rx_chan, &std_cfg) != ESP_OK) return false;
   return i2s_channel_enable(rx_chan) == ESP_OK;
+}
+
+// Typed as `mic`; runs inside the sense task. Reads ~128 ms of I2S audio and prints DC offset, RMS and dBFS
+// so INMP441 / SPH0645LM4H wiring and left/right slot selection can be checked in seconds on the bench.
+static void mic_probe() {
+  if (!mic_present || !rx_chan) {
+    Serial.println("I,mic probe: microphone did not initialize (check SCK, WS, SD, 3V3, GND)");
+    return;
+  }
+  double sum = 0.0;
+  int total = 0, zeros = 0;
+  uint32_t first_raw = 0;
+  static float probe_buf[2048];
+  for (int c = 0; c < 4 && total < 2048; c++) {
+    size_t got = 0;
+    if (i2s_channel_read(rx_chan, i2sraw, sizeof(i2sraw), &got, 150) == ESP_OK && got >= 4) {
+      const int n = (int)(got / 4);
+      for (int i = 0; i < n && total < 2048; i++) {
+        if (total == 0) first_raw = (uint32_t)i2sraw[i];
+        if (i2sraw[i] == 0) zeros++;
+#if MIC_TYPE == 1
+        const float v = (float)(i2sraw[i] >> 14) * (1.0f / 131072.0f);
+#else
+        const float v = (float)(i2sraw[i] >> 8) * (1.0f / 8388608.0f);
+#endif
+        probe_buf[total++] = v;
+        sum += v;
+      }
+    }
+  }
+  if (total == 0) {
+    Serial.println("I,mic probe: 0 samples read from I2S (check wiring)");
+    return;
+  }
+  const double mean = sum / (double)total;
+  double sq = 0.0, peak = 0.0;
+  for (int i = 0; i < total; i++) {
+    const double d = (double)probe_buf[i] - mean;
+    sq += d * d;
+    if (fabs(d) > peak) peak = fabs(d);
+  }
+  const double rms = sqrt(sq / (double)total);
+  const double dbfs = 20.0 * log10(rms + 1e-9);
+  Serial.printf("I,mic probe: MIC_TYPE=%d slot=%s bclk_inv=%d first_raw=0x%08lx samples=%d zeros=%d dc=%.5f rms=%.5f peak=%.5f dbfs=%.1f\n",
+                (int)MIC_TYPE, MIC_USE_RIGHT_SLOT ? "RIGHT" : "LEFT", (int)MIC_BCLK_INV, (unsigned long)first_raw,
+                total, zeros, mean, rms, peak, dbfs);
+  if (zeros == total || rms < 1e-6) {
+    Serial.println("W,mic probe: digital silence — check SD/WS/SCK wiring or flip MIC_USE_RIGHT_SLOT in config.h");
+  }
+  Serial.println("I,mic probe done");
 }
 
 // ------------------------------------------------------------------------------------------- sensing
@@ -510,6 +569,7 @@ static void sense_task(void*) {
   int epochs = 0;
   for (;;) {
     if (mpu_probe_req) { mpu_probe(); mpu_probe_req = false; }
+    if (mic_probe_req) { mic_probe(); mic_probe_req = false; }
     const uint32_t start = millis();
     int mic_fill = 0;
     bool mic_ok = mic_present;
@@ -607,12 +667,13 @@ static void print_status() {
   unlock();
   Serial.printf("S,phase=%d,state=%c,conf=%d,acc=%c,mic=%c,verdict_acc=%d,verdict_mic=%d,offline=%d,mains=%d,", phase, d.st, d.c,
                 d.ca, d.cm, va, vm, off ? 1 : 0, logic.mains_ok() ? 1 : 0);
-  Serial.printf("acc_rate=%.1f,acc_overflows=%lu,i2c_errs=%lu,mic_errs=%lu,epochs=%lu,sent=%lu,dropped=%lu,rejected=%lu,heap=%u,rssi=%d,time=%d,heap_max=%u,heap_min=%u,mem8=%u,mem8_max=%u,mem8_min=%u,acc_cfg=%d,acc_who=0x%02x\n",
+  Serial.printf("acc_rate=%.1f,acc_overflows=%lu,i2c_errs=%lu,mic_errs=%lu,epochs=%lu,sent=%lu,dropped=%lu,rejected=%lu,heap=%u,rssi=%d,time=%d,heap_max=%u,heap_min=%u,mem8=%u,mem8_max=%u,mem8_min=%u,acc_cfg=%d,acc_who=0x%02x,evbuf_pending=%lu,backfill_sent=%lu\n",
                 rate, (unsigned long)acc_overflows, (unsigned long)acc_i2c_errs, (unsigned long)mic_errs, (unsigned long)epochs_done,
                 (unsigned long)msgs_sent, (unsigned long)msgs_dropped, (unsigned long)msgs_rejected, (unsigned)ESP.getFreeHeap(),
                 WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : 0, epoch_ms() ? 1 : 0, (unsigned)ESP.getMaxAllocHeap(), (unsigned)ESP.getMinFreeHeap(),
                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT), (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
-                (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT), mpu_cfg_idx, mpu_who);
+                (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT), mpu_cfg_idx, mpu_who,
+                (unsigned long)evbuf_pending_cnt, (unsigned long)backfill_sent);
   if (rate > 0 && (rate < 990 || rate > 1010))
     Serial.printf("W,accelerometer sample rate is %.1f Hz, not 1000: the mains hum bands may sit slightly off (see README)\n", rate);
 }
@@ -626,15 +687,16 @@ static void handle_command(char* line) {
   } else if (!strcmp(line, "dump off")) { dump_on = false; Serial.println("I,feature dump off");
   } else if (!strcmp(line, "status")) { print_status();
   } else if (!strcmp(line, "mpu")) { mpu_probe_req = true; Serial.println("I,mpu probe requested, results follow within a second");
+  } else if (!strcmp(line, "mic")) { mic_probe_req = true; Serial.println("I,mic probe requested, results follow within a second");
   } else if (!strcmp(line, "wipe")) { prefs.remove("model"); Serial.println("I,model erased, restarting"); delay(200); ESP.restart();
   } else {
-    Serial.println("I,commands: status | mpu | dump on | dump off | label R | label S | label - | wipe");
+    Serial.println("I,commands: status | mpu | mic | dump on | dump off | label R | label S | label - | wipe");
   }
 }
 
 // ------------------------------------------------------------------------------------------ setup / loop
 void setup() {
-  if (flash_store.open()) evbuf = new hw::EventBuffer(&flash_store);   // without flash the node still works, it just cannot buffer
+  if (flash_store.open()) { evbuf = new hw::EventBuffer(&flash_store); sync_evbuf_pending(); }   // without flash the node still works, it just cannot buffer
   Serial.begin(115200);
   delay(300);
   load_secret();

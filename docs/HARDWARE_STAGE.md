@@ -18,7 +18,7 @@ The three stages below are the only ones that need the parts. Do them in order; 
 |---|---|
 | boot line | prints node id, boot count, firmware hash, no `FATAL` |
 | accelerometer | no "accelerometer not usable" line; the boot line `I,accelerometer: setting N ... measured X Hz` has X between 900 and 1100; `acc_rate` after a minute is between 990 and 1010 |
-| microphone | no "microphone could not start" line; with `dump on`, tap the box and the mic `F,...,m,...` rows change a lot |
+| microphone | no "microphone could not start" line; type `mic` to verify non-zero RMS/dBFS and `first_raw` (if silent, flip `MIC_USE_RIGHT_SLOT`; if SPH0645 shows static on classic ESP32, try `MIC_BCLK_INV 1`); with `dump on`, tap the box and the mic `F,...,m,...` rows change a lot |
 | button and lights | **works (28 Oct).** The amber blink ("needs calibration") and the buzzer were right from the start. With the final 28 Oct firmware, holding the button 3 s gave one beep and a fast red blink and the node printed "calibration started ... room for 128 windows per baseline"; a second 3 s hold cancelled it. The earlier failure was memory: the firmware's `heap` and `heap_max` figures include instruction RAM that `malloc` cannot use; the usable memory is about 32 kB (`mem8`), and the old 31 kB request did not fit. Not yet done: a calibration run to the end, which needs a pump or a motor |
 | Wi-Fi and time | `rssi` -59 to -74: the board joins Wi-Fi. `time=1` (clock set) was seen on 26 and 28 Oct; right after a reset `time=0` for a while, and the node sends nothing until the clock is set. `sent=0`: no server was reachable at `SERVER_URL`, as expected |
 | server | the dashboard shows the node and its last heartbeat; `/api/health` is ok |
@@ -95,9 +95,9 @@ train_classifier printout, and the on-device calibration verdicts. Do not summar
 | the accelerometer's actual sample rate | the hum bands assume 1000 Hz | stage 7, `status` |
 | HTTPS (`USE_TLS 1`, optional `USE_MTLS 1`) | server side tested with real certificates; node side compile-checked only, never run on a board; a plain-HTTP node on a private network is the tested path | stage 7, optional |
 | the mains-sense circuit | needs two resistors and two diodes; `HAVE_MAINS_SENSE` is 0 until built | stage 9 |
-| the node buffering a day of events while offline | **not built**: a node that is offline simply stops being a witness (amber, "has gone quiet") and events older than 45 s are dropped, because the server rejects messages more than 60 s old | would need a backfill endpoint |
-| the alert queue and the Emergency view in a real outage | tested against stand-in alert servers that hang, refuse and come back, and in a browser against a simulated plant; never in a real outage or against a real ntfy server | pilot, or stage 9 with a real ntfy server |
-| reading a real SCADA system | the server takes JSON on `POST /api/scada`; no plant adapter is included | site work |
+| offline event buffering (LittleFS ring + backfill) | 128-slot CRC-protected LittleFS ring (`hw_buffer.h`) and signed `POST /api/node/backfill` endpoint are built and host-tested (`tests/test_node_backfill.py`, `evbuf_pending` / `backfill_sent` in `status`); physical ESP32 power-loss testing is pending | stage 7 / 9 |
+| the alert queue and the Emergency view in a real outage | tested against stand-in alert servers that hang, refuse and come back, against a live ntfy server (`results/ntfy_live.md`), and in a browser against a simulated plant; never in a real utility outage | pilot, or stage 9 |
+| reading a real SCADA system | read-only Modbus TCP, passive RX-only Modbus RTU serial eavesdropping, OPC UA and historian CSV adapters exist (`hydrowitness/adapters/`, `docs/ADAPTERS.md`) and are unit/simulation tested; no real PLC or utility SCADA server has been tried yet | site work |
 | direct-pumping sites (no storage tank) | needs response curves per site from an EPANET model of that site: `tools/make_response_curves.py` makes them (tested on a small synthetic model only; no real direct-pumping site, and the curves are only as good as the model) | tool built; no site tried |
 | the numbers on a real system | every drill and false-alarm figure is from a simulated plant and simulated nodes | a pilot |
 

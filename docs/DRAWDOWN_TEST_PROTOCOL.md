@@ -17,12 +17,13 @@ Check HydroWitness's **Time-to-Trouble hydraulic clock** (`hydrowitness/engine/t
 
 ## Test Procedure (3 Runs, ~20 Minutes Total)
 
-1. **Measure geometry once before filling** and save in a JSON metadata file:
-   - `tank_diameter_ft` (from measured cm $\div 30.48$)
-   - `tank_height_ft`
-   - `tank_floor_elev_ft` (height of tank bottom above discharge datum)
-   - `critical_point_elev_ft` (`0.0` if datum is the discharge tee)
-   - `min_pressure_psi` (scaled threshold for the bench rig, e.g. `0.50 psi` $\approx 1.155\text{ ft}$ head for a 2 m bench tower, or `20.0 psi` on a full-scale elevated tank)
+1. **Measure geometry once before filling** and save in a JSON metadata file (either US `*_ft`/`*_gpm`/`min_pressure_psi` or metric `*_cm`/`*_lpm`/`min_head_cm` keys are accepted natively by `tools/eval_drawdown.py`):
+   - `tank_diameter_ft` (or `tank_diameter_cm`)
+   - `tank_height_ft` (or `tank_height_cm`)
+   - `tank_floor_elev_ft` (or `tank_floor_elev_cm` — height of tank bottom above discharge datum)
+   - `critical_point_elev_ft` (or `critical_point_elev_cm` — `0.0` if datum is the discharge tee)
+   - `min_pressure_psi` (or `min_head_cm` — e.g. `0.50 psi` $\approx 35.2\text{ cm}$ head for a bench tower, or `20.0 psi` on a full-scale elevated tank)
+   - `typical_demand_gpm` / `peak_demand_gpm` (or `typical_demand_lpm` / `peak_demand_lpm`)
 2. **Calibrate demand rate:** Fill the tank, open the outlet valve to a steady operating position, and measure the outflow rate with a pitcher and stopwatch (`typical_demand_gpm`). Measure full-open valve outflow as `peak_demand_gpm`. Measure initial headloss margin at full-open flow (`headloss_margin_ft = static_head_ft - piezometer_head_ft`).
 3. **Execute 3 drawdown runs (record every 30 s until threshold is crossed):**
    - **Run 1 (Nominal steady draw):** Outlet at typical operating setting (`~60–80%` of peak).

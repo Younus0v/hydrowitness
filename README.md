@@ -44,7 +44,7 @@ are verified in CI (`--no-browser --selftest`) on Windows, macOS and Linux.
 
 | part | status |
 |---|---|
-| server: Time-to-Trouble clock, seven consistency rules, trust engine, node verification, evidence log, playbook, private alerts with a retry queue, API, dashboard with an offline Emergency view | built; 615 automated tests pass, including property-based fuzz tests |
+| server: Time-to-Trouble clock, seven consistency rules, trust engine, node verification, evidence log, playbook, private alerts with a retry queue, API, dashboard with an offline Emergency view | built; 621 automated tests pass, including property-based fuzz tests |
 | simulated plant, simulated Witness Node, seven attack drills across three plant profiles, false-alarm runs | built; results below |
 | clock against EPANET hydraulics (310 randomized systems) | done; results below |
 | exact confidence intervals, component ablation study, setup-error sensitivity analysis, long false-alarm study (400 simulated site-days), and public BATADAL SCADA-only benchmark (14 attacks, 365 clean days) | done; `results/statistics.md`, `results/ablation.md`, `results/sensitivity.md`, `results/long_normal.md`, `results/batadal.md` |
@@ -67,7 +67,7 @@ To host it, see `site/README.md` (Vercel with Root Directory `site`, or Netlify 
 
 ```
 pip install -r requirements.txt
-python3 -m pytest tests -q -n 4                              # 615 tests (1 more is optional and needs a real ntfy server), about 1 to 3 minutes (needs g++ for the firmware tests)
+python3 -m pytest tests -q -n 4                              # 621 tests (1 more is optional and needs a real ntfy server), about 1 to 3 minutes (needs g++ for the firmware tests)
 python3 tools/verify_all.py                                  # one command: tests, and that the reports and website match the saved results
 HYDROWITNESS_TOKEN=choose-a-long-random-token uvicorn hydrowitness.api:app --port 8000
 ```
@@ -152,7 +152,7 @@ firmware/witness_node/   portable C++ DSP/HMAC core and bench firmware; firmware
 training/                node_reference.py (reference DSP definition), train_classifier.py (V3 analysis), synth.py,
                          measure.py (record and report real measurement sessions: bench, development, evaluation)
 measurements/            recorded bench sessions and upcoming physical pump datasets
-tests/                   615 tests (one optional), including tests/test_properties.py (Hypothesis fuzzing; HW_FUZZ_EXAMPLES=3000 for a deep run)
+tests/                   621 tests (one optional), including tests/test_properties.py (Hypothesis fuzzing; HW_FUZZ_EXAMPLES=3000 for a deep run)
 results/                 saved validation, evaluation, component ablation, BATADAL, 2-h soak, financial model, statistics, sensitivity, long-study and measurement output
 docs/                    INTERFACES.md, HARDWARE_STAGE.md, NOVELTY.md, LICENSING.md, DRAWDOWN_TEST_PROTOCOL.md, and the validation documents listed above
 SECURITY.md, CITATION.cff  vulnerability disclosure policy (read-only boundary) and academic/reproducibility citation metadata

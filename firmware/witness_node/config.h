@@ -29,6 +29,7 @@
 
 // ---- options
 #define MIC_USE_RIGHT_SLOT 0             // INMP441 with L/R tied to GND is the LEFT slot; set 1 if the mic reads silence
+#define MIC_BCLK_INV       0             // 1 only if SPH0645LM4H shows edge-sampling static on a classic ESP32
 #define HAVE_MAINS_SENSE   0             // 1 only after the divider in docs/WIRING.md is built; otherwise power is reported OK
 #define MAINS_LOST_MV      3500          // wall-side 5 V rail (after undoing the divider) below this = mains lost
 #define MAINS_LOST_HOLD_MS 3000          // ...for at least this long
