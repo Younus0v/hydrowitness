@@ -302,7 +302,7 @@
               <th scope="col">Dimension</th>
               <th scope="col" class="hl">HydroWitness (target)</th>
               <th scope="col">Network OT monitors (Dragos, Nozomi, Claroty)</th>
-              <th scope="col">Level-0 &amp; predictive vibration (SIGA, Augury)</th>
+              <th scope="col">Level-0 &amp; wireless vibration (SIGA, Augury, Monnit)</th>
               <th scope="col">Cellular alarm dialers &amp; budget RTUs (Sensaphone, RACO, 123SCADA)</th>
             </tr>
           </thead>
@@ -311,21 +311,21 @@
               <td>Hardware / entry cost</td>
               <td class="hl">Target $299/node (factory-sealed IP65 hardware, below $350–$600 operator survey band) + optional $49/mo Pro SaaS</td>
               <td>Quote needed (Dragos Community Defense waives software for eligible utilities; hardware not published)</td>
-              <td>Quote needed (SIGA industrial PC + DAQ; Augury enterprise SaaS subscription)</td>
+              <td>Quote needed (SIGA industrial PC + DAQ; Augury SaaS); Monnit ~$150–$300 wireless sensor + gateway</td>
               <td>$1,616.95 + $299.40/yr (Sensaphone); $2,495 (RACO); 123SCADA low-cost annual cell RTU (quote needed)</td>
             </tr>
             <tr>
               <td>Control cabinet or network tap needed?</td>
               <td class="hl">No — clamps onto the outside of the pump motor (&lt;15 min target install)</td>
               <td>Yes — switch mirror port (SPAN) or network tap</td>
-              <td>SIGA: cabinet electrical taps; Augury: external sensor puck + cloud gateway</td>
+              <td>SIGA: cabinet electrical taps; Augury &amp; Monnit: external sensor puck + gateway</td>
               <td>Yes — wired into plant control signals</td>
             </tr>
             <tr>
               <td>Detects forged SCADA pump status?</td>
               <td class="hl">Yes in simulation (210/210 attack runs vs. 60/210 plain alarm panel)</td>
               <td>Not its purpose (watches network traffic, not physical pumps)</td>
-              <td>SIGA: likely yes (not tested by us); Augury: mechanical wear only, no SCADA cross-check or hydraulic clock</td>
+              <td>SIGA: likely yes (not tested by us); Augury &amp; Monnit: bearing wear / vibration only, no SCADA cross-check or hydraulic clock</td>
               <td>No — believes the wired/SCADA signal</td>
             </tr>
             <tr>
@@ -350,10 +350,10 @@
         <p class="fine">Prices as we saw them: the Sensaphone system and plans on USABlueBook and Sensaphone's plan sheet (undated) in December 2026, and the RACO price on Core &amp; Main in October 2026. Suppliers change prices. Because they are wired to the plant's own signals, they pass on what the controls say. HydroWitness is meant to check the screen against the pump itself.</p>
       </div>
       <div class="rv">
-        <h3>How utilities buy, and our 3-year financial model</h3>
-        <p>Across more than <b>148,000 U.S. public water systems</b> (51,000 community systems serving <b>328 million people</b> per EPA SDWIS), over 81% of community systems serve 3,300 or fewer residents without enterprise OT budgets. At $299/node, a 1-to-3 pump station ($299–$897) sits below even the strictest $1,000 municipal micro-purchase cap we audited across five U.S. town policies (<code>docs/PROCUREMENT_THRESHOLDS.md</code>), and well under the $10,000–$15,000 superintendent approval limits reported in our operator survey.</p>
-        <p>Our open 3-year financial model labels every input as SOURCED, ASSUMPTION, or NEEDS BUYER INPUT. Under base assumptions ($7,500 startup capital for prototypes, FCC/UL compliance testing, and LLC/IP setup; $190.03 gross margin per $299 node before acquisition; 120 sites and $93,072 revenue in year 3), operating profit turns positive in year 2 and cumulative break-even is reached in year 3. Full scenario tables and labelled assumptions are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/financial_model.md"><code>results/financial_model.md</code></a>.</p>
-        <p>ROI context: preventing a single emergency pump failure or SCADA outage response ($8,000+ typical pump replacement cost) pays back a 3-pump starter deployment ($897) nearly ten times over.</p>
+        <h3>First customer focus, switching ROI &amp; 3-year model</h3>
+        <p><b>Beachhead customer:</b> rural U.S. community drinking-water utilities serving 500–3,300 residents with 1–2 pumped storage tanks and one on-call operator facing 30–60+ minute drives at 2:00 a.m. (inside a wider market of <b>148,000+ U.S. public water systems</b> and 51,000 community systems serving <b>328 million people</b>, where over 81% serve 3,300 or fewer residents). Switching requires zero PLC edits or cabinet wiring: existing SCADA and dialers stay untouched while a 2-pump kit ($598) fits under the strictest $1,000 municipal micro-purchase cap we audited (<code>docs/PROCUREMENT_THRESHOLDS.md</code>) and the $10,000–$15,000 superintendent limits in our survey.</p>
+        <p>Our open 3-year financial model labels every input as SOURCED, ASSUMPTION, or NEEDS BUYER INPUT. Under base assumptions ($7,500 startup capital for prototypes, FCC/UL compliance testing, and LLC/IP setup; $190.03 gross margin per $299 node before acquisition; 120 sites and $93,072 revenue in year 3), operating profit turns positive in year 2 and cumulative break-even is reached in year 3. Stress-testing at $129/node loses $99.74 per site after $100 loaded COGS and $150 CAC; at $299/node, each 2-pump site nets +$230.06 after CAC, and even 70% slower Low-scenario adoption (36 sites) reaches +$6,214 Year-3 operating profit. Full scenario tables are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/financial_model.md"><code>results/financial_model.md</code></a>.</p>
+        <p>ROI context: preventing a single emergency pump failure, boil-water event ($5,000–$25,000+), or repeated $200–$400 2:00 a.m. truck rolls pays back a 2-pump starter deployment ($598) immediately.</p>
       </div>
     </div>
   </div>
@@ -381,6 +381,9 @@
         <h3>What would weaken the claim</h3>
         <p>A single existing product or paper combining an out-of-band external clamp-on pump witness with a latching SCADA trust engine and adaptive Time-to-Trouble countdown for small water utilities would narrow our novelty claim.</p>
       </div>
+    </div>
+    <div class="callout-box rv" style="margin-top:26px">
+      <p><b>Deliberate engineering trade-offs (what we sacrifice — and why small utilities accept it):</b> (1) <b>External read-only sensing vs. PLC/flow-meter wiring:</b> we give up automatic pump shutoff and direct pipe-flow measurement; small-town operators accept this because zero cabinet wiring avoids PLC liability while tank mass-balance and hydraulic-delivery checks flag dry or air-bound runs separately. (2) <b>Single-tank physics vs. EPANET digital twin:</b> we give up multi-zone pipe-by-pipe precision; utilities serving 3,300 or fewer residents rarely own calibrated hydraulic models. (3) <b>Dual-channel veto &amp; human-in-the-loop Red:</b> single-pump spoofs raise Amber first and wait for operator verification (or a second Witness Node) before Red, preventing trust-destroying false lockouts at 2:00 a.m.</p>
     </div>
   </div>
 </section>

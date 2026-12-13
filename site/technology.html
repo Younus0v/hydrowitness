@@ -290,6 +290,28 @@
           </div>
         </article>
       </div>
+
+      <div class="rv" style="margin-top:34px">
+        <h3>What struggled first — and how we redesigned it</h3>
+        <p class="fine" style="margin:0 0 16px">Real validation finds weaknesses before deployment. Three documented engineering failures that directly reshaped HydroWitness:</p>
+        <div class="cards">
+          <div class="card">
+            <span class="num-step">Iteration 01 · BATADAL Rule 7</span>
+            <h3>Partial-channel replay blind spot</h3>
+            <p>Our first run on BATADAL Dataset 04 caught only 3 of 7 attacks because attackers replayed tank levels while modifying other tags. Adding per-channel sequence checks lifted standalone detection to 6 of 7 (7 of 7 paired with alarms) and held 7 of 7 on untouched test data.</p>
+          </div>
+          <div class="card">
+            <span class="num-step">Iteration 02 · Extreme Demand</span>
+            <h3>Static clock under fire-flow stress</h3>
+            <p>Under 1.3–2.0× demand spikes above configured peak, our static worst-case clock was unsafe in 12 of 40 stressed EPANET systems. Adding adaptive OLS drawdown fitting from live tank readings cut failures by 75% down to 3 of 40 (only where under 5 min of history existed).</p>
+          </div>
+          <div class="card">
+            <span class="num-step">Iteration 03 · Real ESP32 Bench</span>
+            <h3>Clone accelerometer FIFO overflows</h3>
+            <p>First real ESP32 bench runs hit 3,177 Hz FIFO overflows on a clone MPU6050 and RAM limits during calibration. Adding boot-time auto-rate probing and dynamic calibration sizing fixed both to 999 Hz with 0 overflows and 0 I2C errors.</p>
+          </div>
+        </div>
+      </div>
     </div>
 
     <p class="tbl-cap rv">Attack drills. Median of five runs each, in seconds after the attack starts. The bars run from 0 to 200 seconds: green, then amber, then red.</p>
