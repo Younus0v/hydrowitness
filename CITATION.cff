@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "HydroWitness: Read-Only Cyber-Physical Pump Verification and Adaptive Time-to-Trouble Monitoring for Small Water Utilities"
+message: "If you use HydroWitness, its EPANET/WNTR hydraulic bounds harness, BATADAL evaluation scripts, or component ablation benchmarks, please cite this repository."
+type: software
+authors:
+  - given-names: Younus
+    family-names: Abdulkadir
+    affiliation: Static Head Labs
+  - given-names: Arnat
+    family-names: Dauletuly
+    affiliation: Static Head Labs
+repository-code: "https://github.com/Younus0v/hydrowitness"
+url: "https://hydrowitness.vercel.app"
+license: Apache-2.0
+version: "0.1.0"
+date-released: "2026-12-13"
+keywords:
+  - water-distribution-systems
+  - industrial-control-systems
+  - scada-security
+  - cyber-physical-systems
+  - epanet
+  - wntr
+  - batadal
+  - read-only-monitoring

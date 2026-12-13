@@ -58,7 +58,7 @@ description: A read-only second opinion for water systems. A clamp-on box on the
       <p>From frozen SCADA screens to clamp-on physical verification and live Time-to-Trouble countdowns—built strictly read-only.</p>
     </div>
     <div class="film-shell rv">
-      <video class="film-video" controls playsinline preload="metadata" poster="assets/img/film-poster.webp" aria-label="HydroWitness 38-second product film showing frozen SCADA telemetry, the clamp-on Witness Node, live Red-alert dashboard countdown, and benchmark verification results">
+      <video class="film-video" controls playsinline preload="none" poster="assets/img/film-poster.webp" aria-label="HydroWitness 38-second product film showing frozen SCADA telemetry, the clamp-on Witness Node, live Red-alert dashboard countdown, and benchmark verification results">
         <source src="assets/video/hydrowitness-film.mp4" type="video/mp4">
         Your browser does not support embedded video.
       </video>
@@ -67,6 +67,11 @@ description: A read-only second opinion for water systems. A clamp-on box on the
         <span>Self-hosted · zero cookies or third-party trackers</span>
       </div>
     </div>
+    <details class="deep-dive rv" style="max-width:960px;margin:14px auto 0">
+      <summary>What the 38 s overview film shows (for muted viewing)</summary>
+      <p class="fine" style="margin:0">0–9 s: A 2:00 a.m. SCADA screen claims Tank Full and Pump 2 Running while the physical pump is stopped. 10–19 s: The clamp-on Witness Node samples 1 kHz vibration and 16 kHz sound externally with zero PLC wiring. 20–29 s: The live dashboard escalates to Red (&ldquo;Do not trust the screen&rdquo;) with a worst-case Time-to-Trouble countdown and Lockout Playbook. 30–38 s: Verified simulation and BATADAL benchmark summary.</p>
+    </details>
+    <p class="fine rv" style="max-width:960px;margin:12px auto 0;text-align:center">Prefer an interactive 10-second waveform overview? <a href="demo.html#quick-replay">Jump directly to the 10× replay &rarr;</a></p>
   </div>
 </section>
 
@@ -103,6 +108,27 @@ description: A read-only second opinion for water systems. A clamp-on box on the
       </div>
     </div>
     <p class="fine rv">Inspect the flagship validation exhibits on <a href="how-it-works.html#validation">How it works</a>, or explore ablation studies, BATADAL splits, the 3D hardware viewer, and full limits on <a href="technology.html#graphs">Technology →</a></p>
+  </div>
+</section>
+
+<section class="sec" id="impact">
+  <div class="wrap">
+    <div class="head rv">
+      <h2>Aligned with UN Sustainable Development Goals.</h2>
+      <p>Designed to protect drinking-water reliability for small and rural utilities without requiring enterprise cybersecurity budgets (project design direction, not a measured field impact claim).</p>
+    </div>
+    <div class="cards-2 rv">
+      <div class="card">
+        <span class="num-step">UN SDG 6 · Target 6.1</span>
+        <h3>Safe &amp; affordable drinking water</h3>
+        <p>When a hidden pump stop drains a small-town storage tank below 20 psi, depressurization risks back-siphonage contamination and boil-water advisories. HydroWitness gives lone operators independent pump confirmation and an honest worst-case pressure countdown before service collapses.</p>
+      </div>
+      <div class="card">
+        <span class="num-step">UN SDG 9 · Target 9.1</span>
+        <h3>Resilient critical infrastructure</h3>
+        <p>Over 80% of U.S. community water systems serve 3,300 or fewer residents on legacy panels with no dedicated OT security staff. A strictly read-only, open-core verification layer and low-cost clamp-on node bring defense-in-depth to infrastructure that enterprise monitors overlook.</p>
+      </div>
+    </div>
   </div>
 </section>
 

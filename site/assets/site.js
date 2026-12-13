@@ -84,34 +84,109 @@
     });
   }
 
-  // Reveal on scroll. Blocks that arrive in the same moment (a row of cards, a set of steps) appear one after another:
-  // rising and fading normally, fading only (site.css) for anyone whose system asks for reduced motion.
+  // Reveal on scroll: anything already inside the initial viewport shows immediately with zero delay.
   var items = d.querySelectorAll(".rv");
   if (!("IntersectionObserver" in window)) {
-    Array.prototype.forEach.call(items, function (n) { n.classList.add("in"); });
+    Array.prototype.forEach.call(items, function (n) { n.classList.add("in", "done"); });
   } else {
+    var vh = window.innerHeight || 800;
     var io = new IntersectionObserver(function (entries) {
       var batch = entries.filter(function (en) { return en.isIntersecting; }).sort(function (a, b) {
         var ra = a.boundingClientRect, rb = b.boundingClientRect;
         return (ra.top - rb.top) || (ra.left - rb.left);
       });
       batch.forEach(function (en, i) {
-        var el = en.target, delay = Math.min(i, 5) * 85;
+        var el = en.target, delay = Math.min(i, 5) * 55;
         el.style.setProperty("--d", delay + "ms");
         el.classList.add("in");
         io.unobserve(el);
-        // once it has arrived, drop the delay so hover effects answer at once
-        setTimeout(function () { el.classList.add("done"); }, 880 + delay + 60);
+        setTimeout(function () { el.classList.add("done"); }, 520 + delay);
       });
     }, { rootMargin: "0px 0px 15% 0px", threshold: 0 });
-    Array.prototype.forEach.call(items, function (n) { io.observe(n); });
-    // Safety net: nothing stays hidden waiting for a scroll. Whatever has not appeared after 2.5 s appears now.
+    Array.prototype.forEach.call(items, function (n) {
+      if (n.getBoundingClientRect().top < vh * 0.96) {
+        n.classList.add("in", "done");
+      } else {
+        io.observe(n);
+      }
+    });
     setTimeout(function () {
       Array.prototype.forEach.call(d.querySelectorAll(".rv:not(.in)"), function (el) {
         el.classList.add("in"); io.unobserve(el);
-        setTimeout(function () { el.classList.add("done"); }, 900);
+        setTimeout(function () { el.classList.add("done"); }, 520);
       });
-    }, 2500);
+    }, 2000);
+  }
+
+  // Visual & keyboard horizontal-scroll hint for wide mobile tables
+  var wraps = d.querySelectorAll(".tbl-wrap");
+  if (wraps.length) {
+    var hints = [];
+    Array.prototype.forEach.call(wraps, function (w, idx) {
+      var hint = d.createElement("p");
+      hint.className = "tbl-hint";
+      hint.textContent = "Swipe or scroll sideways to see every column \u2192";
+      hint.hidden = true;
+      w.parentNode.insertBefore(hint, w);
+      var dismissed = false;
+      w.addEventListener("scroll", function () {
+        if (w.scrollLeft > 8) { dismissed = true; hint.hidden = true; }
+      }, { passive: true });
+      hints.push({
+        check: function () {
+          var wide = w.scrollWidth > w.clientWidth + 2;
+          if (wide) {
+            w.setAttribute("tabindex", "0");
+            w.setAttribute("role", "region");
+            if (!w.getAttribute("aria-label")) w.setAttribute("aria-label", "Scrollable comparison table " + (idx + 1));
+          } else {
+            w.removeAttribute("tabindex");
+          }
+          hint.hidden = !wide || dismissed;
+        }
+      });
+    });
+    var syncHints = function () { hints.forEach(function (h) { h.check(); }); };
+    window.addEventListener("resize", syncHints, { passive: true });
+    syncHints();
+  }
+
+  // Accessible click-to-enlarge native <dialog> lightbox for exhibit charts & figures
+  var zoomImgs = d.querySelectorAll(".exhibit-plot > img, .fig > img");
+  if (zoomImgs.length && typeof HTMLDialogElement === "function") {
+    var dlg = d.createElement("dialog");
+    dlg.className = "lightbox";
+    dlg.setAttribute("aria-label", "Enlarged figure");
+    dlg.innerHTML = '<div class="lb-head"><b class="lb-title">Inspect figure</b><button type="button" class="lb-close">Close (Esc)</button></div><img alt=""><p class="lb-cap"></p>';
+    d.body.appendChild(dlg);
+    var lbImg = dlg.querySelector("img"), lbCap = dlg.querySelector(".lb-cap"), lbClose = dlg.querySelector(".lb-close");
+    var lastTrigger = null;
+    lbClose.addEventListener("click", function () { dlg.close(); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("close", function () { if (lastTrigger) { lastTrigger.focus(); lastTrigger = null; } });
+    Array.prototype.forEach.call(zoomImgs, function (img) {
+      var btnWrap = d.createElement("button");
+      btnWrap.type = "button";
+      btnWrap.className = "zoom-wrap";
+      btnWrap.setAttribute("aria-label", "Enlarge image: " + (img.alt || "validation figure"));
+      img.parentNode.insertBefore(btnWrap, img);
+      btnWrap.appendChild(img);
+      var badge = d.createElement("span");
+      badge.className = "zoom-badge";
+      badge.setAttribute("aria-hidden", "true");
+      badge.textContent = "Zoom";
+      btnWrap.appendChild(badge);
+      btnWrap.addEventListener("click", function () {
+        lastTrigger = btnWrap;
+        lbImg.src = img.currentSrc || img.src;
+        lbImg.alt = img.alt || "";
+        var fig = btnWrap.closest("figure");
+        var fc = fig && fig.querySelector("figcaption");
+        lbCap.textContent = fc ? fc.textContent : (img.alt || "");
+        dlg.showModal();
+        lbClose.focus();
+      });
+    });
   }
 
   // Prefetch the other pages once the browser is idle, and again when a link is pointed at, so a click opens at once.

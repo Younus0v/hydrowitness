@@ -14,6 +14,7 @@ from . import config as C
 from .alerts import AlertManager
 from .engine import evidence_checks, next_check, quantities
 from .engine.consistency import ConsistencyChecker
+from .engine.maintenance import MaintenanceAdvisory, VibrationDriftMonitor, check_hydraulic_delivery
 from .engine.time_to_trouble import (ClockResult, CreditedFlow, LevelReading, clock_text, compute_clock, observed_demand_gpm,
                                      l_min_ft)
 from .engine.setup_checks import setup_checks
@@ -39,6 +40,8 @@ class HydroWitnessCore:
         self.log = log or EvidenceLog()
         self.playbook = Playbook()
         self.alerts = AlertManager(alert_sinks or [], deferred=deferred_alerts)
+        self.maintenance = VibrationDriftMonitor()
+        self._maint_advisories: dict[tuple[str, str], MaintenanceAdvisory] = {}
         self.manual: list[ManualReading] = []
         self.snaps: deque[ScadaSnapshot] = deque(maxlen=7200)
         self.claim_since: dict[str, float] = {}
@@ -150,6 +153,68 @@ class HydroWitnessCore:
             if len(self.manual) > 2000:
                 self.manual = self.manual[-1000:]
             self.log.append(f"operator:{reading.operator}", "manual_reading", reading.model_dump(), reading.t)
+
+    def ingest_vibration(self, pump_id: str, rms_g: float, *, running: bool = True,
+                         t: Optional[float] = None) -> Optional[dict]:
+        """Record running RMS vibration for preventive maintenance; never alters cyber trust state."""
+        with self.lock:
+            now = self.clock() if t is None else float(t)
+            adv = self.maintenance.observe(pump_id, float(rms_g), now, running=running)
+            key = (pump_id, "vibration_drift")
+            if adv is not None:
+                self._maint_advisories[key] = adv
+                self.log.append(f"maintenance:{pump_id}", "maintenance_advisory", adv.as_dict(), now)
+                return adv.as_dict()
+            if running and self.maintenance.baseline_rms(pump_id) is not None:
+                self._maint_advisories.pop(key, None)
+            return None
+
+    def set_vibration_threshold(self, pump_id: str, threshold_pct: float,
+                                operator: str = "operator", now: Optional[float] = None) -> float:
+        with self.lock:
+            now = self.clock() if now is None else float(now)
+            val = self.maintenance.set_threshold(pump_id, threshold_pct)
+            self.log.append(f"operator:{operator}", "maintenance_threshold", {"pump_id": pump_id, "threshold_pct": val}, now)
+            return val
+
+    def reset_vibration_baseline(self, pump_id: str, reason: str = "pump rebuild",
+                                 operator: str = "operator", now: Optional[float] = None) -> None:
+        with self.lock:
+            now = self.clock() if now is None else float(now)
+            self.maintenance.reset_baseline(pump_id, reason=reason)
+            self._maint_advisories.pop((pump_id, "vibration_drift"), None)
+            self.log.append(f"operator:{operator}", "maintenance_baseline_reset", {"pump_id": pump_id, "reason": reason}, now)
+
+    def record_hydraulic_check(
+        self,
+        pump_id: str,
+        *,
+        motor_running: bool,
+        flow_switch_ok: Optional[bool] = None,
+        discharge_delta_psi: Optional[float] = None,
+        min_expected_delta_psi: float = 5.0,
+        tank_falling: bool = False,
+        t: Optional[float] = None,
+    ) -> Optional[dict]:
+        """Cross-check mechanical motor spin against flow switch or discharge head rise (non-cyber advisory)."""
+        with self.lock:
+            now = self.clock() if t is None else float(t)
+            adv = check_hydraulic_delivery(
+                pump_id,
+                motor_running=motor_running,
+                t=now,
+                flow_switch_ok=flow_switch_ok,
+                discharge_delta_psi=discharge_delta_psi,
+                min_expected_delta_psi=min_expected_delta_psi,
+                tank_falling=tank_falling,
+            )
+            key = (pump_id, "hydraulic_delivery_mismatch")
+            if adv is not None:
+                self._maint_advisories[key] = adv
+                self.log.append(f"maintenance:{pump_id}", "hydraulic_check", adv.as_dict(), now)
+                return adv.as_dict()
+            self._maint_advisories.pop(key, None)
+            return None
 
     def acknowledge(self, operator: str = "operator", now: Optional[float] = None) -> bool:
         with self.lock:
@@ -429,4 +494,6 @@ class HydroWitnessCore:
             "last_update": update,
             "alerts": self.alerts.history[-10:][::-1],
             "alert_delivery": self.alerts.delivery(now),
+            "maintenance_advisories": [a.as_dict() for a in self._maint_advisories.values()],
+            "maintenance_thresholds": {pump.id: self.maintenance.get_threshold(pump.id) for pump in p.pumps},
         }

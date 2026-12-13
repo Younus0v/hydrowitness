@@ -24,21 +24,27 @@
 
   // Size the frame to the dashboard inside it, so the dashboard never scrolls on its own: the page just scrolls,
   // and the mouse wheel is never caught by the frame. (Same origin, so the page may measure it.)
-  var watching = null, queued = 0, lastH = 0;
+  var watching = null, timer = 0, raf = 0, lastH = 0;
   function measure() {
-    queued = 0;
+    timer = 0; raf = 0;
     try {
       var body = frame.contentDocument && frame.contentDocument.body;
       if (!body) return;
-      var h = Math.max(640, Math.ceil(body.scrollHeight) + 1);
-      if (Math.abs(h - lastH) > 1) { lastH = h; frame.style.height = h + "px"; }
+      var h = Math.max(640, Math.ceil(body.scrollHeight) + 2);
+      if (Math.abs(h - lastH) > 6) { lastH = h; frame.style.height = h + "px"; }
     } catch (e) { /* if it cannot be measured, the stylesheet's height stays */ }
   }
-  // Measure in the next task, outside ResizeObserver's paint cycle, so resizing the iframe never triggers
-  // "ResizeObserver loop completed with undelivered notifications".
-  function fit() { if (!queued) queued = window.setTimeout(measure, 16); }
+  // Batch ResizeObserver ticks across a short debounce + rAF so resizing never triggers observer loop warnings.
+  function fit() {
+    if (timer) window.clearTimeout(timer);
+    timer = window.setTimeout(function () {
+      timer = 0;
+      if (!raf) raf = window.requestAnimationFrame(measure);
+    }, 48);
+  }
   frame.addEventListener("load", function () {
-    fit();
+    lastH = 0;
+    measure();
     try {
       if (watching) watching.disconnect();
       if ("ResizeObserver" in window) { watching = new ResizeObserver(fit); watching.observe(frame.contentDocument.body); }

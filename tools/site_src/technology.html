@@ -241,9 +241,10 @@ scripts: assets/node3d.js
       </div>
     </div>
 
+    <p class="tbl-cap rv">Attack drills. Median of five runs each, in seconds after the attack starts. The bars run from 0 to 200 seconds: green, then amber, then red.</p>
     <div class="tbl-wrap rv">
       <table class="tbl">
-        <caption>Attack drills. Median of five runs each, in seconds after the attack starts. The bars run from 0 to 200 seconds: green, then amber, then red.</caption>
+        <caption class="sr">Attack drills. Median of five runs each, in seconds after the attack starts.</caption>
         <thead><tr><th scope="col">Attack</th><th scope="col">Amber</th><th scope="col">Red</th><th scope="col" class="hide-sm"><span class="sr">Timeline</span></th></tr></thead>
         <tbody>
           {{RESULTS_TABLE}}
@@ -256,9 +257,10 @@ scripts: assets/node3d.js
       <h3>Against a plain alarm panel</h3>
       <p>An ordinary alarm panel believes the screen. It raises an alarm when the tank is low (below {{EVAL_LOW_LEVEL_FT}} ft here), when the pressure is low (below {{EVAL_LOW_PSI}} psi), or when no data has arrived for {{EVAL_NO_DATA_S}} seconds. We ran it beside HydroWitness on the same simulated attacks across {{EVAL_PLANTS}} small-utility plant profiles (elevated tower, rapid-cycling small tank, and ground storage + booster station). We also gave it a more generous second version that alarms when the readings stop changing for {{EVAL_FLAT_S}} seconds, so the comparison can't be said to hand it a weak hand.</p>
     </div>
+    <p class="tbl-cap rv">Nobody walks to the pump. {{EVAL_RUNS_PER_ROW}} runs per row ({{EVAL_SEEDS}} seeds on each of {{EVAL_PLANTS}} plant profiles), {{EVAL_HORIZON_MIN}} minutes allowed after the attack starts. Each cell is how many runs raised anything, with the median seconds after the attack began.</p>
     <div class="tbl-wrap rv">
       <table class="tbl">
-        <caption>Nobody walks to the pump. {{EVAL_RUNS_PER_ROW}} runs per row ({{EVAL_SEEDS}} seeds on each of {{EVAL_PLANTS}} plant profiles), {{EVAL_HORIZON_MIN}} minutes allowed after the attack starts. Each cell is how many runs raised anything, with the median seconds after the attack began.</caption>
+        <caption class="sr">Nobody walks to the pump. {{EVAL_RUNS_PER_ROW}} runs per row across {{EVAL_PLANTS}} plant profiles.</caption>
         <thead><tr><th scope="col">Attack</th><th scope="col" class="hl">HydroWitness</th><th scope="col">Plain alarm panel</th><th scope="col">Alarm panel plus flat-line check</th></tr></thead>
         <tbody>
           {{EVAL_TABLE}}
@@ -277,9 +279,10 @@ scripts: assets/node3d.js
       <h3>Public third-party water-cyberattack benchmark (BATADAL)</h3>
       <p>To test against attacks we did not write, we ran HydroWitness's consistency rules on all three official BATADAL C-Town datasets (Taormina et al., 2018) with strict split separation: every rule parameter and threshold was calibrated strictly on the 365 clean days of Dataset 03, the partial-channel replay fix was developed on Dataset 04, and the held-out test set (1,682 independent normal hours + 407 unseen attack hours) stayed untouched until final scoring. Because BATADAL contains SCADA telemetry only (no physical Witness Nodes, no operator readings, and no demand meters), only 5 of our 7 rules run.</p>
     </div>
+    <p class="tbl-cap rv">Official BATADAL metrics: attacks detected, combined score S, attack-hour precision &amp; recall, median detection latency (TTD), and false-positive hours (FPR). C-Town is itself a hydraulic simulation and includes no physical Witness Nodes.</p>
     <div class="tbl-wrap rv">
-      <table class="tbl">
-        <caption>Official BATADAL metrics: attacks detected, combined score S, attack-hour precision &amp; recall, median detection latency (TTD), and false-positive hours (FPR). C-Town is itself a hydraulic simulation and includes no physical Witness Nodes.</caption>
+      <table class="tbl tbl-batadal">
+        <caption class="sr">Official BATADAL metrics across Dataset 03, Dataset 04, and Held-out Test.</caption>
         <thead><tr><th scope="col">Dataset</th><th scope="col" class="hl">HydroWitness (SCADA rules only)</th><th scope="col">Plain alarm panel</th><th scope="col" class="hl">HydroWitness + alarm panel</th></tr></thead>
         <tbody>
           {{BATADAL_TABLE}}
@@ -308,7 +311,7 @@ scripts: assets/node3d.js
     <div class="rv" style="margin-top:44px">
         <h3>Engineering rigor &amp; bugs caught</h3>
         <ul class="list">
-          <li>614 automated tests pass, covering the clock, the rules, the trust light, passive serial/protocol readers, maintenance drift advisories, message signing, the log, the BATADAL runner, component ablation and the dashboard.</li>
+          <li>615 automated tests pass, covering the clock, the rules, the trust light, passive serial/protocol readers, maintenance drift advisories, message signing, the log, the BATADAL runner, component ablation and the dashboard.</li>
           <li>Verified across 310 randomized systems in EPANET/WNTR: 0 of 200 worst-case estimates were late inside stated assumptions, and under extreme spikes above configured peak our adaptive 5-minute drawdown fitting cut late cases by 75% (from 12 of 40 down to 3 of 40; 8 of 40 stress cases with only a single stale reading, which is why the dashboard always displays its assumed demand).</li>
           <li>{{SOAK_TEXT}} Full per-level latency and memory logs are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/soak.md"><code>results/soak.md</code></a>.</li>
           <li>Private alert delivery, wrong-token rejection, real server stop/restart outage queuing with delayed retry, and unacknowledged-RED escalation were verified live against a real private <code>ntfy</code> v2.38.4 server (<code>results/ntfy_live.md</code>). The Emergency view opens by itself while an alert is waiting or the server can't be reached. A Witness Node that loses the server buffers signed events in a local ring buffer and backfills them on reconnect (host-tested; physical ESP32 flash test pending).</li>

@@ -4,8 +4,8 @@ A static site, six pages: Home, How it works, Technology, Demo, Team and Contact
 
 ```
 index.html  how-it-works.html  technology.html  demo.html  team.html  contact.html
-assets/     site.css, site.js, replay-logic.js, replay.js, demo.js, fonts/, img/, vendor/ (the scroll library)
-demo/       the real dashboard running from recordings (app.html, shim.js, index.json, rec/*.json.gz)
+assets/     site.css, site.js, replay-logic.js, replay.js, demo.js, explorer.js, node3d.js, fonts/, img/, video/, vendor/ (the scroll library)
+demo/       the real dashboard running from recordings (app.html, shim.js, compare.js, index.json, rec/*.json.gz)
 vercel.json and _headers: the same security headers, for Vercel and for Netlify
 ```
 
@@ -35,18 +35,18 @@ From this folder, run `python -m http.server 8000` (on Windows: `py -m http.serv
 
 - **Email:** the public contact address is set in `tools/build_site.py` (the line starting `EMAIL =`). To change it, edit that line and run `python tools/build_site.py`. It appears on the Contact page only.
 - **Logo:** the team's logo is in `assets/img/`: `logo-mark.png` (the square mark in the menu), `logo-full.webp` (the footer and the Team page) and `favicon-64.png` (the browser tab). To change it, replace those files, keeping the names.
-- **Names:** the Team page lists roles only. Add names in `tools/site_src/team.html` if everyone agrees to be listed.
+- **Team & reviews:** `tools/site_src/team.html` lists the Static Head Labs student founders, adult coach, and explicitly authorized external review quotes (personal emails stay outside the repo).
 - **Read every claim once.** Each number comes from a saved result (`results/`), and `tests/test_site.py` checks that they still match, but a person should check the words.
 
 ## The demo
 
-`demo/app.html` is the real dashboard page. `demo/shim.js` answers its `/api/...` calls from recordings of the real engines running each drill on the simulated plant (`demo/rec/`). It needs no server. Anything a recording can't answer (breaking things yourself, typing in your own readings) gets a plain explanation instead.
+`demo/app.html` is the real dashboard page. `demo/shim.js` answers its `/api/...` calls from recordings of the real engines running each drill on the simulated plant (`demo/rec/`), layered with an in-browser sandbox for operator readings, Playbook steps, alert acknowledgement, and SHA-256 log verification. It needs no server. Injecting custom faults into the plant requires the local Python server.
 
 If the engines, the drills or the dashboard change, regenerate the recordings: `python -m hydrowitness.sim.web_recordings`, then `python -m pytest tests/test_web_demo.py`. A failing test there means the demo and the software disagree.
 
 ## Keep the numbers true
 
-If the drills or tests change, re-run `python -m hydrowitness.sim.validation_report`, then `python tools/build_site.py` (it rebuilds the results table from `results/v2_drills.json`), then `python -m pytest tests/test_site.py`. Also update the test count on the Technology page and in the main README (a test checks they match).
+`tools/build_site.py` populates tables and metrics directly from `results/v2_drills.json`, `results/evaluation.json`, `results/statistics.json`, `results/sensitivity.json`, `results/batadal.json`, `results/ablation.json`, `results/soak.json`, `results/financial_model.json`, and `results/measurements.json`. After any benchmark or test change, run `python tools/build_site.py` and `python -m pytest tests/test_site.py`, and keep the test count synced between `README.md` and `tools/site_src/technology.html`.
 
 ## Security headers
 

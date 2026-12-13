@@ -376,10 +376,48 @@ def financial_fields() -> dict[str, str]:
                f"Under base assumptions (${startup:,.0f} startup capital for prototypes, FCC/UL compliance testing, and LLC/IP setup; "
                f"${margin:.2f} gross margin per $299 node before acquisition; {y3['sites']} sites and ${y3['revenue']:,.0f} revenue in year 3), "
                f"operating profit turns positive in year 2 and cumulative break-even is {be}.")
+    fee_rate = float(inp["payment_fee_rate"]["value"])
+    scen_btns = []
+    for skey, slabel in (("low", "Low (36 sites)"), ("base", "Base (120 sites)"), ("high", "High (240 sites)")):
+        sc = fm["scenarios"][skey]
+        sy3 = sc["years"][2]
+        # Hardware-only 3-year figures derived strictly from the saved scenario rows
+        hw_cum = -sc["startup_capital"]
+        hw_be = None
+        hw_y3_net = 0.0
+        for yr in sc["years"]:
+            hw_rev = yr["hardware_revenue"]
+            hw_net = hw_rev - yr["cost_of_goods"] - (hw_rev * fee_rate) - yr["acquisition"] - yr["overhead"] - yr["support"]
+            hw_cum += hw_net
+            if hw_be is None and hw_cum >= 0:
+                hw_be = yr["year"]
+            if yr["year"] == 3:
+                hw_y3_net = hw_net
+        pressed = "true" if skey == "base" else "false"
+        scen_btns.append(
+            f'<button type="button" data-fin="{skey}" data-sites="{sy3["sites"]}" '
+            f'data-rev="{sy3["revenue"]:.0f}" data-net="{sy3["net"]:.0f}" data-cash="{sy3["cumulative_cash"]:.0f}" '
+            f'data-be="{sc["breakeven_year"] or ""}" data-hw-rev="{sy3["hardware_revenue"]:.0f}" '
+            f'data-hw-net="{hw_y3_net:.0f}" data-hw-cash="{hw_cum:.0f}" data-hw-be="{hw_be or ""}" '
+            f'data-startup="{sc["startup_capital"]:.0f}" data-margin="{sc["unit"]["gross_margin_per_node"]:.2f}" '
+            f'aria-pressed="{pressed}">{slabel}</button>'
+        )
+    def_be = f"Year {base['breakeven_year']}" if base["breakeven_year"] else "> 3 years"
+    def_note = (
+        f"Base open-core assumptions (120 sites by Year 3, 2 nodes/site at $299, 45% Pro SaaS attach, 3 state RWAs): "
+        f"Year-3 revenue ${y3['revenue']:,.0f}, operating net +${y3['net']:,.0f}, cumulative cash +${y3['cumulative_cash']:,.0f} "
+        f"after recovering ${startup:,.0f} seed capital."
+    )
     return {
         "FIN_CWS": f"{cws:,}",
         "FIN_SMALL_SHARE": f"{share:.0%}",
         "FIN_SUMMARY": html.escape(summary),
+        "FIN_SCENARIO_BTNS": "\n          ".join(scen_btns),
+        "FIN_DEF_SITES": f"{y3['sites']} sites",
+        "FIN_DEF_REV": f"${y3['revenue']:,.0f}",
+        "FIN_DEF_NET": f"+${y3['net']:,.0f}" if y3["net"] >= 0 else f"-${abs(y3['net']):,.0f}",
+        "FIN_DEF_BE": def_be,
+        "FIN_DEF_NOTE": html.escape(def_note),
     }
 
 

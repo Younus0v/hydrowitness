@@ -65,4 +65,46 @@
   Array.prototype.forEach.call(btns, function (b) {
     b.addEventListener("click", function () { selectAllowance(b); });
   });
+
+  // Part 3: 3-year unit-economics scenario toggle (baked from results/financial_model.json)
+  var finBtns = root.querySelectorAll("[data-fin]");
+  var saasBox = document.getElementById("exp-saas");
+  var finSites = document.getElementById("fin-sites");
+  var finRev = document.getElementById("fin-rev");
+  var finNet = document.getElementById("fin-net");
+  var finBe = document.getElementById("fin-be");
+  var finNote = document.getElementById("fin-note");
+  var activeFin = root.querySelector('[data-fin][aria-pressed="true"]') || finBtns[0];
+
+  function fmtMoney(n, signed) {
+    var abs = "$" + Math.abs(Math.round(n)).toLocaleString("en-US");
+    if (!signed) return n < 0 ? "-" + abs : abs;
+    return (n >= 0 ? "+" : "-") + abs;
+  }
+  function renderFin() {
+    if (!activeFin) return;
+    Array.prototype.forEach.call(finBtns, function (b) { b.setAttribute("aria-pressed", String(b === activeFin)); });
+    var withSaas = !saasBox || saasBox.checked;
+    var sites = activeFin.getAttribute("data-sites") || "120";
+    var rev = Number(activeFin.getAttribute(withSaas ? "data-rev" : "data-hw-rev") || "0");
+    var net = Number(activeFin.getAttribute(withSaas ? "data-net" : "data-hw-net") || "0");
+    var cash = Number(activeFin.getAttribute(withSaas ? "data-cash" : "data-hw-cash") || "0");
+    var be = activeFin.getAttribute(withSaas ? "data-be" : "data-hw-be");
+    var startup = Number(activeFin.getAttribute("data-startup") || "7500");
+    var label = activeFin.textContent || "Base";
+    if (finSites) finSites.textContent = sites + " sites";
+    if (finRev) finRev.textContent = fmtMoney(rev, false);
+    if (finNet) finNet.textContent = fmtMoney(net, true);
+    if (finBe) finBe.textContent = be ? "Year " + be : "> 3 years";
+    if (finNote) {
+      var modeTxt = withSaas ? "open-core (2 nodes/site at $299, 45% Pro SaaS attach, state RWAs)" : "hardware-only (2 nodes/site at $299, $0 Pro SaaS, $0 RWA)";
+      finNote.textContent = label + " — " + modeTxt + ": Year-3 revenue " + fmtMoney(rev, false) + ", operating net " + fmtMoney(net, true) +
+        ", cumulative 3-year cash " + fmtMoney(cash, true) + " after $" + Math.round(startup).toLocaleString("en-US") + " seed capital (labelled assumptions, not a forecast).";
+    }
+  }
+  Array.prototype.forEach.call(finBtns, function (b) {
+    b.addEventListener("click", function () { activeFin = b; renderFin(); });
+  });
+  if (saasBox) saasBox.addEventListener("change", renderFin);
+  if (activeFin) renderFin();
 })();

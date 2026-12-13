@@ -160,9 +160,10 @@ scripts: assets/explorer.js
       <h2>6. Commercial open-core model and target pricing</h2>
       <p>Our read-only verification core is open source so utilities and regulators can audit zero write-back safety. Commercial revenue comes from factory-sealed industrial hardware, our closed-source Pro Fleet &amp; Bearing-Wear SaaS tier, and Rural Water Association fleet plans. (Commercial hardware is in pilot development; every price below is proposed.)</p>
     </div>
+    <p class="tbl-cap rv">Proposed commercial open-core pricing tiers. Pilot units are in testing; no commercial sales yet.</p>
     <div class="tbl-wrap rv">
       <table class="tbl">
-        <caption>Proposed commercial open-core pricing tiers. Pilot units are in testing; no commercial sales yet.</caption>
+        <caption class="sr">Proposed commercial open-core pricing tiers. Pilot units are in testing; no commercial sales yet.</caption>
         <thead><tr><th scope="col">Tier</th><th scope="col">Target price</th><th scope="col">What utilities get &amp; status</th></tr></thead>
         <tbody>
           <tr><td>Open-Source Verification Core (Apache 2.0)</td><td class="num">Free</td><td>Built. Auditable single-site consistency rules, hydraulic clock, and browser sandbox so utilities can inspect read-only safety.</td></tr>
@@ -214,14 +215,35 @@ scripts: assets/explorer.js
           <p class="exp-note" id="exp-allow-note">{{EXP_DEFAULT_NOTE}}</p>
         </div>
       </div>
+
+      <div class="exp-pane exp-wide" id="fin-explorer">
+        <div class="exp-wide-head">
+          <div>
+            <h4>3-Year Open-Core Unit Economics (Labelled Assumptions)</h4>
+            <p class="exp-sub" style="margin:0">Explore our reproducible 3-year model baked directly from <code>results/financial_model.json</code> ($299/node, $190.03 unit gross margin, $7,500 seed capital). Labelled assumptions, not a forecast.</p>
+          </div>
+          <label class="exp-toggle"><input type="checkbox" id="exp-saas" checked> Include 45% Pro SaaS ($49/mo) &amp; RWA plans</label>
+        </div>
+        <div class="seg seg-3" role="group" aria-label="3-year adoption scenario">
+          {{FIN_SCENARIO_BTNS}}
+        </div>
+        <div class="exp-metrics exp-metrics-4">
+          <div class="exp-stat"><b id="fin-sites">{{FIN_DEF_SITES}}</b><span>Year-3 active utility sites</span></div>
+          <div class="exp-stat"><b id="fin-rev">{{FIN_DEF_REV}}</b><span>Year-3 projected revenue</span></div>
+          <div class="exp-stat"><b id="fin-net">{{FIN_DEF_NET}}</b><span>Year-3 operating net</span></div>
+          <div class="exp-stat"><b id="fin-be">{{FIN_DEF_BE}}</b><span>Cumulative break-even</span></div>
+        </div>
+        <p class="exp-note" id="fin-note">{{FIN_DEF_NOTE}}</p>
+      </div>
     </div>
 
     <div class="rv" style="margin-top:42px">
       <h3>How HydroWitness compares to OT security and plant monitors</h3>
       <p class="fine" style="margin:0 0 14px">Every vendor price below is either published or marked <b>Quote needed</b> (no number is guessed). HydroWitness figures are targets and simulated results, never field measurements. Full vendor sources are in <code>docs/COMPETITORS.md</code>.</p>
+      <p class="tbl-cap">Sourced comparison across OT network monitors, Level-0 electrical monitors, predictive vibration SaaS, cellular alarm dialers, and HydroWitness.</p>
       <div class="tbl-wrap">
         <table class="tbl">
-          <caption>Sourced comparison across OT network monitors, Level-0 electrical monitors, predictive vibration SaaS, cellular alarm dialers, and HydroWitness.</caption>
+          <caption class="sr">Sourced comparison across OT network monitors, Level-0 electrical monitors, predictive vibration SaaS, cellular alarm dialers, and HydroWitness.</caption>
           <thead>
             <tr>
               <th scope="col">Dimension</th>
@@ -279,6 +301,32 @@ scripts: assets/explorer.js
         <p>Across more than <b>148,000 U.S. public water systems</b> ({{FIN_CWS}} community systems serving <b>328 million people</b> per EPA SDWIS), over {{FIN_SMALL_SHARE}} of community systems serve 3,300 or fewer residents without enterprise OT budgets. At $299/node, a 1-to-3 pump station ($299–$897) sits below even the strictest $1,000 municipal micro-purchase cap we audited across five U.S. town policies (<code>docs/PROCUREMENT_THRESHOLDS.md</code>), and well under the $10,000–$15,000 superintendent approval limits reported in our operator survey.</p>
         <p>{{FIN_SUMMARY}} Full scenario tables and labelled assumptions are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/financial_model.md"><code>results/financial_model.md</code></a>.</p>
         <p>ROI context: preventing a single emergency pump failure or SCADA outage response ($8,000+ typical pump replacement cost) pays back a 3-pump starter deployment ($897) nearly ten times over.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="novelty">
+  <div class="wrap">
+    <div class="head rv">
+      <h2>What is new — and what prior work we credit.</h2>
+      <p>We do not claim a new detection theory or hide overlapping research. Our full novelty boundary and falsification test are published in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/NOVELTY.md"><code>docs/NOVELTY.md</code></a>.</p>
+    </div>
+    <div class="cards rv">
+      <div class="card">
+        <span class="num-step">01 · Prior work credited</span>
+        <h3>Physics, Level-0 &amp; BATADAL</h3>
+        <p>We explicitly credit <b>Urbina et al. (ACM CCS 2016)</b> on physics-based stealthy-attack impact, <b>SIGA</b> on Level-0 electrical signal independence, and <b>BATADAL (Taormina et al., 2018)</b> for the C-Town water-attack benchmark we tested against.</p>
+      </div>
+      <div class="card">
+        <span class="num-step">02 · What we claim</span>
+        <h3>Small-utility system synthesis</h3>
+        <p>Combining an external clamp-on dual-channel pump witness (zero PLC wiring), a freshness-weighted latching trust light, a tamper-evident log, and a non-digital-twin adaptive Time-to-Trouble clock priced for towns under 3,300 residents.</p>
+      </div>
+      <div class="card">
+        <span class="num-step">03 · Falsification boundary</span>
+        <h3>What would weaken the claim</h3>
+        <p>A single existing product or paper combining an out-of-band external clamp-on pump witness with a latching SCADA trust engine and adaptive Time-to-Trouble countdown for small water utilities would narrow our novelty claim.</p>
       </div>
     </div>
   </div>

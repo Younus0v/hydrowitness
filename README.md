@@ -2,6 +2,12 @@
 
 *When the screen lies, the pipes still tell the truth.* (Static Head Labs)
 
+[![Live Website](https://img.shields.io/badge/Website-hydrowitness.vercel.app-0066CC)](https://hydrowitness.vercel.app)
+[![Interactive Demo](https://img.shields.io/badge/Live%20Demo-Try%20in%20Browser-091320)](https://hydrowitness.vercel.app/demo.html)
+[![CI Checks](https://github.com/Younus0v/hydrowitness/actions/workflows/ci.yml/badge.svg)](https://github.com/Younus0v/hydrowitness/actions/workflows/ci.yml)
+[![Instagram](https://img.shields.io/badge/Instagram-%40hydrowitness-E1306C)](https://www.instagram.com/hydrowitness/)
+[![License](https://img.shields.io/badge/License-Apache%202.0-17744A)](LICENSE)
+
 HydroWitness is a read-only safety net for small water systems. It does two things when SCADA can't be trusted:
 
 1. **Time-to-Trouble clock.** It estimates how many minutes until the pressure at the system's critical point
@@ -12,6 +18,15 @@ HydroWitness is a read-only safety net for small water systems. It does two thin
    Drill Mode to practise.
 
 It never writes to the plant. The read-only verification software core is open source under Apache 2.0 so utilities and regulators can audit zero write-back safety; commercial Witness Node hardware ships as a factory-sealed clamp-on vibration and acoustic monitor with no pressure tap and no PLC wiring.
+
+## 2-Minute Technical Reviewer Guide
+
+| Step | What to inspect | Where to look |
+|---|---|---|
+| **1. Try the live dashboard (30 s)** | Run all 7 simulated attack drills in-browser, enter operator readings, tick Lockout Playbook steps, and verify the SHA-256 log | [hydrowitness.vercel.app/demo.html](https://hydrowitness.vercel.app/demo.html) |
+| **2. Audit reproducible benchmarks (45 s)** | 310 EPANET systems (`0/200` unsafe inside assumptions; `12/40 -> 3/40` adaptive stress), 210 multi-plant attacks (`0/446` false alarms), BATADAL (`7/7` held-out with alarm panel, `S=0.766`), component ablation, 2-h soak | `results/v1_wntr_validation.md`, `results/evaluation.md`, `results/batadal.md`, `results/ablation.md`, `results/soak.md` |
+| **3. Verify security & read-only guarantees (30 s)** | Zero write-back code paths, HMAC-SHA256 node auth, TLS/mTLS, passive RX-only Modbus RTU tap, MITRE ATT&CK for ICS mapping | `docs/THREAT_MODEL.md`, `docs/COMPLIANCE_MAPPING.md`, `SECURITY.md` |
+| **4. Check honest limits & external validation (15 s)** | Claim-by-claim status table, explicit open limitations (`L1–L25`), 3 external written reviews, 6 verified utility/integrator surveys, and 3-year unit economics | `docs/VALIDATION_MATRIX.md`, `docs/LIMITATIONS.md`, `docs/industry/EXTERNAL_REVIEWS.md`, `results/financial_model.md` |
 
 ## Quick start (no typing)
 
@@ -29,7 +44,7 @@ are verified in CI (`--no-browser --selftest`) on Windows, macOS and Linux.
 
 | part | status |
 |---|---|
-| server: Time-to-Trouble clock, seven consistency rules, trust engine, node verification, evidence log, playbook, private alerts with a retry queue, API, dashboard with an offline Emergency view | built; 614 automated tests pass, including property-based fuzz tests |
+| server: Time-to-Trouble clock, seven consistency rules, trust engine, node verification, evidence log, playbook, private alerts with a retry queue, API, dashboard with an offline Emergency view | built; 615 automated tests pass, including property-based fuzz tests |
 | simulated plant, simulated Witness Node, seven attack drills across three plant profiles, false-alarm runs | built; results below |
 | clock against EPANET hydraulics (310 randomized systems) | done; results below |
 | exact confidence intervals, component ablation study, setup-error sensitivity analysis, long false-alarm study (400 simulated site-days), and public BATADAL SCADA-only benchmark (14 attacks, 365 clean days) | done; `results/statistics.md`, `results/ablation.md`, `results/sensitivity.md`, `results/long_normal.md`, `results/batadal.md` |
@@ -52,13 +67,13 @@ To host it, see `site/README.md` (Vercel with Root Directory `site`, or Netlify 
 
 ```
 pip install -r requirements.txt
-python3 -m pytest tests -q -n 4                              # 614 tests (1 more is optional and needs a real ntfy server), about 1 to 3 minutes (needs g++ for the firmware tests)
+python3 -m pytest tests -q -n 4                              # 615 tests (1 more is optional and needs a real ntfy server), about 1 to 3 minutes (needs g++ for the firmware tests)
 python3 tools/verify_all.py                                  # one command: tests, and that the reports and website match the saved results
 HYDROWITNESS_TOKEN=choose-a-long-random-token uvicorn hydrowitness.api:app --port 8000
 ```
 
 Open http://localhost:8000 and enter the token. With no site profile configured it runs the **demo site** (and
-says so). Use **Drill Mode** to watch the six attack scenarios play out against the real engines. To run a real
+says so). Use **Drill Mode** to watch the seven attack scenarios play out against the real engines. To run a real
 site, see `docs/INTERFACES.md`. Re-run the validations:
 
 ```
@@ -114,14 +129,16 @@ Every count above has an exact 95% interval in `results/statistics.md` (for exam
 | document | what it is |
 |---|---|
 | `docs/VALIDATION_MATRIX.md` | every public claim, its reproducible evidence, and validation milestone status |
-| `docs/LIMITATIONS.md` | explicit scope boundaries and active field-validation roadmap |
-| `docs/THREAT_MODEL.md` | OT threat model, built-in mitigations, and planned production controls |
+| `docs/LIMITATIONS.md` | explicit scope boundaries and active field-validation roadmap (`L1–L25`) |
+| `docs/NOVELTY.md` | prior-work credit (Urbina et al., SIGA, BATADAL), novelty boundary, and falsification criteria |
+| `docs/THREAT_MODEL.md` | OT threat model, built-in mitigations, and planned production controls (`SECURITY.md`) |
 | `docs/COMPLIANCE_MAPPING.md` | alignment with MITRE ATT&CK for ICS, NIST SP 800-82, AWWA G430, and EPA/CISA Top 8 |
 | `docs/DATA_DIODE_SETUP.md` | one-way data path for a diode or tap (software side) |
 | `docs/ADAPTERS.md` | read-only Modbus TCP (FC 1–4), passive RX-only Modbus RTU, OPC UA, and historian CSV adapters |
-| `docs/PUMP_TEST_PROTOCOL.md` | pre-registered pass criteria for physical two-pump validation |
+| `docs/PUMP_TEST_PROTOCOL.md` | pre-registered pass criteria for physical two-pump validation (`docs/DRAWDOWN_TEST_PROTOCOL.md` for gravity drawdown) |
+| `docs/LICENSING.md` | commercial open-core model (`$299/node` + `$49/mo` Pro SaaS) and `results/financial_model.md` |
 | `docs/RESEARCH_BASIS.md` | cited hydraulic, OT cybersecurity, and water-sector sources |
-| `docs/industry/` | external engineering reviews, verified operator & integrator survey logs, and anonymized outreach log |
+| `docs/industry/` | external engineering & licensed-operator reviews, verified survey logs, and anonymized outreach log |
 
 ## Where things are
 
@@ -129,16 +146,17 @@ Every count above has an exact 95% interval in `results/statistics.md` (for exam
 START_HERE_*.bat/.command, run_local.py   one-click start (see Quick start)
 site/                    the website: six pages plus an in-browser demo of the real dashboard (static; see site/README.md for putting it on Vercel or Netlify)
 tools/                   build_site.py writes the website's pages from tools/site_src/
-hydrowitness/            the server: engine/ (clock, rules, trust, evidence checks), security/, evidence_log, playbook, alerts, api, static/ dashboard
+hydrowitness/            the server: engine/ (clock, rules, trust, evidence checks, maintenance drift/delivery), adapters/ (modbus_tcp, modbus_rtu_passive, opcua, historian_csv), security/, evidence_log, playbook, alerts, api, static/ dashboard
 hydrowitness/sim/        simulated plant and node, drills, V1 and V2 validation scripts, evaluation.py (comparison with a plain alarm panel)
 firmware/witness_node/   portable C++ DSP/HMAC core and bench firmware; firmware/host_tests/ builds and tests it on a computer
 training/                node_reference.py (reference DSP definition), train_classifier.py (V3 analysis), synth.py,
                          measure.py (record and report real measurement sessions: bench, development, evaluation)
 measurements/            recorded bench sessions and upcoming physical pump datasets
-tests/                   614 tests (one optional), including tests/test_properties.py (Hypothesis fuzzing; HW_FUZZ_EXAMPLES=3000 for a deep run)
-results/                 saved validation, evaluation, component ablation, statistics, sensitivity, long-study and measurement output
-docs/                    INTERFACES.md, HARDWARE_STAGE.md, and the validation documents listed above
-.github/workflows/       CI: runs tools/verify_all.py on every push
+tests/                   615 tests (one optional), including tests/test_properties.py (Hypothesis fuzzing; HW_FUZZ_EXAMPLES=3000 for a deep run)
+results/                 saved validation, evaluation, component ablation, BATADAL, 2-h soak, financial model, statistics, sensitivity, long-study and measurement output
+docs/                    INTERFACES.md, HARDWARE_STAGE.md, NOVELTY.md, LICENSING.md, DRAWDOWN_TEST_PROTOCOL.md, and the validation documents listed above
+SECURITY.md, CITATION.cff  vulnerability disclosure policy (read-only boundary) and academic/reproducibility citation metadata
+.github/workflows/       CI: runs tools/verify_all.py, Windows/macOS launchers, ruff, bandit, and pip-audit on every push
 ```
 
 ## Scope & active validation roadmap

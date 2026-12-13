@@ -22,6 +22,7 @@
 <link rel="preload" href="assets/fonts/manrope-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Static Head Labs","url":"https://hydrowitness.vercel.app","sameAs":["https://github.com/Younus0v/hydrowitness","https://www.instagram.com/hydrowitness/"]}</script>
 <script>document.documentElement.className += " js";(function(){function quiet(e){var t=e.viewTransition;if(!t)return;["ready","finished","updateCallbackDone"].forEach(function(k){if(t[k]&&t[k].catch)t[k].catch(function(){})})}addEventListener("pagereveal",function(e){if(e.viewTransition)document.documentElement.classList.add("vt");quiet(e)});addEventListener("pageswap",quiet)})();</script>
 </head>
 <body>
@@ -42,6 +43,7 @@
         <li><a href="team.html">Team</a></li>
         <li><a class="menu-cta" href="contact.html">Contact us</a></li>
         <li><a class="menu-gh" href="https://github.com/Younus0v/hydrowitness" aria-label="View source code on GitHub" title="View source code on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a></li>
+        <li><a class="menu-ig" href="https://www.instagram.com/hydrowitness/" rel="noopener me" aria-label="Follow @hydrowitness on Instagram" title="Follow @hydrowitness on Instagram"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span class="ig-lbl">Instagram</span></a></li>
       </ul>
     </nav>
   </div>
@@ -290,9 +292,10 @@
       </div>
     </div>
 
+    <p class="tbl-cap rv">Attack drills. Median of five runs each, in seconds after the attack starts. The bars run from 0 to 200 seconds: green, then amber, then red.</p>
     <div class="tbl-wrap rv">
       <table class="tbl">
-        <caption>Attack drills. Median of five runs each, in seconds after the attack starts. The bars run from 0 to 200 seconds: green, then amber, then red.</caption>
+        <caption class="sr">Attack drills. Median of five runs each, in seconds after the attack starts.</caption>
         <thead><tr><th scope="col">Attack</th><th scope="col">Amber</th><th scope="col">Red</th><th scope="col" class="hide-sm"><span class="sr">Timeline</span></th></tr></thead>
         <tbody>
           <tr><td>Frozen screen</td><td class="num">65 s</td><td class="num">95 s</td><td class="hide-sm"><span class="bar" style="--a:32.5;--r:47.5" aria-hidden="true"></span></td></tr>
@@ -311,9 +314,10 @@
       <h3>Against a plain alarm panel</h3>
       <p>An ordinary alarm panel believes the screen. It raises an alarm when the tank is low (below 15 ft here), when the pressure is low (below 20 psi), or when no data has arrived for 120 seconds. We ran it beside HydroWitness on the same simulated attacks across 3 small-utility plant profiles (elevated tower, rapid-cycling small tank, and ground storage + booster station). We also gave it a more generous second version that alarms when the readings stop changing for 300 seconds, so the comparison can't be said to hand it a weak hand.</p>
     </div>
+    <p class="tbl-cap rv">Nobody walks to the pump. 30 runs per row (10 seeds on each of 3 plant profiles), 60 minutes allowed after the attack starts. Each cell is how many runs raised anything, with the median seconds after the attack began.</p>
     <div class="tbl-wrap rv">
       <table class="tbl">
-        <caption>Nobody walks to the pump. 30 runs per row (10 seeds on each of 3 plant profiles), 60 minutes allowed after the attack starts. Each cell is how many runs raised anything, with the median seconds after the attack began.</caption>
+        <caption class="sr">Nobody walks to the pump. 30 runs per row across 3 plant profiles.</caption>
         <thead><tr><th scope="col">Attack</th><th scope="col" class="hl">HydroWitness</th><th scope="col">Plain alarm panel</th><th scope="col">Alarm panel plus flat-line check</th></tr></thead>
         <tbody>
           <tr><td>Frozen screen</td><td class="num hl">30 of 30, median 65 s<br><span class="fine">red in 95 s</span></td><td class="num">none of 30</td><td class="num">30 of 30, median 300 s</td></tr>
@@ -338,9 +342,10 @@
       <h3>Public third-party water-cyberattack benchmark (BATADAL)</h3>
       <p>To test against attacks we did not write, we ran HydroWitness's consistency rules on all three official BATADAL C-Town datasets (Taormina et al., 2018) with strict split separation: every rule parameter and threshold was calibrated strictly on the 365 clean days of Dataset 03, the partial-channel replay fix was developed on Dataset 04, and the held-out test set (1,682 independent normal hours + 407 unseen attack hours) stayed untouched until final scoring. Because BATADAL contains SCADA telemetry only (no physical Witness Nodes, no operator readings, and no demand meters), only 5 of our 7 rules run.</p>
     </div>
+    <p class="tbl-cap rv">Official BATADAL metrics: attacks detected, combined score S, attack-hour precision &amp; recall, median detection latency (TTD), and false-positive hours (FPR). C-Town is itself a hydraulic simulation and includes no physical Witness Nodes.</p>
     <div class="tbl-wrap rv">
-      <table class="tbl">
-        <caption>Official BATADAL metrics: attacks detected, combined score S, attack-hour precision &amp; recall, median detection latency (TTD), and false-positive hours (FPR). C-Town is itself a hydraulic simulation and includes no physical Witness Nodes.</caption>
+      <table class="tbl tbl-batadal">
+        <caption class="sr">Official BATADAL metrics across Dataset 03, Dataset 04, and Held-out Test.</caption>
         <thead><tr><th scope="col">Dataset</th><th scope="col" class="hl">HydroWitness (SCADA rules only)</th><th scope="col">Plain alarm panel</th><th scope="col" class="hl">HydroWitness + alarm panel</th></tr></thead>
         <tbody>
           <tr><td>Dataset 03 (365 clean days)</td><td class="num hl">0 FP (0.00% FPR)<br><span class="fine">in 8,761 normal h</span></td><td class="num">0 FP (0.00% FPR)<br><span class="fine">in 8,761 normal h</span></td><td class="num hl">0 FP (0.00% FPR)<br><span class="fine">in 8,761 normal h</span></td></tr>
@@ -371,7 +376,7 @@
     <div class="rv" style="margin-top:44px">
         <h3>Engineering rigor &amp; bugs caught</h3>
         <ul class="list">
-          <li>614 automated tests pass, covering the clock, the rules, the trust light, passive serial/protocol readers, maintenance drift advisories, message signing, the log, the BATADAL runner, component ablation and the dashboard.</li>
+          <li>615 automated tests pass, covering the clock, the rules, the trust light, passive serial/protocol readers, maintenance drift advisories, message signing, the log, the BATADAL runner, component ablation and the dashboard.</li>
           <li>Verified across 310 randomized systems in EPANET/WNTR: 0 of 200 worst-case estimates were late inside stated assumptions, and under extreme spikes above configured peak our adaptive 5-minute drawdown fitting cut late cases by 75% (from 12 of 40 down to 3 of 40; 8 of 40 stress cases with only a single stale reading, which is why the dashboard always displays its assumed demand).</li>
           <li>Multi-hour server soak test (2.0 continuous hours across 1x, 10x and 20x load on a single PC): 56,457 HTTP 200 responses, 0 HTTP 4xx/5xx errors, 5 transient connection resets, 95th-percentile dashboard latency 9.4 ms (1x) / 27.2 ms (10x) / 80.4 ms (20x), flat server RAM (61 MB start, 46 MB end, 77 MB peak — no leak), and the hash-chained evidence log verified chain intact (30 records). Tested on a development PC, not yet on low-power plant hardware. Full per-level latency and memory logs are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/soak.md"><code>results/soak.md</code></a>.</li>
           <li>Private alert delivery, wrong-token rejection, real server stop/restart outage queuing with delayed retry, and unacknowledged-RED escalation were verified live against a real private <code>ntfy</code> v2.38.4 server (<code>results/ntfy_live.md</code>). The Emergency view opens by itself while an alert is waiting or the server can't be reached. A Witness Node that loses the server buffers signed events in a local ring buffer and backfills them on reconnect (host-tested; physical ESP32 flash test pending).</li>
@@ -414,6 +419,7 @@
             <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/LIMITATIONS.md">What we have not shown</a></li>
             <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/VALIDATION_MATRIX.md">Claim-by-claim evidence</a></li>
             <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/results/evaluation.md">Evaluation results</a></li>
+            <li><a href="https://www.instagram.com/hydrowitness/" rel="noopener me">Instagram (@hydrowitness)</a></li>
           </ul>
         </div>
       </div>
@@ -430,6 +436,7 @@
         </div>
       </div>
       <p class="foot-meta">Type: Manrope and IBM Plex Mono, under the SIL Open Font License. This site sets no cookies and loads nothing from other sites.</p>
+      <p class="foot-cat">2026–2027 Conrad Challenge · Cyber-Technology &amp; Security Category</p>
     </div>
   </div>
 </footer>

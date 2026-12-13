@@ -71,7 +71,7 @@ def test_the_only_outside_links_are_cited_sources_and_our_own_repository():
     ours = {u for u in urls if u == REPO or u.startswith(REPO + "/") or u.startswith(REPO + "#")}
     assert {u.split("/blob/main/")[1] for u in ours if "/blob/main/" in u} <= {
         "docs/LIMITATIONS.md", "docs/VALIDATION_MATRIX.md", "docs/WIRING.md", "docs/COMPLIANCE_MAPPING.md",
-        "docs/THREAT_MODEL.md", "docs/industry/EXTERNAL_REVIEWS.md",
+        "docs/THREAT_MODEL.md", "docs/NOVELTY.md", "docs/industry/EXTERNAL_REVIEWS.md",
         "results/evaluation.md", "results/batadal.md", "results/soak.md", "results/financial_model.md", "results/ablation.md"}
     assert f"{REPO}/archive/refs/heads/main.zip" in ours and REPO in ours
     assert urls - ours == {
@@ -84,6 +84,7 @@ def test_the_only_outside_links_are_cited_sources_and_our_own_repository():
         "https://usabluebook.com/annual-subscription-for-sensaphone-sentinel-pro-pr-300369",
         "https://www.sensaphone.com/pdf/subscriptions/Sentinel2.pdf",
         "https://www.python.org/downloads/",
+        "https://www.instagram.com/hydrowitness/",
     }
 
 
@@ -436,10 +437,18 @@ def test_header_github_button_and_soak_and_financial_blocks_follow_json(tmp_path
 
 def test_the_homepage_leads_with_incidents_we_address_and_pages_agree_with_each_other():
     low = ALL.lower()
-    assert "conrad" not in low                                     # the site is not tied to one competition
+    # Subtle factual competition category footer only; never claim finalist/winner/scholar status
+    for name, text in HTML.items():
+        assert 'class="foot-cat">2026\u20132027 Conrad Challenge \u00b7 Cyber-Technology &amp; Security Category</p>' in text, name
+        assert 'class="menu-ig" href="https://www.instagram.com/hydrowitness/"' in text, name
+    assert "finalist" not in low and "pete conrad scholar" not in low
+    assert "instagram.com/embed" not in low
     idx = HTML["index"]
     for incident in ("Aliquippa", "Muleshoe", "Colorado"):
         assert incident in idx
+    assert 'id="impact"' in idx and "UN SDG 6" in idx and "UN SDG 9" in idx
+    assert 'preload="none"' in idx and 'href="demo.html#quick-replay"' in idx
+    assert 'id="novelty"' in HTML["how-it-works"] and 'id="fin-explorer"' in HTML["how-it-works"]
     assert "11,100" not in idx and "outside what we monitor" in idx   # the dosing attack is named only as out of scope
     assert "335.95" not in ALL and "$299.40 a year" in HTML["how-it-works"]     # one verified Sensaphone plan price
     assert "read-only adapter" not in low                           # no adapter for a SCADA product exists yet

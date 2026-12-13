@@ -76,6 +76,33 @@ class DrillControlIn(BaseModel):
     running: Optional[bool] = None
 
 
+class VibrationIn(BaseModel):
+    pump_id: str = Field(min_length=1, max_length=32)
+    rms_g: float = Field(gt=0, le=100)
+    running: bool = True
+    t: Optional[float] = None
+
+
+class MaintenanceThresholdIn(BaseModel):
+    threshold_pct: float = Field(ge=5.0, le=25.0)
+    operator: str = Field(default="operator", max_length=40)
+
+
+class MaintenanceResetIn(BaseModel):
+    reason: str = Field(default="pump rebuild", max_length=120)
+    operator: str = Field(default="operator", max_length=40)
+
+
+class HydraulicCheckIn(BaseModel):
+    pump_id: str = Field(min_length=1, max_length=32)
+    motor_running: bool
+    flow_switch_ok: Optional[bool] = None
+    discharge_delta_psi: Optional[float] = None
+    min_expected_delta_psi: float = Field(default=5.0, ge=0.0, le=200.0)
+    tank_falling: bool = False
+    t: Optional[float] = None
+
+
 # ----------------------------------------------------------------------------- app state
 class AppState:
     def __init__(self, profile: SiteProfile, node_secrets: dict[str, bytes], *, log_path: Optional[str] = None,
@@ -405,6 +432,51 @@ def create_app(profile: Optional[SiteProfile] = None, node_secrets: Optional[dic
         if not st.active.complete_step(step_id, acting(who, body.operator)):
             raise HTTPException(404, "no such step, or it is already done")
         return {"ok": True}
+
+    # ------------------------------------------------- preventive maintenance (strictly non-cyber)
+    @app.post("/api/maintenance/vibration")
+    def post_vibration(body: VibrationIn, who: Principal = Depends(operator_auth)):
+        core = st.active
+        if core.profile.pump(body.pump_id) is None:
+            raise HTTPException(422, f"unknown pump {body.pump_id}")
+        adv = core.ingest_vibration(body.pump_id, body.rms_g, running=body.running, t=body.t)
+        return {"ok": True, "advisory": adv, "baseline_rms_g": core.maintenance.baseline_rms(body.pump_id)}
+
+    @app.put("/api/maintenance/threshold/{pump_id}")
+    def put_maintenance_threshold(pump_id: str, body: MaintenanceThresholdIn, who: Principal = Depends(operator_auth)):
+        core = st.active
+        if core.profile.pump(pump_id) is None:
+            raise HTTPException(422, f"unknown pump {pump_id}")
+        try:
+            val = core.set_vibration_threshold(pump_id, body.threshold_pct, operator=acting(who, body.operator))
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        return {"ok": True, "pump_id": pump_id, "threshold_pct": val}
+
+    @app.post("/api/maintenance/reset/{pump_id}")
+    def post_maintenance_reset(pump_id: str, body: MaintenanceResetIn = MaintenanceResetIn(),
+                               who: Principal = Depends(operator_auth)):
+        core = st.active
+        if core.profile.pump(pump_id) is None:
+            raise HTTPException(422, f"unknown pump {pump_id}")
+        core.reset_vibration_baseline(pump_id, reason=body.reason, operator=acting(who, body.operator))
+        return {"ok": True, "pump_id": pump_id}
+
+    @app.post("/api/maintenance/hydraulic-check")
+    def post_hydraulic_check(body: HydraulicCheckIn, who: Principal = Depends(operator_auth)):
+        core = st.active
+        if core.profile.pump(body.pump_id) is None:
+            raise HTTPException(422, f"unknown pump {body.pump_id}")
+        adv = core.record_hydraulic_check(
+            body.pump_id,
+            motor_running=body.motor_running,
+            flow_switch_ok=body.flow_switch_ok,
+            discharge_delta_psi=body.discharge_delta_psi,
+            min_expected_delta_psi=body.min_expected_delta_psi,
+            tank_falling=body.tank_falling,
+            t=body.t,
+        )
+        return {"ok": True, "advisory": adv}
 
     # ----------------------------------------------------------------- setup
     @app.put("/api/profile", dependencies=[Depends(admin_auth)])

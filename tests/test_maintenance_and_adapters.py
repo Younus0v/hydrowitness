@@ -293,13 +293,84 @@ def test_hydraulic_delivery_flags_spinning_motor_with_zero_flow_or_low_pressure(
     assert "zero flow" in adv.summary and "1.2 psi" in adv.summary and "tank level is falling" in adv.summary
 
 
-# ------------------------------------------------------------------ Advisory-Only Dashboard Notice
+# ------------------------------------------------------------------ Advisory-Only Dashboard Notice & Live API Integration
 
 
-def test_advisory_only_notice_present_in_live_dashboard_and_web_demo():
+def test_advisory_only_notice_and_transport_controls_in_dashboard_and_web_demo():
     dash = (ROOT / "hydrowitness" / "static" / "index.html").read_text(encoding="utf-8")
     app = (ROOT / "site" / "demo" / "app.html").read_text(encoding="utf-8")
     for html in (dash, app):
         assert 'id="advisorybar"' in html
         assert "Advisory only" in html
         assert "never overrides SCADA" in html
+        assert 'data-focus="drillbar-pause"' in html
+        assert 'data-focus="drillbar-step"' in html
+        assert 'id="maintenance"' in html
+        assert "Loading HydroWitness" in html
+
+
+def test_maintenance_wired_into_core_and_api_never_alters_cyber_trust():
+    from fastapi.testclient import TestClient
+    from hydrowitness.api import create_app
+
+    prof = demo_profile()
+    for p in prof.pumps:
+        p.node_id = None
+    app = create_app(prof, {}, token="tok", run_background=False)
+    client = TestClient(app)
+    hdr = {"Authorization": "Bearer tok"}
+    # Post a fresh healthy SCADA snapshot so cyber trust starts strictly green with score 0.0
+    r_scada = client.post(
+        "/api/scada",
+        json={"t": time.time(), "tank_level_ft": 20.0, "pressure_psi": 26.0, "demand_gpm": 150.0,
+              "pump_status": {"P1": True, "P2": False}, "pump_flow_gpm": {"P1": 180.0, "P2": 0.0}},
+        headers=hdr,
+    )
+    assert r_scada.status_code == 200
+    before = client.get("/api/state", headers=hdr).json()["trust"]
+    assert before["state"] == "green" and before["score"] == 0.0
+
+    core = app.state.hw.live
+    core.maintenance = VibrationDriftMonitor(
+        default_threshold_pct=8.0,
+        baseline_runtime_s=100.0,
+        min_baseline_samples=4,
+        consecutive_required=2,
+    )
+
+    # Seed normal baseline via API
+    for i in range(4):
+        r = client.post("/api/maintenance/vibration", json={"pump_id": "P1", "rms_g": 0.400, "running": True, "t": i * 40.0}, headers=hdr)
+        assert r.status_code == 200 and r.json()["advisory"] is None
+
+    # Operator lowers band to 6%
+    r = client.put("/api/maintenance/threshold/P1", json={"threshold_pct": 6.0}, headers=hdr)
+    assert r.status_code == 200 and r.json()["threshold_pct"] == 6.0
+
+    # Two consecutive +10% readings raise a non-cyber advisory while trust remains green
+    r1 = client.post("/api/maintenance/vibration", json={"pump_id": "P1", "rms_g": 0.440, "running": True, "t": 200.0}, headers=hdr)
+    assert r1.status_code == 200 and r1.json()["advisory"] is None
+    r2 = client.post("/api/maintenance/vibration", json={"pump_id": "P1", "rms_g": 0.442, "running": True, "t": 210.0}, headers=hdr)
+    assert r2.status_code == 200 and r2.json()["advisory"]["kind"] == "vibration_drift"
+    assert r2.json()["advisory"]["affects_cyber_trust"] is False
+
+    # Hydraulic delivery check flags spinning motor with zero flow
+    rh = client.post(
+        "/api/maintenance/hydraulic-check",
+        json={"pump_id": "P1", "motor_running": True, "flow_switch_ok": False, "discharge_delta_psi": 1.0, "tank_falling": True, "t": 220.0},
+        headers=hdr,
+    )
+    assert rh.status_code == 200 and rh.json()["advisory"]["kind"] == "hydraulic_delivery_mismatch"
+
+    # /api/state exposes both advisories while trust stays green
+    st = client.get("/api/state", headers=hdr).json()
+    assert st["trust"]["state"] == "green"
+    assert len(st["maintenance_advisories"]) == 2
+    assert all(a["affects_cyber_trust"] is False for a in st["maintenance_advisories"])
+    assert st["maintenance_thresholds"]["P1"] == 6.0
+
+    # Baseline reset clears vibration drift advisory
+    rr = client.post("/api/maintenance/reset/P1", json={"reason": "bearing replacement"}, headers=hdr)
+    assert rr.status_code == 200
+    st2 = client.get("/api/state", headers=hdr).json()
+    assert [a["kind"] for a in st2["maintenance_advisories"]] == ["hydraulic_delivery_mismatch"]

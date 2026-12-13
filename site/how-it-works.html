@@ -22,6 +22,7 @@
 <link rel="preload" href="assets/fonts/manrope-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Static Head Labs","url":"https://hydrowitness.vercel.app","sameAs":["https://github.com/Younus0v/hydrowitness","https://www.instagram.com/hydrowitness/"]}</script>
 <script>document.documentElement.className += " js";(function(){function quiet(e){var t=e.viewTransition;if(!t)return;["ready","finished","updateCallbackDone"].forEach(function(k){if(t[k]&&t[k].catch)t[k].catch(function(){})})}addEventListener("pagereveal",function(e){if(e.viewTransition)document.documentElement.classList.add("vt");quiet(e)});addEventListener("pageswap",quiet)})();</script>
 </head>
 <body>
@@ -42,6 +43,7 @@
         <li><a href="team.html">Team</a></li>
         <li><a class="menu-cta" href="contact.html">Contact us</a></li>
         <li><a class="menu-gh" href="https://github.com/Younus0v/hydrowitness" aria-label="View source code on GitHub" title="View source code on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a></li>
+        <li><a class="menu-ig" href="https://www.instagram.com/hydrowitness/" rel="noopener me" aria-label="Follow @hydrowitness on Instagram" title="Follow @hydrowitness on Instagram"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span class="ig-lbl">Instagram</span></a></li>
       </ul>
     </nav>
   </div>
@@ -206,9 +208,10 @@
       <h2>6. Commercial open-core model and target pricing</h2>
       <p>Our read-only verification core is open source so utilities and regulators can audit zero write-back safety. Commercial revenue comes from factory-sealed industrial hardware, our closed-source Pro Fleet &amp; Bearing-Wear SaaS tier, and Rural Water Association fleet plans. (Commercial hardware is in pilot development; every price below is proposed.)</p>
     </div>
+    <p class="tbl-cap rv">Proposed commercial open-core pricing tiers. Pilot units are in testing; no commercial sales yet.</p>
     <div class="tbl-wrap rv">
       <table class="tbl">
-        <caption>Proposed commercial open-core pricing tiers. Pilot units are in testing; no commercial sales yet.</caption>
+        <caption class="sr">Proposed commercial open-core pricing tiers. Pilot units are in testing; no commercial sales yet.</caption>
         <thead><tr><th scope="col">Tier</th><th scope="col">Target price</th><th scope="col">What utilities get &amp; status</th></tr></thead>
         <tbody>
           <tr><td>Open-Source Verification Core (Apache 2.0)</td><td class="num">Free</td><td>Built. Auditable single-site consistency rules, hydraulic clock, and browser sandbox so utilities can inspect read-only safety.</td></tr>
@@ -263,14 +266,37 @@
           <p class="exp-note" id="exp-allow-note">With a 2 ft setup allowance in our 4,000-trial Monte Carlo simulation, 141 of 4,000 noisy-survey sites (3.5%) started optimistic, trading margin down to 398 min displayed worst-case.</p>
         </div>
       </div>
+
+      <div class="exp-pane exp-wide" id="fin-explorer">
+        <div class="exp-wide-head">
+          <div>
+            <h4>3-Year Open-Core Unit Economics (Labelled Assumptions)</h4>
+            <p class="exp-sub" style="margin:0">Explore our reproducible 3-year model baked directly from <code>results/financial_model.json</code> ($299/node, $190.03 unit gross margin, $7,500 seed capital). Labelled assumptions, not a forecast.</p>
+          </div>
+          <label class="exp-toggle"><input type="checkbox" id="exp-saas" checked> Include 45% Pro SaaS ($49/mo) &amp; RWA plans</label>
+        </div>
+        <div class="seg seg-3" role="group" aria-label="3-year adoption scenario">
+          <button type="button" data-fin="low" data-sites="36" data-rev="33172" data-net="6214" data-cash="-6384" data-be="" data-hw-rev="16146" data-hw-net="-9328" data-hw-cash="-26878" data-hw-be="" data-startup="7500" data-margin="190.03" aria-pressed="false">Low (36 sites)</button>
+          <button type="button" data-fin="base" data-sites="120" data-rev="93072" data-net="38740" data-cash="36305" data-be="3" data-hw-rev="53820" data-hw-net="3905" data-hw-cash="-8993" data-hw-be="" data-startup="7500" data-margin="190.03" aria-pressed="true">Base (120 sites)</button>
+          <button type="button" data-fin="high" data-sites="240" data-rev="178644" data-net="85205" data-cash="97410" data-be="2" data-hw-rev="107640" data-hw-net="22811" data-hw-cash="16514" data-hw-be="3" data-startup="7500" data-margin="190.03" aria-pressed="false">High (240 sites)</button>
+        </div>
+        <div class="exp-metrics exp-metrics-4">
+          <div class="exp-stat"><b id="fin-sites">120 sites</b><span>Year-3 active utility sites</span></div>
+          <div class="exp-stat"><b id="fin-rev">$93,072</b><span>Year-3 projected revenue</span></div>
+          <div class="exp-stat"><b id="fin-net">+$38,740</b><span>Year-3 operating net</span></div>
+          <div class="exp-stat"><b id="fin-be">Year 3</b><span>Cumulative break-even</span></div>
+        </div>
+        <p class="exp-note" id="fin-note">Base open-core assumptions (120 sites by Year 3, 2 nodes/site at $299, 45% Pro SaaS attach, 3 state RWAs): Year-3 revenue $93,072, operating net +$38,740, cumulative cash +$36,305 after recovering $7,500 seed capital.</p>
+      </div>
     </div>
 
     <div class="rv" style="margin-top:42px">
       <h3>How HydroWitness compares to OT security and plant monitors</h3>
       <p class="fine" style="margin:0 0 14px">Every vendor price below is either published or marked <b>Quote needed</b> (no number is guessed). HydroWitness figures are targets and simulated results, never field measurements. Full vendor sources are in <code>docs/COMPETITORS.md</code>.</p>
+      <p class="tbl-cap">Sourced comparison across OT network monitors, Level-0 electrical monitors, predictive vibration SaaS, cellular alarm dialers, and HydroWitness.</p>
       <div class="tbl-wrap">
         <table class="tbl">
-          <caption>Sourced comparison across OT network monitors, Level-0 electrical monitors, predictive vibration SaaS, cellular alarm dialers, and HydroWitness.</caption>
+          <caption class="sr">Sourced comparison across OT network monitors, Level-0 electrical monitors, predictive vibration SaaS, cellular alarm dialers, and HydroWitness.</caption>
           <thead>
             <tr>
               <th scope="col">Dimension</th>
@@ -332,6 +358,32 @@
     </div>
   </div>
 </section>
+
+<section class="sec alt" id="novelty">
+  <div class="wrap">
+    <div class="head rv">
+      <h2>What is new — and what prior work we credit.</h2>
+      <p>We do not claim a new detection theory or hide overlapping research. Our full novelty boundary and falsification test are published in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/NOVELTY.md"><code>docs/NOVELTY.md</code></a>.</p>
+    </div>
+    <div class="cards rv">
+      <div class="card">
+        <span class="num-step">01 · Prior work credited</span>
+        <h3>Physics, Level-0 &amp; BATADAL</h3>
+        <p>We explicitly credit <b>Urbina et al. (ACM CCS 2016)</b> on physics-based stealthy-attack impact, <b>SIGA</b> on Level-0 electrical signal independence, and <b>BATADAL (Taormina et al., 2018)</b> for the C-Town water-attack benchmark we tested against.</p>
+      </div>
+      <div class="card">
+        <span class="num-step">02 · What we claim</span>
+        <h3>Small-utility system synthesis</h3>
+        <p>Combining an external clamp-on dual-channel pump witness (zero PLC wiring), a freshness-weighted latching trust light, a tamper-evident log, and a non-digital-twin adaptive Time-to-Trouble clock priced for towns under 3,300 residents.</p>
+      </div>
+      <div class="card">
+        <span class="num-step">03 · Falsification boundary</span>
+        <h3>What would weaken the claim</h3>
+        <p>A single existing product or paper combining an out-of-band external clamp-on pump witness with a latching SCADA trust engine and adaptive Time-to-Trouble countdown for small water utilities would narrow our novelty claim.</p>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer class="foot">
@@ -363,6 +415,7 @@
             <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/LIMITATIONS.md">What we have not shown</a></li>
             <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/VALIDATION_MATRIX.md">Claim-by-claim evidence</a></li>
             <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/results/evaluation.md">Evaluation results</a></li>
+            <li><a href="https://www.instagram.com/hydrowitness/" rel="noopener me">Instagram (@hydrowitness)</a></li>
           </ul>
         </div>
       </div>
@@ -379,6 +432,7 @@
         </div>
       </div>
       <p class="foot-meta">Type: Manrope and IBM Plex Mono, under the SIL Open Font License. This site sets no cookies and loads nothing from other sites.</p>
+      <p class="foot-cat">2026–2027 Conrad Challenge · Cyber-Technology &amp; Security Category</p>
     </div>
   </div>
 </footer>
