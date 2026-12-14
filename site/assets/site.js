@@ -213,4 +213,13 @@
       });
     });
   }
+
+  // Cookieless first-party Vercel Web Analytics (active only on *.vercel.app hosts)
+  if (/\.vercel\.app$/i.test(location.hostname || "")) {
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    var vaScript = d.createElement("script");
+    vaScript.defer = true;
+    vaScript.src = "/_vercel/insights/script.js";
+    d.head.appendChild(vaScript);
+  }
 })();
