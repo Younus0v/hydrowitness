@@ -1,0 +1,62 @@
+{
+ "suite": "live_industrial_protocol_and_mtls_bench",
+ "scope_note": "All four checks execute against real local TCP/OPC-UA sockets and real binary CRC-16/TLS wire frames using HydroWitness's production adapters and core. They verify wire-level read-only safety, attack escalation, and transport security without a municipal utility PLC.",
+ "all_passed": true,
+ "passed_count": 4,
+ "total_count": 4,
+ "checks": [
+  {
+   "protocol": "Modbus TCP (live local TCP socket server)",
+   "passed": true,
+   "wire_packets_audited": 70,
+   "observed_function_codes": [
+    1,
+    3,
+    4
+   ],
+   "write_fcs_on_wire": 0,
+   "client_write_attempts_blocked": 6,
+   "healthy_states": [
+    "green",
+    "green",
+    "green",
+    "green"
+   ],
+   "forged_plc_final_state": "red",
+   "worst_case_clock_min": 461.5,
+   "disconnect_handled": true,
+   "reconnect_recovered": true,
+   "evidence_log_chain_valid": true
+  },
+  {
+   "protocol": "OPC UA (live asyncua.Server over opc.tcp)",
+   "passed": true,
+   "live_polls_completed": 7,
+   "healthy_states": [
+    "green",
+    "green",
+    "green"
+   ],
+   "forged_plc_final_state": "red",
+   "shutdown_error_handled": true,
+   "evidence_log_chain_valid": true
+  },
+  {
+   "protocol": "Passive RX-only Modbus RTU (CRC-16 RS-485 wire frames)",
+   "passed": true,
+   "frames_parsed": 6,
+   "snapshots_emitted": 3,
+   "corrupt_crc_rejected": 2,
+   "write_frames_ignored": 2,
+   "zero_tx_methods_verified": true
+  },
+  {
+   "protocol": "Mutual TLS (tools/make_tls_certs.py + live TLS 1.2+ socket)",
+   "passed": true,
+   "valid_node_cert_accepted": true,
+   "verified_client_cn": "NB",
+   "missing_client_cert_rejected": true,
+   "rogue_ca_client_cert_rejected": true
+  }
+ ]
+}

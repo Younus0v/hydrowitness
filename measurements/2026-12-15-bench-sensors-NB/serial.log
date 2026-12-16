@@ -1,0 +1,13 @@
+I,mpu probe: WHO_AM_I 0x68 (a genuine MPU-6050 gives 0x68), I2C clock 100000 Hz
+I,mpu probe: SMPLRT_DIV 0x07 CONFIG 0x00 GYRO_CONFIG 0x00 ACCEL_CONFIG 0x00 FIFO_EN 0x08 USER_CTRL 0x40 PWR_MGMT_1 0x01
+I,mpu probe: acceleration x -0.089 y -0.002 z 1.097 g, total 1.101 g (about 1.000 when the board is still)
+I,mpu probe: 200 reads of WHO_AM_I, 0 failed
+I,mpu probe: setting 0 (no low-pass, 8 kHz base divided by 8): 1021 Hz
+I,mpu probe: setting 1 (184 Hz low-pass, 1 kHz base divided by 1): 1021 Hz
+I,mpu probe done
+I,mic probe: MIC_TYPE=1 slot=LEFT bclk_inv=0 first_raw=0xf38d0000 samples=2048 zeros=0 dc=-0.09668 rms=0.00057 peak=0.00148 dbfs=-64.9
+I,mic probe done
+S,phase=0,state=U,conf=200,acc=U,mic=U,verdict_acc=0,verdict_mic=0,offline=0,mains=1,acc_rate=998.1,acc_overflows=0,i2c_errs=0,mic_errs=0,epochs=24,sent=0,dropped=0,rejected=0,heap=48460,rssi=-48,time=1,heap_max=36852,heap_min=39504,mem8=10788,mem8_max=10228,mem8_min=2032,acc_cfg=0,acc_who=0x68,evbuf_pending=0,backfill_sent=0
+I,mic probe: MIC_TYPE=1 slot=LEFT bclk_inv=0 first_raw=0xf3ae0000 samples=2048 zeros=0 dc=-0.09594 rms=0.00029 peak=0.00093 dbfs=-70.8
+I,mic probe: MIC_TYPE=1 slot=LEFT bclk_inv=0 first_raw=0xf3e48000 samples=2048 zeros=0 dc=-0.09696 rms=0.00119 peak=0.00409 dbfs=-58.5
+S,phase=0,state=U,conf=200,acc=U,mic=U,verdict_acc=0,verdict_mic=0,offline=1,mains=1,acc_rate=999.1,acc_overflows=1,i2c_errs=0,mic_errs=0,epochs=740,sent=0,dropped=32,rejected=0,heap=48360,rssi=-48,time=1,heap_max=36852,heap_min=38204,mem8=10844,mem8_max=10228,mem8_min=732,acc_cfg=0,acc_who=0x68,evbuf_pending=0,backfill_sent=0

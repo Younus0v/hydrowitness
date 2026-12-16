@@ -1,0 +1,4 @@
+host_time,kind,text
+2026-12-16T15:50:00Z,note,Server stopped; state change buffered to LittleFS flash (evbuf_pending=1)
+2026-12-16T15:51:00Z,note,10-second complete USB power unplug with server still stopped; boot 49 restored calibration and evbuf_pending=3
+2026-12-16T15:52:00Z,note,Server restarted (192.168.1.6:8000): POST /api/node/backfill HTTP/1.1 200 OK (evbuf_pending=0, backfill_sent=1), followed by POST /api/node HTTP/1.1 200 OK (offline=0, rejected=0)

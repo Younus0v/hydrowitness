@@ -1,0 +1,5 @@
+S,phase=1,state=U,conf=400,acc=U,mic=S,verdict_acc=0,verdict_mic=2,offline=1,mains=1,acc_rate=999.9,acc_overflows=0,i2c_errs=0,mic_errs=0,epochs=372,sent=11,dropped=5,rejected=0,heap=47384,rssi=-38,time=1,acc_cfg=0,acc_who=0x68,evbuf_pending=1,backfill_sent=0
+I,Witness Node NB boot 49 firmware de17112a mains 50 Hz, calibration found
+S,phase=1,state=U,conf=200,acc=U,mic=U,verdict_acc=0,verdict_mic=2,offline=0,mains=1,acc_rate=0.0,acc_overflows=0,i2c_errs=0,mic_errs=0,epochs=3,sent=0,dropped=0,rejected=0,heap=49824,rssi=0,time=0,acc_cfg=0,acc_who=0x68,evbuf_pending=3,backfill_sent=0
+S,phase=1,state=S,conf=760,acc=U,mic=S,verdict_acc=0,verdict_mic=2,offline=1,mains=1,acc_rate=998.0,acc_overflows=0,i2c_errs=0,mic_errs=0,epochs=78,sent=0,dropped=0,rejected=0,heap=49384,rssi=-37,time=1,acc_cfg=0,acc_who=0x68,evbuf_pending=0,backfill_sent=1
+S,phase=1,state=S,conf=720,acc=U,mic=S,verdict_acc=0,verdict_mic=2,offline=0,mains=1,acc_rate=996.9,acc_overflows=0,i2c_errs=0,mic_errs=0,epochs=36,sent=2,dropped=0,rejected=0,heap=48900,rssi=-40,time=1,acc_cfg=0,acc_who=0x68,evbuf_pending=0,backfill_sent=0

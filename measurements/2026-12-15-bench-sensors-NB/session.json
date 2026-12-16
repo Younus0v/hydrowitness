@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "id": "2026-12-15-bench-sensors-NB",
+ "purpose": "bench",
+ "date": "2026-12-15",
+ "operator": "hardware co-founder (relayed with verbatim COM5 serial output)",
+ "board": "ESP32 DevKit V1 (30-pin) on breadboard, Arduino-ESP32 core 3.3.0, MAINS_HZ=50, I2C_HZ=100000",
+ "accelerometer": "genuine GY-521 / MPU-6050 (WHO_AM_I 0x68), VCC powered from ESP32 VIN (5 V into onboard 3.3 V LDO regulator)",
+ "microphone": "GY-SPH0645LM4H I2S MEMS microphone (MIC_TYPE=1, slot=LEFT, bclk_inv=0)",
+ "buzzer": "not connected during Phase 1 sensor bench check",
+ "pump": "",
+ "mounting": "",
+ "source": "verbatim COM5 serial output at 115200 baud pasted from the hardware co-founder (mpu probe, quiet/clap/voice mic probes, and 740-epoch continuous status readout)",
+ "notes": "Phase 1 physical sensor verification (no pump, not calibrated). ACCELEROMETER: Genuine WHO_AM_I 0x68 confirmed; moving GY-521 VCC from shared 3.3 V breadboard rail to ESP32 VIN (5 V feeding the GY-521 onboard 3.3 V regulator) eliminated Wi-Fi TX brownout I2C stalls completely. 200/200 WHO_AM_I reads succeeded (0 failed), setting 0 selected, steady 998.1 to 999.1 Hz across 740 continuous epochs (~6 minutes) with 0 I2C errors (1 overflow during serial probe pause). MICROPHONE: First real physical bench verification of GY-SPH0645LM4H (MIC_TYPE=1, LEFT slot, bclk_inv=0): 0 zeros across 2048 samples, 0 mic_errs across 740 epochs, textbook DC offset -0.096, quiet-room floor -70.8 dBFS (rms 0.00029) jumping to -58.5 dBFS on a clap (+12.3 dB) and -27.3 dBFS on voice/sound (+43.5 dB dynamic range, zero clipping). WI-FI & NTP: Connected at -48 dBm, time=1 (NTP synchronized); dropped=32 expected because the local Python server was not started yet."
+}

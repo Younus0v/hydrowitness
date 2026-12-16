@@ -1,0 +1,2 @@
+host_time,kind,text
+2026-12-15T18:05:00Z,note,Phase 1 sensor bench check: genuine MPU-6050 0x68 at 998.1-999.1 Hz (0 I2C errors) and GY-SPH0645LM4H mic (0 zeros, 0 errors, -70.8 dBFS quiet to -27.3 dBFS live voice/sound = +43.5 dB dynamic range)

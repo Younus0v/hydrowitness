@@ -238,13 +238,150 @@
     }
    },
    "counts_as_pump_evidence": false
+  },
+  {
+   "id": "2026-12-15-bench-sensors-NB",
+   "purpose": "bench",
+   "date": "2026-12-15",
+   "board": "ESP32 DevKit V1 (30-pin) on breadboard, Arduino-ESP32 core 3.3.0, MAINS_HZ=50, I2C_HZ=100000",
+   "pump": "",
+   "mounting": "",
+   "source": "verbatim COM5 serial output at 115200 baud pasted from the hardware co-founder (mpu probe, quiet/clap/voice mic probes, and 740-epoch continuous status readout)",
+   "problems": [],
+   "observations": {
+    "boots": [],
+    "warnings": [],
+    "fatal": [],
+    "status_lines": 2,
+    "last_status": {
+     "phase": "0",
+     "state": "U",
+     "conf": "200",
+     "acc": "U",
+     "mic": "U",
+     "verdict_acc": "0",
+     "verdict_mic": "0",
+     "offline": "1",
+     "mains": "1",
+     "acc_rate": "999.1",
+     "acc_overflows": "1",
+     "i2c_errs": "0",
+     "mic_errs": "0",
+     "epochs": "740",
+     "sent": "0",
+     "dropped": "32",
+     "rejected": "0",
+     "heap": "48360",
+     "rssi": "-48",
+     "time": "1",
+     "heap_max": "36852",
+     "heap_min": "38204",
+     "mem8": "10844",
+     "mem8_max": "10228",
+     "mem8_min": "732",
+     "acc_cfg": "0",
+     "acc_who": "0x68",
+     "evbuf_pending": "0",
+     "backfill_sent": "0"
+    }
+   },
+   "windows": {
+    "labelled": 0,
+    "unlabelled": 0,
+    "damaged": 0,
+    "channels": {
+     "acc": {
+      "running_windows": 0,
+      "stopped_windows": 0,
+      "running_runs": 0,
+      "stopped_runs": 0
+     },
+     "mic": {
+      "running_windows": 0,
+      "stopped_windows": 0,
+      "running_runs": 0,
+      "stopped_runs": 0
+     }
+    }
+   },
+   "counts_as_pump_evidence": false
+  },
+  {
+   "id": "2026-12-16-bench-powerloss-backfill-NB",
+   "purpose": "bench",
+   "date": "2026-12-16",
+   "board": "ESP32 DevKit V1 (30-pin) on breadboard, Arduino-ESP32 core 3.3.0, MAINS_HZ=50, I2C_HZ=100000, Green/Amber/Red LEDs + tactile button",
+   "pump": "",
+   "mounting": "",
+   "source": "verbatim COM5 serial output and live Python FastAPI server logs (192.168.1.6:8000 <-> node 192.168.1.9) plus breadboard photo and demo clip",
+   "problems": [],
+   "observations": {
+    "boots": [
+     {
+      "node": "NB",
+      "boot": 49,
+      "firmware": "de17112a",
+      "mains_hz": 50,
+      "calibration": "calibration found"
+     }
+    ],
+    "warnings": [],
+    "fatal": [],
+    "status_lines": 4,
+    "last_status": {
+     "phase": "1",
+     "state": "S",
+     "conf": "720",
+     "acc": "U",
+     "mic": "S",
+     "verdict_acc": "0",
+     "verdict_mic": "2",
+     "offline": "0",
+     "mains": "1",
+     "acc_rate": "996.9",
+     "acc_overflows": "0",
+     "i2c_errs": "0",
+     "mic_errs": "0",
+     "epochs": "36",
+     "sent": "2",
+     "dropped": "0",
+     "rejected": "0",
+     "heap": "48900",
+     "rssi": "-40",
+     "time": "1",
+     "acc_cfg": "0",
+     "acc_who": "0x68",
+     "evbuf_pending": "0",
+     "backfill_sent": "0"
+    }
+   },
+   "windows": {
+    "labelled": 0,
+    "unlabelled": 0,
+    "damaged": 0,
+    "channels": {
+     "acc": {
+      "running_windows": 0,
+      "stopped_windows": 0,
+      "running_runs": 0,
+      "stopped_runs": 0
+     },
+     "mic": {
+      "running_windows": 0,
+      "stopped_windows": 0,
+      "running_runs": 0,
+      "stopped_runs": 0
+     }
+    }
+   },
+   "counts_as_pump_evidence": false
   }
  ],
  "counted": {
-  "bench": 4,
+  "bench": 6,
   "development": 0,
   "evaluation": 0
  },
  "heldout": null,
- "headline": "No measurements from a real pump have been supplied. Every number in results/ comes from a simulated plant and simulated Witness Nodes. The firmware has booted on a real board (4 bench logs, no pump); that is the only real-hardware evidence so far."
+ "headline": "No measurements from a real pump have been supplied. Every number in results/ comes from a simulated plant and simulated Witness Nodes. The firmware has booted on a real board (6 bench logs, no pump); that is the only real-hardware evidence so far."
 }

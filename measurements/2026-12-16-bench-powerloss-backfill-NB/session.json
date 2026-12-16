@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "id": "2026-12-16-bench-powerloss-backfill-NB",
+ "purpose": "bench",
+ "date": "2026-12-16",
+ "operator": "hardware co-founder (relayed with verbatim COM5 serial output and Python server HTTP logs)",
+ "board": "ESP32 DevKit V1 (30-pin) on breadboard, Arduino-ESP32 core 3.3.0, MAINS_HZ=50, I2C_HZ=100000, Green/Amber/Red LEDs + tactile button",
+ "accelerometer": "genuine GY-521 / MPU-6050 (WHO_AM_I 0x68), 996.9 to 999.9 Hz, 0 overflows, 0 I2C errors",
+ "microphone": "GY-SPH0645LM4H I2S MEMS microphone (MIC_TYPE=1, slot=LEFT, bclk_inv=0, verdict_mic=2 GOOD, 0 mic_errs)",
+ "buzzer": "active piezo buzzer driven via 2N2222A NPN transistor on GPIO27 (verified working)",
+ "pump": "",
+ "mounting": "",
+ "source": "verbatim COM5 serial output and live Python FastAPI server logs (192.168.1.6:8000 <-> node 192.168.1.9) plus breadboard photo and demo clip",
+ "notes": "Phase 2 complete hardware bench and physical LittleFS power-loss backfill verification (no real pump; desk sound used solely to verify on-device calibration, LEDs, button, buzzer, signed HTTP POST, and flash ring persistence). 1) All hardware outputs verified (Green/Amber/Red LEDs, tactile button on GPIO4, 2N2222A buzzer on GPIO27). 2) On-device 1-button calibration saved to NVS flash and persisted across full power loss ('boot 49 firmware de17112a mains 50 Hz, calibration found'). 3) With local Python server stopped, a live state transition queued signed events to LittleFS flash (evbuf_pending=1, offline=1). 4) After a complete 10-second USB power unplug with server still offline, the rebooted node retained persisted flash events (evbuf_pending=3, backfill_sent=0). 5) Once the Python server restarted, the node reconnected and automatically drained the flash buffer with HTTP 200 OK (POST /api/node/backfill HTTP/1.1 200 OK; evbuf_pending=0, backfill_sent=1), followed by steady-state signed telemetry (POST /api/node HTTP/1.1 200 OK; sent=2, dropped=0, rejected=0, offline=0, acc_rate=996.9-999.9 Hz, 0 overflows, 0 I2C errors, 0 mic errors)."
+}
