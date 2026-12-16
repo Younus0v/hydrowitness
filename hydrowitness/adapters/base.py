@@ -23,6 +23,9 @@ def load_adapter(config: dict):
     if kind == "modbus_rtu_passive":
         from .modbus_rtu_passive import ModbusRtuPassiveAdapter
         return ModbusRtuPassiveAdapter(config)
+    if kind == "dnp3_passive":
+        from .dnp3_readonly import Dnp3PassiveAdapter
+        return Dnp3PassiveAdapter(config)
     if kind == "opcua":
         from .opcua import OpcUaAdapter
         return OpcUaAdapter(config)
@@ -30,7 +33,7 @@ def load_adapter(config: dict):
         from .historian_csv import HistorianCsvAdapter
         return HistorianCsvAdapter(config)
     raise AdapterError(
-        f"unknown adapter type {kind!r}; use modbus_tcp, modbus_rtu_passive, opcua or historian_csv (dnp3 is not built)"
+        f"unknown adapter type {kind!r}; use modbus_tcp, modbus_rtu_passive, dnp3_passive, opcua or historian_csv (active dnp3 is not built)"
     )
 
 

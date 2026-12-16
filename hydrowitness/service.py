@@ -216,6 +216,55 @@ class HydroWitnessCore:
             self._maint_advisories.pop(key, None)
             return None
 
+    def _auto_hydraulic_delivery_check(self, now: float, latest: Optional[ScadaSnapshot], scada_stale: bool) -> None:
+        """Continuously cross-check physically running motors against live SCADA pump flow.
+
+        Runs only while SCADA trust is GREEN (so forged SCADA flows never masquerade as
+        mechanical coupling failures) and past a 25 s startup grace window. Strictly non-cyber:
+        never modifies Green/Amber/Red trust states.
+        """
+        if latest is None or scada_stale or self.state != "green":
+            return
+        tank_falling = False
+        if len(self.snaps) >= 2 and latest.tank_level_ft is not None:
+            older = next((s for s in reversed(self.snaps) if s.tank_level_ft is not None and latest.t - s.t >= 60.0), None)
+            if older is not None and older.tank_level_ft is not None:
+                tank_falling = (older.tank_level_ft - latest.tank_level_ft) > 0.05
+        for pump in self.profile.pumps:
+            if not pump.node_id or pump.id not in latest.pump_flow_gpm:
+                continue
+            st = self.registry.nodes.get(pump.node_id)
+            m = st.last_msg if st else None
+            if (
+                st is None
+                or m is None
+                or self.registry.silent(pump.node_id, now)
+                or m.state != "RUNNING"
+                or m.confidence < 0.70
+                or st.state_since is None
+                or (now - st.state_since) < 25.0
+                or latest.pump_status.get(pump.id) is not True
+            ):
+                continue
+            flow_gpm = float(latest.pump_flow_gpm[pump.id])
+            flow_ok = flow_gpm >= max(1.0, 0.10 * pump.rated_gpm)
+            key = (pump.id, "hydraulic_delivery_mismatch")
+            if not flow_ok:
+                adv = check_hydraulic_delivery(
+                    pump.id,
+                    motor_running=True,
+                    t=now,
+                    flow_switch_ok=False,
+                    tank_falling=tank_falling,
+                )
+                if adv is not None:
+                    is_new = key not in self._maint_advisories
+                    self._maint_advisories[key] = adv
+                    if is_new:
+                        self.log.append(f"maintenance:{pump.id}", "hydraulic_check", adv.as_dict(), now)
+            else:
+                self._maint_advisories.pop(key, None)
+
     def acknowledge(self, operator: str = "operator", now: Optional[float] = None) -> bool:
         with self.lock:
             now = self.clock() if now is None else now
@@ -343,6 +392,7 @@ class HydroWitnessCore:
                 if tr.state == "red":
                     self.log.anchor(now, "red")
             self.log.maybe_daily_anchor(now)
+            self._auto_hydraulic_delivery_check(now, latest, tr.stale)
 
             level = self._choose_level(now, self.state)
             credits = self._credits(now)
