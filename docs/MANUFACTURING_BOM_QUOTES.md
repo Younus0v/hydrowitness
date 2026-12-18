@@ -44,3 +44,7 @@ Checking DigiKey lifecycle status on Dec 17, 2026 confirmed that two hobby break
 | **Total Loaded Unit COGS** | **`$100.00`** | **`$63.53 – $79.96`** | **`+$20.04` to `+$36.47` margin buffer** |
 
 **Takeaway:** At our target commercial price of **`$299.00/node`** (less `$8.97` payment fee = `$290.03` net revenue), the financial model's conservative `$100.00` loaded COGS (`63.6%` gross margin, `$190.03` gross profit/node) includes a **`$20–$36/node` cost buffer** above dated 100-unit distributor benchmarks, protecting unit economics against freight, tariff, or low-volume CNC surcharge variances.
+
+## 4. Early Prototype Manufacturing Sponsorship Offer (Dec 18, 2026)
+
+On December 18, 2026, **PCBWay** (`sponsor@pcbway.com`, Overseas Marketing Team) reviewed HydroWitness and formally invited the team to apply to the **PCBWay Future Innovators Program**, which provides **50% off eligible manufacturing costs up to `$200 USD`** in PCBWay account credit covering custom PCB fabrication, PCBA, 3D printing, and CNC/sheet-metal prototyping (excluding shipping, taxes, and non-manufacturing fees). While not modeled into commercial 100-unit COGS above, this reduces out-of-pocket cash needed for our initial 5-unit pilot PCB and enclosure spin once schematic layout is finalized.
