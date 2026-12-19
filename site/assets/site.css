@@ -308,7 +308,7 @@ html:has(dialog[open]){overflow:hidden}
 .closing h2{font-size:clamp(2.2rem,3.8vw,3.6rem);color:#fff;max-width:20ch}
 .closing p{font-size:1.08rem;margin-top:14px;color:var(--on-night);max-width:54ch}
 .closing .btn.primary{background:var(--brand);color:#fff}
-.closing .btn.ghost{border-color:rgba(255,255,255,.28);color:#fff}
+.closing .btn.ghost{background:transparent;border-color:rgba(255,255,255,.32);color:#fff}
 .closing .btn.ghost:hover{background:#fff;color:var(--night);border-color:#fff}
 .closing .text-link{color:var(--aqua);border-bottom-color:rgba(124,194,255,.45)}
 .closing .text-link:hover{color:#fff;border-bottom-color:#fff}
@@ -627,7 +627,7 @@ dialog.lightbox img{display:block;max-width:100%;max-height:74vh;width:auto;heig
 .feedback-bar .cta{margin:0;flex:none;gap:12px}
 .feedback-bar h2{font-size:clamp(1.65rem,2.5vw,2.35rem);color:#fff}
 .feedback-bar p{max-width:56ch;color:var(--on-night)}
-.feedback-bar .btn.ghost{border-color:rgba(255,255,255,.28);color:#fff}
+.feedback-bar .btn.ghost{background:transparent;border-color:rgba(255,255,255,.32);color:#fff}
 .feedback-bar .btn.ghost:hover{background:#fff;color:var(--night);border-color:#fff}
 .sec.alt .feedback-bar{background:var(--night)}
 /* Hardware stage rail & matched-height EVT gallery */
