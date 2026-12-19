@@ -96,11 +96,12 @@
         }
       },
       legend: {
-        top: 6,
-        left: 10,
+        top: 2,
+        left: "center",
+        type: window.innerWidth < 520 ? "scroll" : "plain",
         textStyle: { color: INK, fontSize: 12 }
       },
-      grid: { left: 58, right: 62, top: 46, bottom: 44 },
+      grid: { left: 58, right: 62, top: window.innerWidth < 520 ? 74 : 66, bottom: 44 },
       xAxis: {
         type: "category",
         name: "Simultaneous utility stations",
@@ -331,8 +332,13 @@
           );
         }
       },
-      legend: { top: 6, left: 10, textStyle: { color: INK, fontSize: 12 } },
-      grid: { left: 56, right: 24, top: 46, bottom: 44 },
+      legend: {
+        top: 2,
+        left: "center",
+        type: window.innerWidth < 680 ? "scroll" : "plain",
+        textStyle: { color: INK, fontSize: 11.5 }
+      },
+      grid: { left: 56, right: 24, top: window.innerWidth < 520 ? 74 : 66, bottom: 44 },
       xAxis: {
         type: "value",
         name: "Elapsed drain time (seconds)",
@@ -388,6 +394,7 @@
   window.addEventListener("resize", function () {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
+      render(activeTab);
       chart.resize();
     }, 120);
   });
