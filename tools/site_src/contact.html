@@ -1,30 +1,84 @@
-title: Contact Static Head Labs · HydroWitness
-description: Tell the student team at Static Head Labs what would make HydroWitness useful at your utility, or share feedback about the research.
+title: Request a Pilot · HydroWitness by Static Head Labs
+description: Request a zero-cost 90-day read-only shadow pilot, schedule a technical walkthrough, or contact Static Head Labs regarding partnerships and sponsorship.
 body_class: contact
 ---
-<section class="page-head">
-  <div class="wrap seq">
-    <p class="eyebrow">Contact Static Head Labs</p>
-    <h1>What would<br><em>you check first?</em></h1>
-    <p class="lede">If your water system’s screen froze at 2 a.m., what would you need to know before driving in? Tell us what happens on your shift, or reach out about a non-binding 90-day read-only shadow pilot.</p>
-    <div class="cta">
-      <a class="btn primary" id="mail" href="mailto:{{EMAIL}}">{{EMAIL}}</a>
-      <button class="btn ghost copy-btn" type="button" data-copy="{{EMAIL}}">Copy address</button>
+<section class="page-head" id="pilot">
+  <div class="wrap pilot-grid">
+    <div class="seq">
+      <p class="eyebrow">Static Head Labs · Pilot Program Open</p>
+      <h1>Start a zero-cost <em>90-day shadow pilot.</em></h1>
+      <p class="lede">Evaluate HydroWitness strictly read-only alongside an existing booster pump or storage tank—zero PLC wiring, zero network write path, and zero financial commitment.</p>
+      <div class="cta">
+        <a class="btn primary" id="mail" href="mailto:{{EMAIL}}">{{EMAIL}}</a>
+        <button class="btn ghost copy-btn" type="button" data-copy="{{EMAIL}}">Copy email</button>
+      </div>
+      <p class="copy-status" role="status"></p>
+      <ul class="list" style="margin-top:22px;max-width:48ch">
+        <li><b>30-minute technical walkthrough:</b> Live console demo, EVT-01 hardware logs, and architecture review with the engineering team.</li>
+        <li><b>1-page non-binding Pilot LOI:</b> Zero procurement obligation, read-only external clamp installation, and full operator data ownership.</li>
+        <li><b>Open documentation:</b> Inspect the <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/TECHNICAL_PAPER.md">Technical Preprint ↗</a>, <a href="https://github.com/Younus0v/hydrowitness">GitHub Repository ↗</a>, or <a href="https://www.instagram.com/hydrowitness/" rel="noopener me">@hydrowitness ↗</a>.</li>
+      </ul>
     </div>
-    <p class="copy-status" role="status"></p>
-    <p class="fine">Follow the project on <a href="https://www.instagram.com/hydrowitness/" rel="noopener me">Instagram @hydrowitness ↗</a></p>
+
+    <div class="pilot-form-card seq">
+      <h2>Pilot &amp; Technical Inquiry</h2>
+      <p class="fine">Prepares a structured inquiry directly on your device—zero third-party form trackers.</p>
+      <form id="pilot-form" data-email="{{EMAIL}}">
+        <div class="pf-grid">
+          <div class="pf-field">
+            <label for="pf-name">Your name</label>
+            <input id="pf-name" type="text" placeholder="Jane Doe" autocomplete="name" required>
+          </div>
+          <div class="pf-field">
+            <label for="pf-org">Utility or organization</label>
+            <input id="pf-org" type="text" placeholder="e.g. Valley Water District" autocomplete="organization">
+          </div>
+        </div>
+        <div class="pf-grid">
+          <div class="pf-field">
+            <label for="pf-role">Role</label>
+            <select id="pf-role">
+              <option value="Utility Operator / Superintendent">Utility Operator / Superintendent</option>
+              <option value="Rural Water Association / Circuit Rider">Rural Water Association / Circuit Rider</option>
+              <option value="OT / ICS Security Engineer">OT / ICS Security Engineer</option>
+              <option value="Water Researcher / Advisor">Water Researcher / Advisor</option>
+              <option value="Sponsor / Investor / Press">Sponsor / Investor / Press</option>
+            </select>
+          </div>
+          <div class="pf-field">
+            <label for="pf-pumps">Station scale</label>
+            <select id="pf-pumps">
+              <option value="1-2 booster pumps (small system)">1–2 booster pumps (small system)</option>
+              <option value="3-6 pumps / multi-station">3–6 pumps / multi-station</option>
+              <option value="State association / multi-utility">State association / multi-utility</option>
+              <option value="Technical review / partnership">Technical review / partnership</option>
+            </select>
+          </div>
+        </div>
+        <div class="pf-field">
+          <label for="pf-msg">How can we help?</label>
+          <textarea id="pf-msg" rows="3" placeholder="Tell us about your pump station, preferred walkthrough times, or technical questions (no passwords or sensitive network details)."></textarea>
+        </div>
+        <div class="pf-actions">
+          <button type="submit" class="btn primary">Open Email Draft <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          <button type="button" class="btn ghost" id="pilot-copy">Copy Inquiry</button>
+        </div>
+        <p class="copy-status" id="pilot-status" role="status"></p>
+      </form>
+    </div>
   </div>
 </section>
+
 <section class="sec">
   <div class="wrap">
     <div class="head rv">
-      <h2>Where you can help.</h2>
+      <h2>Ways to work with Static Head Labs.</h2>
     </div>
     <div class="cards">
-      <div class="card rv"><span class="num-step">01</span><h3>Operators</h3><p>Which readings can you verify from home? Tell us about the last time you had to check a pump in person, or ask about a zero-cost read-only shadow pilot.</p></div>
-      <div class="card rv"><span class="num-step">02</span><h3>Engineers &amp; researchers</h3><p>Review our physical two-unit recordings, gravity drawdown validation, and 7-rule consistency engine — tell us where our hydraulic or embedded assumptions break in the field.</p></div>
-      <div class="card rv"><span class="num-step">03</span><h3>Reviewers &amp; sponsors</h3><p><a href="demo.html">Try a drill</a>, read the <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/evaluation.md">evaluation results</a>, inspect our <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/measurements.md">real hardware logs</a>, or <a href="https://github.com/Younus0v/hydrowitness/archive/refs/heads/main.zip">download the software</a>.</p></div>
+      <div class="card rv"><span class="num-step">01 · Utilities &amp; RWAs</span><h3>90-Day Shadow Pilots</h3><p>Test a non-invasive clamp-on Witness Node beside one non-critical booster pump for 90 days at zero cost and zero PLC wiring risk.</p></div>
+      <div class="card rv"><span class="num-step">02 · Engineers &amp; Researchers</span><h3>Architecture &amp; Hydraulic Review</h3><p>Audit our <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/measurements.md">EVT-01 hardware logs</a>, <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/drawdown_validation.md">gravity drawdown data</a>, and <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/TECHNICAL_PAPER.md">technical preprint</a> and challenge our field assumptions.</p></div>
+      <div class="card rv"><span class="num-step">03 · Sponsors, Grants &amp; Press</span><h3>Hardware &amp; Deployment Backing</h3><p><a href="demo.html">Test the live console</a>, review our <a href="how-it-works.html#cost">unit economics</a>, or <a href="https://github.com/Younus0v/hydrowitness/archive/refs/heads/main.zip">download the open-source core</a>. Reach out for DVT PCB sponsorship or press materials.</p></div>
     </div>
-    <p class="fine rv">Please leave out passwords, access details and anything that identifies a real plant’s security setup.</p>
+    <p class="fine rv">Security note: Please never include plant passwords, IP addresses, or sensitive network diagrams in introductory messages.</p>
   </div>
 </section>

@@ -38,11 +38,11 @@ SITE_URL = "https://hydrowitness.vercel.app"
 
 PAGES = [  # file, menu label
     ("index.html", "Home"),
-    ("how-it-works.html", "How it works"),
+    ("how-it-works.html", "Product"),
     ("technology.html", "Technology"),
     ("demo.html", "Demo"),
-    ("team.html", "Team"),
-    ("contact.html", "Contact us"),
+    ("team.html", "Company"),
+    ("contact.html", "Request Pilot"),
 ]
 
 # Rows of the results table: label, saved-results key. The bars run from 0 to 200 seconds.

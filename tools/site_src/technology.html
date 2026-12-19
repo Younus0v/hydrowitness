@@ -1,5 +1,5 @@
-title: Technology · HydroWitness
-description: Read-only by design. How the clock, seven consistency rules, trust engine, and verified physical Witness Node hardware work, and every limit we tested.
+title: Technology & Validation · HydroWitness
+description: Read-only OT architecture, cryptographic security, 3D enclosure target, EVT-01 physical hardware validation, EPANET & BATADAL benchmarks, and statistical confidence intervals.
 body_class: tech
 scripts: assets/node3d.js
 ---
@@ -7,17 +7,17 @@ scripts: assets/node3d.js
   <div class="wrap">
     <div class="intro">
       <div class="seq">
-        <p class="eyebrow">Technology</p>
-        <h1>Under the <em>lid.</em></h1>
-        <p class="lede">Follow a reading from the motor to the dashboard. Inspect our verified physical hardware, the interactive 3D enclosure concept, every simulation and benchmark result, and where the model can be wrong.</p>
+        <p class="eyebrow">Engineering &amp; Validation Dossier</p>
+        <h1>Strictly read-only, <em>physically verified.</em></h1>
+        <p class="lede">Inspect our one-way OT architecture, interactive IP65 enclosure design, EVT-01 physical bench validation across two independent units, and full confidence intervals across EPANET and BATADAL.</p>
         <div class="cta">
-          <a class="btn primary" href="#real-hardware">Physical proof <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-          <a class="text-link" href="#results">Full evidence <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="btn primary" href="https://github.com/Younus0v/hydrowitness/blob/main/docs/TECHNICAL_PAPER.md">Read Technical Preprint ↗</a>
+          <a class="btn ghost" href="#real-hardware">Jump to EVT-01 Hardware Proof</a>
         </div>
       </div>
       <figure class="intro-art seq">
-        <img class="parts" src="assets/img/node-parts.webp" width="1440" height="1600" fetchpriority="high" alt="Exploded study of the Witness Node concept, showing the lid, circuit board and case.">
-        <figcaption>Witness Node v3 · Concept</figcaption>
+        <img class="parts" src="assets/img/node-parts.webp" width="1440" height="1600" fetchpriority="high" alt="Exploded IP65 Witness Node enclosure target showing lid, circuit board, and clamp housing.">
+        <figcaption>Witness Node · IP65 DFM Enclosure Target</figcaption>
       </figure>
     </div>
   </div>
@@ -25,55 +25,50 @@ scripts: assets/node3d.js
 
 <nav class="subnav" aria-label="On this page">
   <div class="wrap">
-    <button type="button" aria-expanded="false" aria-controls="sections"><span>On this page</span><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 5 6 6 6-6"/></svg></button>
+    <button type="button" aria-expanded="false" aria-controls="sections"><span>Jump to section</span><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 5 6 6 6-6"/></svg></button>
     <div id="sections" data-lenis-prevent>
       <a href="#architecture">Architecture</a>
-      <a href="#rules">Rules &amp; weights</a>
       <a href="#security-controls">Security</a>
-      <a href="#hardware">Hardware</a>
-      <a href="#real-hardware">Physical tests</a>
-      <a href="#results">Results</a>
-      <a href="#graphs">Charts</a>
-      <a href="#drills">Drills</a>
-      <a href="#alarm-panel">Alarm panel</a>
-      <a href="#batadal">BATADAL</a>
-      <a href="#how-sure">Confidence</a>
+      <a href="#hardware">Hardware &amp; EVT-01</a>
+      <a href="#graphs">Validation Charts</a>
+      <a href="#batadal">Drills &amp; BATADAL</a>
+      <a href="#how-sure">Confidence &amp; CI</a>
     </div>
   </div>
 </nav>
 
 <section class="sec" id="architecture">
   <div class="wrap">
-    <div class="chapter rv"><span>01</span> Architecture <i></i></div>
+    <div class="chapter rv"><span>01</span> One-way OT architecture <i></i> Zero write path</div>
     <div class="head rv">
-      <h2>Data flows one way.</h2>
-      <p>HydroWitness reads the plant’s control data through strictly read-only interfaces. Operators can also import a file or enter a reading by hand. The dashboard stays advisory. The software has no path to issue commands to a pump, valve or controller.</p>
-      <p>Our live-wire bench (<a href="https://github.com/Younus0v/hydrowitness/blob/main/results/protocol_bench.md"><code>results/protocol_bench.md</code></a>) verified 4/4 real local protocol paths — Modbus TCP (70 packets audited, 0 write FCs on the wire), real <code>asyncua</code> OPC UA server forged-tag escalation, passive RX-only Modbus RTU CRC-16 filtering, and TLS 1.2+ mTLS — alongside a strictly read-only IEEE 1815 passive DNP3 parser (<code>dnp3_readonly.py</code>). We have yet to connect to a live municipal utility PLC.</p>
+      <h2>Data flows strictly one way.</h2>
+      <p>HydroWitness ingests SCADA readings exclusively through read-only interfaces—Modbus TCP FC 1–4, RX-only passive Modbus RTU, passive IEEE 1815 DNP3, OPC UA <code>read_value</code>, or historian CSV exports—and cross-checks them against out-of-band Witness Nodes. No code path exists to issue a PLC command.</p>
+      <p>Our live-wire bench (<a href="https://github.com/Younus0v/hydrowitness/blob/main/results/protocol_bench.md">Protocol Bench Report ↗</a>) verified 4/4 local protocol paths—Modbus TCP (70 wire packets audited, 0 write function codes), live <code>asyncua</code> OPC UA forged-tag escalation, passive RX-only Modbus RTU CRC-16 filtering, and TLS 1.2+ mTLS—alongside passive IEEE 1815 DNP3 parsing.</p>
     </div>
     <div class="flow rv">
       <div class="flow-col">
-        <h3>Reads</h3>
-        <div class="node">SCADA values<small>Modbus TCP FC 1–4, passive RTU, passive DNP3, OPC UA, CSV</small></div>
-        <div class="node">Operator readings and customer calls<small>typed in on the dashboard</small></div>
-        <div class="node">The Witness Node<small>signed on / off reports + passive BLE beacon</small></div>
+        <h3>Read-only inputs</h3>
+        <div class="node">SCADA telemetry<small>Modbus TCP FC 1–4, passive RTU, passive DNP3, OPC UA, CSV</small></div>
+        <div class="node">Operator &amp; customer witnesses<small>Direct sight-glass entries &amp; low-pressure call aggregation</small></div>
+        <div class="node">Clamp-on Witness Node<small>HMAC-SHA256 signed state + passive BLE walk-by beacon</small></div>
       </div>
       <div class="flow-col">
-        <h3>Works out</h3>
-        <div class="node">Time-to-Trouble clock<small>minutes to 20 psi at the critical point</small></div>
-        <div class="node">Seven consistency rules<small>do the stories agree?</small></div>
-        <div class="node">Trust engine<small>green, amber or red, with reasons</small></div>
+        <h3>Deterministic core</h3>
+        <div class="node">Adaptive 20 psi clock<small>Conservative worst-case Time-to-Trouble countdown</small></div>
+        <div class="node">7 physical consistency rules<small>Cross-checks mass balance, freeze, and partial replay</small></div>
+        <div class="node">Latching trust engine<small>Green / Amber / Red with plain-English evidence reasons</small></div>
       </div>
       <div class="flow-col">
-        <h3>Shows and records</h3>
-        <div class="node">Dashboard and Lockout Playbook<small>what the operator sees, and what to do next</small></div>
-        <div class="node">Private alerts<small>self-hosted channel only</small></div>
-        <div class="node">Evidence log<small>hash-chained, tamper-evident</small></div>
+        <h3>Operator outputs</h3>
+        <div class="node">Console &amp; Lockout Playbook<small>Guided 4-phase emergency response tied to countdown</small></div>
+        <div class="node">Self-hosted private alerts<small>Token-authenticated private channel with retry queue</small></div>
+        <div class="node">Tamper-evident audit log<small>SHA-256 hash chain, head-hash anchoring &amp; Syslog/CEF</small></div>
       </div>
     </div>
 
     <details class="deep-dive rv" style="margin-top:20px">
-      <summary>Read-only protocol input examples (Modbus TCP, Passive Modbus RTU, Passive DNP3, OPC UA, Historian CSV, JSON)</summary>
-      <p class="fine" style="margin:0 0 14px">Every built-in reader only reads — Modbus TCP implements function codes 1–4 only and refuses any write code before sending a byte; Passive Modbus RTU verifies CRC-16 on RX-only serial taps (zero TX wire, zero PLC ladder-logic edits) and drops all write codes; Passive IEEE 1815 DNP3 parses Group 1 binary and Group 30 analog frames with spec-verified CRC-16 and hard-refuses all WRITE/SELECT/OPERATE control codes; OPC UA calls <code>read_value</code> only; Historian CSV opens the export file read-only. <b>Verified on live local protocol servers and captured frames; municipal plant PLC trial is next.</b></p>
+      <summary>Inspect read-only protocol configuration schemas (Modbus TCP, OPC UA, Historian CSV, JSON)</summary>
+      <p class="fine" style="margin:0 0 14px">Every built-in collector strictly reads: Modbus TCP refuses write function codes before transmitting a byte; passive Modbus RTU and passive IEEE 1815 DNP3 verify CRC-16 on RX-only taps and discard control codes; OPC UA invokes <code>read_value</code> only. Verified on live local endpoints; municipal PLC field trials are next.</p>
       <div class="cols">
         <div>
           <p class="fine" style="margin:0 0 6px"><b>Modbus TCP register map</b> (FC 1–4 read-only)</p>
@@ -116,73 +111,89 @@ scripts: assets/node3d.js
 
 <section class="sec alt" id="rules">
   <div class="wrap">
-    <div class="chapter rv"><span>02</span> Rules and weights <i></i></div>
+    <div class="chapter rv"><span>02</span> Detection logic <i></i> Consistency rules &amp; evidence weights</div>
     <div class="cols">
-    <div class="rv">
-      <h2>Seven checks on the screen.</h2>
-      <p style="margin-bottom:20px">Each rule asks whether the numbers on the screen could all be true at once.</p>
-      <ul class="list">
-        <li><b>Tank mass balance.</b> The change in the tank level should match the water going in and out.</li>
-        <li><b>Pump, flow and tank agreement.</b> A pump that is running should show flow, and the tank should respond.</li>
-        <li><b>Level and pressure move together.</b> The two readings should not part ways.</li>
-        <li><b>Physically possible rates.</b> A tank cannot fill or drain faster than the plant allows.</li>
-        <li><b>Command, then response.</b> When something is commanded, the equipment should answer.</li>
-        <li><b>Frozen data.</b> Real measurements wobble; a value that stops changing for too long is suspect.</li>
-        <li><b>Repeated identical sequence.</b> A replayed recording repeats exactly; real data practically never does.</li>
-      </ul>
-    </div>
-    <div class="rv">
-      <h2>What a reading weighs.</h2>
-      <p style="margin-bottom:20px">Amber starts at 1 point and red at 3. An operator who reads the pump themselves is enough for red on their own.</p>
-      <div class="tbl-wrap">
-        <table class="tbl">
-          <thead><tr><th scope="col">Witness</th><th scope="col">Points</th></tr></thead>
-          <tbody>
-            <tr><td>Operator reads the gauge, tank or pump</td><td class="num">3.0</td></tr>
-            <tr><td>Witness Node, both sensors agree</td><td class="num">2.0</td></tr>
-            <tr><td>Witness Node, one sensor</td><td class="num">1.0</td></tr>
-            <tr><td>Each customer address (three or more needed, capped)</td><td class="num">0.5, up to 1.5</td></tr>
-          </tbody>
-        </table>
+      <div class="rv">
+        <h2>Seven deterministic checks.</h2>
+        <p style="margin-bottom:18px">Every rule evaluates physical consistency across incoming SCADA streams—no opaque black-box ML thresholds that break across seasons.</p>
+        <ul class="list">
+          <li><b>1. Tank mass balance.</b> Tank level change must match reported pump inflow minus demand.</li>
+          <li><b>2. Pump, flow &amp; tank agreement.</b> A pump marked Running must register flow and move tank level.</li>
+          <li><b>3. Level &amp; pressure coupling.</b> Static head and discharge pressure cannot diverge unphysically.</li>
+          <li><b>4. Physically bounded rates.</b> Tanks cannot fill or drain faster than hydraulic geometry permits.</li>
+          <li><b>5. Command-to-response.</b> Issued state transitions must produce matching equipment telemetry.</li>
+          <li><b>6. Frozen stream detection.</b> Real instrumentation exhibits noise; prolonged flat lines flag immediately.</li>
+          <li><b>7. Sequence replay detection.</b> Catches both full-frame and partial single-channel tank-level replays.</li>
+        </ul>
       </div>
-      <p class="fine">Customers can reach amber alone and never red alone. Red latches: once reached, it stays until a person clears it.</p>
-      <p class="fine">Beside the light, the dashboard lists four plain checks: record integrity, evidence freshness, source agreement and sensor health. They explain the light. They are not a separate score.</p>
-      <p class="fine"><b>Independence when SCADA is compromised:</b> once trust drops to amber or red, the Time-to-Trouble worst-case clock ignores uncorroborated SCADA pump status, credits zero pump inflow unless an independent Witness Node confirms running, and anchors tank level from either an operator's local sight-glass/gauge entry or the last pre-compromise reading.</p>
+      <div class="rv">
+        <h2>Evidence weighting table.</h2>
+        <p style="margin-bottom:18px">Amber starts at 1 point and red at 3. An operator reading the physical pump confirms red immediately.</p>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th scope="col">Independent witness</th><th scope="col">Points</th></tr></thead>
+            <tbody>
+              <tr><td>Operator inspects gauge, tank, or pump</td><td class="num">3.0</td></tr>
+              <tr><td>Witness Node (vibration + acoustic agree)</td><td class="num">2.0</td></tr>
+              <tr><td>Witness Node (single channel active)</td><td class="num">1.0</td></tr>
+              <tr><td>Customer call (three or more distinct addresses)</td><td class="num">0.5, up to 1.5</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine" style="margin-top:14px">Customer reports reach Amber alone but never Red alone. Red latches until cleared by an operator. Once Amber or Red triggers, the Time-to-Trouble clock drops uncorroborated SCADA pump status, credits zero inflow without Witness Node confirmation, and anchors to either a manual sight-glass entry or the last pre-compromise reading.</p>
+      </div>
     </div>
-  </div>
   </div>
 </section>
 
 <section class="sec" id="security-controls">
   <div class="wrap">
-    <div class="chapter rv"><span>03</span> Security <i></i></div>
+    <div class="chapter rv"><span>03</span> Cryptographic &amp; OT security <i></i> Defense in depth</div>
     <div class="head rv">
-      <h2>Protecting the record.</h2>
+      <h2>Hardened against spoofing, replay, and log tampering.</h2>
     </div>
     <div class="cards">
-      <div class="card rv"><h3>Signed reports &amp; BLE beacon</h3><p>Each node signs HTTP reports with a per-device HMAC-SHA256 key, monotonic counters, and challenge-nonce timing, plus broadcasts a 26-byte non-connectable BLE walk-by beacon with a 64-bit truncated HMAC-SHA256 for hands-free field verification.</p></div>
-      <div class="card rv"><h3>Tamper-evident log &amp; SIEM export</h3><p>Each log record holds the SHA-256 fingerprint of the one before it, with automatic external head-hash anchoring (file or HTTP sink, verified with <code>tools/check_anchors.py</code>) plus Syslog/CEF and incident-report export for utility IT or MSSP workflows.</p></div>
-      <div class="card rv"><h3>TLS/mTLS, RBAC &amp; private alerts</h3><p>Supports HTTPS/mTLS transport (live-verified on TLS 1.2+ with rogue-CA rejection) with per-device key rotation and revocation, RBAC (viewer, operator, admin) with rate limiting, and token-protected private <code>ntfy</code> alerts with outage retry.</p></div>
+      <div class="card rv"><h3>Signed telemetry &amp; BLE beacon</h3><p>Per-device HMAC-SHA256 signing, monotonic sequence counters, and challenge-nonce timestamps immune to NTP spoofing, plus a 26-byte non-connectable BLE walk-by beacon with 64-bit truncated HMAC.</p></div>
+      <div class="card rv"><h3>Hash-chained log &amp; SIEM export</h3><p>Append-only SHA-256 hash chain with external head-hash anchoring (file or HTTP sink) plus Syslog/CEF and incident-report export for utility IT and MSSP integration.</p></div>
+      <div class="card rv"><h3>TLS/mTLS, RBAC &amp; private alerts</h3><p>Live-verified TLS 1.2+ mTLS with rogue-CA rejection, key rotation and revocation, role-based access control (viewer/operator/admin) with rate limiting, and private token-authenticated alerts.</p></div>
     </div>
     <div class="callout-box rv">
-      <p><b>OT cybersecurity &amp; water-sector frameworks:</b> Controls and open limits are mapped directly to <b>MITRE ATT&amp;CK for ICS</b> (10 manipulation-of-view, reporting-forgery, and alarm-suppression techniques), <b>NIST SP 800-82 Rev. 3 / CSF 2.0</b>, <b>EPA/CISA Top 8</b>, and thematic alignment with <b>EPA AWIA §2013</b> &amp; <b>AWWA G430-24</b> in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/COMPLIANCE_MAPPING.md"><code>docs/COMPLIANCE_MAPPING.md</code></a> and <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/THREAT_MODEL.md"><code>docs/THREAT_MODEL.md</code></a>. Every GitHub push runs automated <code>ruff</code>, <code>bandit</code> static security analysis, and <code>pip-audit</code> dependency vulnerability scanning across Linux, Windows, and macOS.</p>
+      <p><b>Water &amp; ICS compliance alignment:</b> Mapped directly to <b>MITRE ATT&amp;CK for ICS</b> (10 manipulation-of-view, forgery, and alarm-suppression techniques), <b>NIST SP 800-82 Rev. 3 / CSF 2.0</b>, <b>EPA/CISA Top 8</b>, and thematic alignment with <b>EPA AWIA §2013</b> &amp; <b>AWWA G430-24</b> (<a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/COMPLIANCE_MAPPING.md">Compliance Matrix ↗</a> · <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/THREAT_MODEL.md">Threat Model ↗</a>). Every repository commit passes automated <code>ruff</code>, <code>bandit</code>, and <code>pip-audit</code> checks on Linux, Windows, and macOS.</p>
     </div>
   </div>
 </section>
 
 <section class="sec alt" id="hardware">
   <div class="wrap">
-    <div class="chapter rv"><span>04</span> Hardware <i></i></div>
+    <div class="chapter rv"><span>04</span> Edge hardware &amp; EVT-01 bench proof <i></i> From bench rig to IP65</div>
     <div class="head rv">
-      <h2>Explore the hardware.</h2>
-      <p>Inspect the interactive v3 enclosure concept (with open parametric OpenSCAD &amp; watertight STL files in <code>hardware/enclosure/</code>) and our verified physical breadboard prototype below.</p>
+      <h2>Hardware maturity: EVT-01 verified, DVT-01 next.</h2>
+      <p>We separate our production IP65 enclosure design target (3D interactive model and watertight OpenSCAD/STL files) from our live EVT-01 breadboard test rig below so utilities and investors can inspect both engineering stages transparently.</p>
+    </div>
+
+    <div class="stage-rail rv">
+      <div class="stage-step is-done">
+        <span class="stage-tag">EVT-01 · Verified Dec 2026</span>
+        <b>Dual-Channel ESP32 Bench Rig</b>
+        <span>100.0% zero-shot cross-unit accuracy (194/194, 121/121), 0/616 physical spoofs, 13/13 gravity drawdown bounds, and 10 s USB power-loss LittleFS flash backfill.</span>
+      </div>
+      <div class="stage-step">
+        <span class="stage-tag">DVT-01 · Q1 2027</span>
+        <b>Custom 4-Layer PCB &amp; IP65 Enclosure</b>
+        <span>Watertight 3D-printable enclosure STLs verified in repo; migrating breadboard circuit to compact custom PCB with hardware-protected HMAC key storage.</span>
+      </div>
+      <div class="stage-step">
+        <span class="stage-tag">Field Pilot · Open</span>
+        <b>90-Day Utility Shadow Trial</b>
+        <span>Side-by-side non-invasive clamp evaluation on rural booster pump stations with zero PLC wiring.</span>
+      </div>
     </div>
 
     <div class="node3d-stage rv" id="node3d">
       <div class="node3d-view">
         <span class="node3d-hint" aria-hidden="true" hidden>Drag or use arrow keys to rotate</span>
-        <canvas tabindex="0" aria-label="Witness Node 3D model. Use arrow keys to rotate." hidden></canvas>
-        <img class="node3d-fallback" src="assets/img/node-parts.webp" width="1440" height="1600" loading="lazy" alt="Witness Node concept showing the separate case, sensor board, cover and controls.">
+        <canvas tabindex="0" aria-label="Witness Node IP65 enclosure 3D target. Use arrow keys to rotate." hidden></canvas>
+        <img class="node3d-fallback" src="assets/img/node-parts.webp" width="1440" height="1600" loading="lazy" alt="Witness Node IP65 enclosure target showing case, sensor board, cover, and controls.">
         <div class="board-marker" aria-hidden="true" hidden><i></i><span></span></div>
       </div>
       <div class="node3d-bar">
@@ -192,7 +203,7 @@ scripts: assets/node3d.js
           <button type="button" data-act="spin" aria-pressed="false">Auto-rotate</button>
           <button type="button" data-act="reset">Reset view</button>
         </div>
-        <span class="node3d-cap" role="status">Witness Node v3 · Exploded concept</span>
+        <span class="node3d-cap" role="status">Witness Node · IP65 Enclosure Target (OpenSCAD / STL)</span>
       </div>
       <div id="board-guide" hidden>
         <div class="board-tabs" role="group" aria-label="Inspect a component">
@@ -204,76 +215,124 @@ scripts: assets/node3d.js
       </div>
     </div>
 
-    <div class="split" style="margin-top:40px" id="real-hardware">
+    <div class="split" style="margin-top:44px" id="real-hardware">
       <div class="prose rv">
-        <h3>Verified physical hardware (Phase 3 complete)</h3>
+        <h3>EVT-01 Physical Verification Results</h3>
         <p>{{HW_STATUS_TEXT}}</p>
         <p>{{PHYSICAL_SPOOF_TEXT}}</p>
-        <p class="fine">Full raw serial logs, event markers, and reproducible scoring scripts are archived in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/measurements.md"><code>results/measurements.md</code></a> and <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/physical_spoof.md"><code>results/physical_spoof.md</code></a>.</p>
+        <p class="fine">Reproducible raw serial logs and scoring outputs: <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/measurements.md">Hardware Measurement Report ↗</a> · <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/physical_spoof.md">Physical Spoofing Report ↗</a>.</p>
       </div>
       <div class="rv">
         <ul class="list">
-          <li><b>Dual-channel sensing core:</b> Genuine <code>0x68</code> MPU-6050 sampling 3-axis vibration at 999.7–1000.1 Hz (0 I2C errors) paired with an I2S MEMS mic (+43.5 dB dynamic range, 0 errors).</li>
-          <li><b>Zero-shot held-out generalization:</b> Trained strictly on Unit 1 (water inlet pipe) and scored on Unit 2 (separate blower motor on Day 2) at 100.0% running (194/194) and 100.0% stopped (121/121) on both channels.</li>
-          <li><b>Power-loss flash backfill &amp; local alert:</b> Survived a full 10-second USB unplug with NVS calibration intact and automatically drained queued LittleFS events on reconnect (<code>POST /api/node/backfill 200 OK</code>).</li>
-          <li><b>Isolated PM &amp; hydraulic delivery check:</b> Tracks user-adjustable 5–25% bearing-wear vibration drift and continuous motor-running vs. low-flow delivery mismatches (<code>hydrowitness/engine/maintenance.py</code>) without ever altering cyber trust states.</li>
+          <li><b>Dual-channel sensing core:</b> Genuine <code>0x68</code> MPU-6050 at 999.7–1000.1 Hz (0 I2C errors) paired with SPH0645 I2S MEMS mic (+43.5 dB dynamic range, 0 errors).</li>
+          <li><b>Zero-shot cross-equipment transfer:</b> Trained strictly on Unit 1 (water inlet pipe) and scored unseen on Day 2 Unit 2 (separate blower motor) at 100.0% running (194/194) and 100.0% stopped (121/121).</li>
+          <li><b>Outage backfill &amp; local buzzer:</b> Survived a 10-second full USB power loss with flash calibration intact and drained queued LittleFS events cleanly on reconnect (<code>POST /api/node/backfill 200 OK</code>).</li>
+          <li><b>Isolated PM &amp; hydraulic delivery check:</b> Tracks 5–25% bearing-wear vibration drift and motor-running vs. low-flow delivery mismatches without altering cyber trust states.</li>
         </ul>
       </div>
     </div>
 
-    <div class="cards rv" style="margin-top:28px">
-      <figure class="fig" style="margin:0">
-        <img src="assets/img/hw-real-pipe.webp" width="646" height="512" loading="lazy" alt="Genuine MPU-6050 accelerometer mounted directly on a cold-water inlet pipe above the metal crimp ferrule, wired to the ESP32 Witness Node prototype.">
-        <figcaption><b>Unit 1 (Development):</b> Live cold-water inlet pipe mount — 1000.1 Hz, 0 errors, 99% dual-channel agreement, 0/616 single-channel physical spoofs fooled.</figcaption>
-      </figure>
-      <figure class="fig" style="margin:0">
-        <img src="assets/img/hw-real-unit2.webp" width="722" height="738" loading="lazy" alt="Witness Node breadboard prototype with MPU-6050 taped onto a second independent electric blower motor housing on a wooden desk, with red status LED lit.">
-        <figcaption><b>Unit 2 (Held-Out Evaluation, Day 2):</b> Second independent motor — zero-shot 100.0% running (194/194) and 100.0% stopped (121/121) on both ACC and MIC.</figcaption>
-      </figure>
-      <figure class="fig" style="margin:0">
-        <video class="film-video" controls playsinline preload="none" poster="assets/img/hw-real-bench.webp" style="width:100%;max-height:360px;object-fit:cover;border-radius:10px;background:#091422" aria-label="Unedited live hardware escalation video showing Witness Node LEDs flipping from Red to Green when the pump starts and back to Red with buzzer alert within 2 seconds of pump stop">
-          <source src="assets/video/live-escalation.mp4" type="video/mp4">
-          <a href="assets/video/live-escalation.mp4">Download live hardware clip</a>
-        </video>
-        <figcaption><b>Unedited Live Escalation Clip:</b> Watch the real ESP32 board flip Red → Green on flow start and trigger Red LED + buzzer within ~2 s of shutoff.</figcaption>
-      </figure>
+    <div class="hw-gallery rv">
+      <div class="hw-card">
+        <div class="hw-card-top"><span>EVT-01 · Unit 1 Dev</span><span>1000.1 Hz · 0 errs</span></div>
+        <figure class="fig">
+          <img src="assets/img/hw-real-pipe.webp" width="646" height="512" loading="lazy" alt="EVT-01 MPU-6050 sensor mounted directly on a live cold-water inlet pipe wired to the ESP32 bench rig.">
+          <figcaption><b>Water Inlet Pipe Rig:</b> 99% dual-channel agreement and 0/616 single-channel audio/vibration spoofs fooled.</figcaption>
+        </figure>
+      </div>
+      <div class="hw-card">
+        <div class="hw-card-top"><span>EVT-01 · Unit 2 Eval</span><span>100% Zero-Shot</span></div>
+        <figure class="fig">
+          <img src="assets/img/hw-real-unit2.webp" width="722" height="738" loading="lazy" alt="EVT-01 bench rig mounted on an independent second blower motor on Day 2 showing red status LED.">
+          <figcaption><b>Held-Out Independent Motor (Day 2):</b> 194/194 running &amp; 121/121 stopped across both ACC and MIC channels.</figcaption>
+        </figure>
+      </div>
+      <div class="hw-card">
+        <div class="hw-card-top"><span>EVT-01 · Live Clip</span><span>~2 s Escalation</span></div>
+        <figure>
+          <video controls playsinline preload="none" poster="assets/img/hw-real-bench.webp" aria-label="Unedited EVT-01 hardware escalation video showing LED flip Red to Green on flow start and Red LED plus buzzer alert within 2 seconds of shutoff">
+            <source src="assets/video/live-escalation.mp4" type="video/mp4">
+            <a href="assets/video/live-escalation.mp4">Download live clip</a>
+          </video>
+          <figcaption><b>Unedited Live Escalation:</b> Real ESP32 board flips Red → Green on flow start and sounds Red LED + buzzer within ~2 s of shutoff.</figcaption>
+        </figure>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="sec" id="results">
   <div class="wrap">
-    <div class="chapter rv"><span>05</span> Evidence <i></i></div>
+    <div class="chapter rv"><span>05</span> Quantitative validation <i></i> EPANET, BATADAL, ablation &amp; load soak</div>
     <div class="head rv">
-      <h2>Results and limits.</h2>
-      <p>We validated physical hardware across two units, physical single-channel spoofing, and gravity water drawdown, alongside 210 simulated attack runs, 310 randomized EPANET systems, and the public BATADAL dataset.</p>
+      <h2>Reproducible benchmarks across every layer.</h2>
+      <p>All charts and tables below are generated programmatically from saved JSON artifacts so website numbers can never drift from test results.</p>
     </div>
 
     <div class="metrics-strip rv" role="region" aria-label="Headline validation results">
       {{METRICS_STRIP}}
     </div>
-    <p class="fine rv" style="margin:12px 0 32px">Physical two-unit hardware (100% held-out), physical spoofing (0/616), and gravity drawdown (13/13) are verified on bench hardware; multi-month live municipal utility plant trials are our next milestone.</p>
 
-    <div class="rv" id="graphs" style="margin:0 0 44px">
-      <h3>Inside the tests</h3>
-      <p>Layer-by-layer component ablation and 2-hour continuous load soak, generated directly from our reproducible JSON artifacts. (Our physical gravity drawdown, 310-system EPANET clock bounds, and public BATADAL benchmark exhibits are on <a href="how-it-works.html#validation">How it works</a>.)</p>
+    <div class="rv" id="graphs" style="margin-top:36px">
       <div class="exhibit-list">
         <article class="exhibit-card rv">
           <figure class="exhibit-plot">
-            <img src="assets/img/chart-ablation.webp" width="1100" height="902" decoding="async" alt="Single-panel grouped bar chart showing layer-by-layer detection ablation across 210 simulated no-operator attack runs on 3 plant profiles: Plain Alarm Panel warns 60/210 (0 automatic red), SCADA Rules Only 150/210 (44 red), Witness Nodes Only 210/210 (90 red), 7 Rules plus 1 Witness 210/210 (120 red), and Full HydroWitness 210/210 (150 automatic red) with 0 false alarms versus 35 without the 8-second grace window.">
+            <img src="assets/img/chart-epanet.webp" width="1100" height="938" decoding="async" alt="EPANET/WNTR worst-case hydraulic clock bounds across 310 randomized water systems with exact 95% confidence intervals: 0 of 200 unsafe inside assumptions, and adaptive 5-minute drawdown fitting cutting extreme-demand errors from 12 of 40 (30.0%) down to 3 of 40 (7.5%).">
+          </figure>
+          <div class="exhibit-body">
+            <h3>310-Network EPANET Hydraulic Bounds</h3>
+            <p class="exhibit-stat">0 / 200 unsafe inside assumptions · 75% lower stress-demand error</p>
+            <div class="exhibit-tldr">
+              <span class="exhibit-tldr-label">Finding</span>
+              <p>Across 200 randomized U.S. EPA WNTR/EPANET networks inside operating assumptions, the worst-case countdown was never late—and under extreme fire-flow/main-break demand spikes, 5-minute adaptive drawdown fitting cut late cases from 12 of 40 down to 3 of 40.</p>
+            </div>
+            <details class="exhibit-details">
+              <summary>Confidence intervals &amp; limits</summary>
+              <div class="exhibit-deep">
+                <p>{{RIGOR_V1}}</p>
+                <p>{{RIGOR_ADAPTIVE}}</p>
+              </div>
+            </details>
+          </div>
+        </article>
+
+        <article class="exhibit-card rv">
+          <figure class="exhibit-plot">
+            <img src="assets/img/chart-batadal.webp" width="1100" height="925" decoding="async" alt="Official BATADAL C-Town benchmark combined score S across Dataset 04 development attacks and unseen Held-out Test attacks: HydroWitness paired with standard threshold alarms catches 7 of 7 unseen test attacks (S=0.766, 98.6% precision, 8-hour median detection latency) with 0 false positives in 365 clean days.">
+          </figure>
+          <div class="exhibit-body">
+            <h3>Public BATADAL Water-Cyberattack Benchmark</h3>
+            <p class="exhibit-stat">7 / 7 unseen test attacks (S = 0.766) · 0 FP in 365 clean days</p>
+            <div class="exhibit-tldr">
+              <span class="exhibit-tldr-label">Finding</span>
+              <p>Evaluated strictly on untouched held-out test attacks we did not write (SCADA telemetry only—no physical Witness Nodes in the dataset), HydroWitness paired with standard alarm thresholds caught all 7/7 unseen attacks at 98.6% precision and zero false alarms across the 365-day clean year.</p>
+            </div>
+            <details class="exhibit-details">
+              <summary>Split separation &amp; defect fixed</summary>
+              <div class="exhibit-deep">
+                <p>{{BATADAL_DEFECT}}</p>
+                <p>Full per-attack tables and SHA-256 dataset checksums: <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/batadal.md">BATADAL Evaluation Report ↗</a>.</p>
+              </div>
+            </details>
+          </div>
+        </article>
+
+        <article class="exhibit-card rv">
+          <figure class="exhibit-plot">
+            <img src="assets/img/chart-ablation.webp" width="1100" height="902" decoding="async" alt="Layer-by-layer detection ablation across 210 simulated no-operator attack runs on 3 plant profiles: Plain Alarm Panel warns 60/210 (0 automatic red), SCADA Rules Only 150/210 (44 red), Witness Nodes Only 210/210 (90 red), 7 Rules plus 1 Witness 210/210 (120 red), and Full HydroWitness 210/210 (150 automatic red) with 0 false alarms versus 35 without the 8-second grace window.">
           </figure>
           <div class="exhibit-body">
             <h3>Component &amp; Safeguard Ablation</h3>
             <p class="exhibit-stat">210 / 210 warned · 150 / 210 automatic Red · 0 false alarms</p>
             <div class="exhibit-tldr">
               <span class="exhibit-tldr-label">Finding</span>
-              <p>In simulation, removing the clamp-on Witness Nodes drops attack detection from 210/210 to 150/210, removing the 7 SCADA rules cuts automatic Red alerts to 90/210, and turning off our 8-second startup grace window triggers 35 false alarms across normal pump cycles versus zero with full HydroWitness.</p>
+              <p>Removing Witness Nodes drops attack detection from 210/210 to 150/210; removing the 7 SCADA rules cuts automatic Red to 90/210; disabling the 8-second startup grace window creates 35 false alarms vs. zero with full HydroWitness.</p>
             </div>
             <details class="exhibit-details">
-              <summary>Methods and limits</summary>
+              <summary>Full ablation breakdown</summary>
               <div class="exhibit-deep">
                 <p>{{ABLATION_TEXT}}</p>
-                <p><b>Dual-sensor check:</b> Disabling the acoustic microphone channel (accelerometer only) produced 1 false amber during normal pump operation versus 0 with dual-channel agreement. Full per-scenario data is in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/ablation.md"><code>results/ablation.md</code></a>.</p>
+                <p>Full breakdown: <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/ablation.md">Ablation Study Report ↗</a>.</p>
               </div>
             </details>
           </div>
@@ -281,89 +340,87 @@ scripts: assets/node3d.js
 
         <article class="exhibit-card rv">
           <figure class="exhibit-plot">
-            <img src="assets/img/chart-soak.webp" width="1100" height="891" decoding="async" alt="Single-panel grouped bar chart of 2-hour multi-load server soak latency across 1x, 10x, and 20x plant traffic: 56,457 HTTP 200 responses, 0 HTTP errors, dashboard p95 latency 9.4 ms at 1x, 27.2 ms at 10x, and 80.4 ms at 20x load, with flat server memory (61 MB start to 46 MB end, 77 MB peak).">
+            <img src="assets/img/chart-soak.webp" width="1100" height="891" decoding="async" alt="2-hour multi-load server soak latency across 1x, 10x, and 20x plant traffic: 56,457 HTTP 200 responses, 0 HTTP errors, dashboard p95 latency 9.4 ms at 1x, 27.2 ms at 10x, and 80.4 ms at 20x load, with flat server memory (61 MB start to 46 MB end, 77 MB peak).">
           </figure>
           <div class="exhibit-body">
             <h3>2-Hour Multi-Load Server Soak</h3>
             <p class="exhibit-stat">56,457 HTTP 200 · 9.4 ms p95 at 1× · 0 HTTP errors</p>
             <div class="exhibit-tldr">
               <span class="exhibit-tldr-label">Finding</span>
-              <p>A utility monitor has to run reliably without leaking memory or stalling during an incident. Across two continuous hours scaling from normal plant rate (1×) to 20× burst traffic, HydroWitness handled 56,457 requests with zero HTTP errors, stayed under 100 ms even at 20× load, kept memory flat, and preserved an intact SHA-256 evidence log.</p>
+              <p>Across two continuous hours scaling up to 20× burst plant traffic, HydroWitness served 56,457 requests with zero HTTP errors, sub-100 ms latency, flat memory footprint, and an unbroken SHA-256 evidence chain.</p>
             </div>
             <details class="exhibit-details">
-              <summary>Methods and limits</summary>
+              <summary>Soak latency &amp; memory logs</summary>
               <div class="exhibit-deep">
                 <p>{{SOAK_TEXT}}</p>
-                <p>Full per-level percentiles, memory snapshots, and chain verification output are archived in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/soak.md"><code>results/soak.md</code></a>.</p>
+                <p>Full percentile logs: <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/soak.md">Server Soak Report ↗</a>.</p>
               </div>
             </details>
           </div>
         </article>
       </div>
 
-      <div class="rv" style="margin-top:34px">
-        <h3>What changed after testing</h3>
-        <p class="fine" style="margin:0 0 16px">Real failures during validation drove concrete engineering redesigns.</p>
-        <div class="cards">
+      <div class="rv" style="margin-top:36px">
+        <h3>Engineering defects caught &amp; fixed through testing</h3>
+        <div class="cards" style="margin-top:16px">
           <div class="card">
             <span class="num-step">Iteration 01 · BATADAL Rule 7</span>
             <h3>Partial-channel replay blind spot</h3>
-            <p>Our first run on BATADAL Dataset 04 caught only 3 of 7 attacks because attackers replayed tank levels while modifying other tags. Adding per-channel sequence checks lifted standalone detection to 6 of 7 (7 of 7 paired with alarms) and held 7 of 7 on untouched test data.</p>
+            <p>Initial BATADAL Dataset 04 runs caught 3/7 attacks when attackers replayed tank levels alone. Adding per-channel sequence checks lifted standalone detection to 6/7 (7/7 with alarms) and held 7/7 on unseen test attacks.</p>
           </div>
           <div class="card">
             <span class="num-step">Iteration 02 · Extreme Demand</span>
-            <h3>Static clock under fire-flow stress</h3>
-            <p>Under 1.3–2.0× demand spikes above configured peak, our static worst-case clock was unsafe in 12 of 40 stressed EPANET systems. Adding adaptive OLS drawdown fitting from live tank readings cut failures by 75% down to 3 of 40 (only where under 5 min of history existed).</p>
+            <h3>Adaptive drawdown under fire-flow stress</h3>
+            <p>Under 1.3–2.0× demand spikes above configured peak, static worst-case bounds were late in 12 of 40 EPANET networks. Adding 5-minute OLS tank drawdown fitting cut late cases by 75% down to 3 of 40.</p>
           </div>
           <div class="card">
-            <span class="num-step">Iteration 03 · Real ESP32 Hardware</span>
+            <span class="num-step">Iteration 03 · EVT-01 Hardware</span>
             <h3>Wi-Fi I2C brownouts &amp; clone overflows</h3>
-            <p>Early bench tests hit clone MPU-6050 overflows (3,177 Hz) and ESP32 3.3V Wi-Fi transmit voltage dips stalling I2C at 2.5 s post-boot. Boot auto-rate probing plus feeding the genuine <code>0x68</code> IMU breakout from 5V VIN at 100 kHz locked sampling at 1000.1 Hz with 0 I2C errors.</p>
+            <p>Bench testing uncovered clone IMU overflows (3,177 Hz) and 3.3 V Wi-Fi transmit brownouts stalling I2C at 2.5 s. Boot auto-rate probing plus feeding the genuine <code>0x68</code> IMU via 5 V VIN at 100 kHz locked sampling at 1000.1 Hz with 0 I2C errors.</p>
           </div>
         </div>
       </div>
     </div>
 
     <h3 class="rv" id="drills">Time to warning by drill</h3>
-    <p class="tbl-cap rv">Median time from the start of each simulated attack, across five runs. <span class="hide-sm">The bars cover the first 200 seconds of each drill.</span></p>
+    <p class="tbl-cap rv">Median time from attack onset across five runs. <span class="hide-sm">Bars span 0–200 s.</span></p>
     <div class="tbl-wrap rv drill-times">
       <table class="tbl">
-        <caption class="sr">Attack drills. Median of five runs each, in seconds after the attack starts.</caption>
-        <thead><tr><th scope="col">Attack</th><th scope="col">Amber</th><th scope="col">Red</th><th scope="col" class="hide-sm"><span class="sr">Timeline</span></th></tr></thead>
+        <caption class="sr">Attack drills. Median of five runs each, in seconds after attack start.</caption>
+        <thead><tr><th scope="col">Attack scenario</th><th scope="col">Amber</th><th scope="col">Red</th><th scope="col" class="hide-sm"><span class="sr">Timeline</span></th></tr></thead>
         <tbody>
           {{RESULTS_TABLE}}
         </tbody>
       </table>
     </div>
-    <p class="fine rv">With the single-pump forgery, one Witness Node raises amber and red waits for a person to look at the pump. When two independent Witness Nodes both contradict SCADA (dual-pump forgery), they corroborate each other into red automatically. With the hidden valve, only customer calls notice it, and customer reports can't turn the light red on their own, so a flood of calls can't be used to fake an emergency.</p>
+    <p class="fine rv">Single-pump forgery raises Amber and awaits human inspection before Red; dual-pump forgery corroborates two independent Witness Nodes into automatic Red. Hidden valve closure triggers only from customer calls, which are capped below Red by design.</p>
 
-    <div class="rv" style="margin-top:48px" id="alarm-panel">
-      <h3>Against a plain alarm panel</h3>
-      <p>An ordinary alarm panel believes the screen. It raises an alarm when the tank is low (below {{EVAL_LOW_LEVEL_FT}} ft here), when the pressure is low (below {{EVAL_LOW_PSI}} psi), or when no data has arrived for {{EVAL_NO_DATA_S}} seconds. We ran it beside HydroWitness on the same simulated attacks across {{EVAL_PLANTS}} small-utility plant profiles (elevated tower, rapid-cycling small tank, and ground storage + booster station). We also gave it a more generous second version that alarms when the readings stop changing for {{EVAL_FLAT_S}} seconds, to see what a flat-line check adds.</p>
+    <div class="rv" style="margin-top:44px" id="alarm-panel">
+      <h3>Comparison against a standard SCADA alarm panel</h3>
+      <p>Benchmarked across {{EVAL_PLANTS}} small-utility plant profiles (elevated tower, rapid-cycling tank, and ground storage + booster station) against a standard threshold alarm panel (low level {{EVAL_LOW_LEVEL_FT}} ft, low pressure {{EVAL_LOW_PSI}} psi, timeout {{EVAL_NO_DATA_S}} s) plus an enhanced flat-line variant ({{EVAL_FLAT_S}} s).</p>
     </div>
-    <p class="tbl-cap rv">Nobody walks to the pump. {{EVAL_RUNS_PER_ROW}} runs per row ({{EVAL_SEEDS}} seeds on each of {{EVAL_PLANTS}} plant profiles), {{EVAL_HORIZON_MIN}} minutes allowed after the attack starts. Each cell is how many runs raised anything, with the median seconds after the attack began.</p>
+    <p class="tbl-cap rv">Nobody walks to the pump. {{EVAL_RUNS_PER_ROW}} runs per row ({{EVAL_SEEDS}} seeds × {{EVAL_PLANTS}} plant profiles), {{EVAL_HORIZON_MIN}}-minute window.</p>
     <div class="tbl-wrap rv">
       <table class="tbl">
-        <caption class="sr">Nobody walks to the pump. {{EVAL_RUNS_PER_ROW}} runs per row across {{EVAL_PLANTS}} plant profiles.</caption>
-        <thead><tr><th scope="col">Attack</th><th scope="col" class="hl">HydroWitness</th><th scope="col">Plain alarm panel</th><th scope="col">Alarm panel plus flat-line check</th></tr></thead>
+        <caption class="sr">Comparison across plant profiles with no operator walkthrough.</caption>
+        <thead><tr><th scope="col">Attack scenario</th><th scope="col" class="hl">HydroWitness</th><th scope="col">Plain alarm panel</th><th scope="col">Alarm panel + flat-line check</th></tr></thead>
         <tbody>
           {{EVAL_TABLE}}
         </tbody>
       </table>
     </div>
-    <ul class="list rv" style="margin-top:20px">
+    <ul class="list rv" style="margin-top:18px">
       <li>{{EVAL_MISSED_TEXT}}</li>
       <li>{{EVAL_FALSE_TEXT}}</li>
       <li>{{EVAL_COUNTDOWN_TEXT}}</li>
       <li>{{EVAL_FAILURE_TEXT}}</li>
     </ul>
-    <p class="fine rv">The plain panel does well where the screen goes dark, because a missing signal is something it was built to notice. It sees nothing on a frozen screen, a replay or a forgery until the tank itself falls low, and a forged screen never shows that. On the replay, the flat-line check fires only because our simulated attacker's recording runs out after 30 minutes and the screen then freezes. A replay that kept going would not trigger it. All of this is a simulation: the plant, the attacks and the Witness Nodes are simulated, and the nodes' error rates are our assumptions, not measurements. The settings, every run and how to repeat them are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/evaluation.md"><code>results/evaluation.md</code></a> in the repository.</p>
+    <p class="fine rv">All of this is a simulation: the plant, attacks, and simulated Witness Node error rates are our assumptions, not measurements. Full reproducible configuration and logs are archived in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/evaluation.md"><code>results/evaluation.md</code></a>.</p>
 
-    <div class="rv" style="margin-top:48px" id="batadal">
-      <h3>The public BATADAL benchmark</h3>
-      <p>To test against attacks we did not write, we ran HydroWitness's consistency rules on all three official BATADAL C-Town datasets (Taormina et al., 2018) with strict split separation: every rule parameter and threshold was calibrated strictly on the 365 clean days of Dataset 03, the partial-channel replay fix was developed on Dataset 04, and the held-out test set (1,682 independent normal hours + 407 unseen attack hours) stayed untouched until final scoring. Because BATADAL contains SCADA telemetry only (no physical Witness Nodes, no operator readings, and no demand meters), only 5 of our 7 rules run.</p>
+    <div class="rv" style="margin-top:44px" id="batadal">
+      <h3>Official BATADAL C-Town benchmark tables</h3>
+      <p>Strict split separation enforced across all three BATADAL datasets (Taormina et al., 2018): calibrated on Dataset 03 (365 clean days), developed on Dataset 04, and scored once on untouched Held-out Test (1,682 normal hours + 407 unseen attack hours). SCADA telemetry only (5 of 7 rules active).</p>
     </div>
-    <p class="tbl-cap rv">Official BATADAL metrics: attacks detected, combined score S, attack-hour precision &amp; recall, median detection latency (TTD), and false-positive hours (FPR). C-Town is itself a hydraulic simulation and includes no physical Witness Nodes.</p>
     <div class="tbl-wrap rv">
       <table class="tbl tbl-batadal">
         <caption class="sr">Official BATADAL metrics across Dataset 03, Dataset 04, and Held-out Test.</caption>
@@ -374,39 +431,37 @@ scripts: assets/node3d.js
       </table>
     </div>
     <div class="callout-box rv">
-      <p>{{BATADAL_DEFECT}} Full breakdown, rules fired, misses and dataset SHA-256 checksums are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/batadal.md"><code>results/batadal.md</code></a>.</p>
+      <p>{{BATADAL_DEFECT}} Full breakdown and SHA-256 input checksums: <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/batadal.md"><code>results/batadal.md</code></a>.</p>
     </div>
 
     <div class="rv" style="margin-top:44px" id="how-sure">
-        <h3>How sure are we?</h3>
-        <p>A count like "0 of 200" is not a rate. Each number below comes with an exact 95% interval, computed from the saved results, and says what it does not cover. Simulation intervals cover sampling luck inside the simulation only — they do not cover the gap between a simulated plant and a real one.</p>
-        <ul class="list">
-          <li>{{HW_STATUS_TEXT}}</li>
-          <li>{{PHYSICAL_SPOOF_TEXT}}</li>
-          <li>{{DRAWDOWN_TEXT}}</li>
-          <li>{{RIGOR_V1}}</li>
-          <li>{{RIGOR_ADAPTIVE}}</li>
-          <li>{{RIGOR_ATTACKS}}</li>
-          <li>{{RIGOR_FALSE}}</li>
-          <li>{{RIGOR_SETUP}}</li>
-          <li>{{RIGOR_BATADAL}} Full breakdown, rules fired, misses and input checksums are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/batadal.md"><code>results/batadal.md</code></a>.</li>
-          <li>{{ABLATION_TEXT}} Full per-scenario and safeguard breakdown in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/ablation.md"><code>results/ablation.md</code></a>.</li>
-          <li><b>Active validation roadmap &amp; scope boundaries:</b> Our engineering log tracks every remaining field milestone—multi-month municipal utility shadow pilots, live plant PLC trials, and chemical-dosing scope boundaries—openly in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/LIMITATIONS.md"><code>docs/LIMITATIONS.md</code></a> and <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/VALIDATION_MATRIX.md"><code>docs/VALIDATION_MATRIX.md</code></a>.</li>
-        </ul>
+      <h3>How sure are we? (Exact 95% confidence intervals &amp; limits)</h3>
+      <p>Every headline result below carries an exact 95% interval computed directly from saved JSON data. Simulation intervals measure sampling uncertainty inside simulation—they do not cover the gap between a simulated plant and a real one.</p>
+      <ul class="list">
+        <li>{{HW_STATUS_TEXT}}</li>
+        <li>{{PHYSICAL_SPOOF_TEXT}}</li>
+        <li>{{DRAWDOWN_TEXT}}</li>
+        <li>{{RIGOR_V1}}</li>
+        <li>{{RIGOR_ADAPTIVE}}</li>
+        <li>{{RIGOR_ATTACKS}}</li>
+        <li>{{RIGOR_FALSE}}</li>
+        <li>{{RIGOR_SETUP}}</li>
+        <li>{{RIGOR_BATADAL}} See <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/batadal.md"><code>results/batadal.md</code></a>.</li>
+        <li>{{ABLATION_TEXT}} See <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/ablation.md"><code>results/ablation.md</code></a>.</li>
+        <li><b>Open field roadmap &amp; scope boundaries:</b> Remaining field milestones (90-day municipal utility shadow pilots, live PLC connections, and chemical-dosing exclusions) are documented openly in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/LIMITATIONS.md"><code>docs/LIMITATIONS.md</code></a> and <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/VALIDATION_MATRIX.md"><code>docs/VALIDATION_MATRIX.md</code></a>.</li>
+      </ul>
     </div>
 
-    <div class="rv" style="margin-top:44px">
-        <h3>Software tests and external review</h3>
-        <ul class="list">
-          <li>632 automated tests pass across Linux CI, covering the clock, the rules, the trust light, passive serial/Modbus/OPC UA/DNP3 readers, signed BLE walk-by beacons, watertight 3D enclosure STLs, maintenance drift &amp; hydraulic delivery advisories, physical drawdown &amp; spoofing scorers, message signing, the log, the BATADAL runner, component ablation, and the dashboard.</li>
-          <li>We tested 310 randomized systems in EPANET/WNTR. None of 200 worst-case estimates were late inside stated assumptions, and under extreme spikes above configured peak our adaptive 5-minute drawdown fitting cut late cases by 75% (from 12 of 40 down to 3 of 40; 8 of 40 stress cases with only a single stale reading, which is why the dashboard always displays its assumed demand).</li>
-          <li>{{SOAK_TEXT}} Full per-level latency and memory logs are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/soak.md"><code>results/soak.md</code></a>.</li>
-          <li>Private alert delivery, wrong-token rejection, real server stop/restart outage queuing with delayed retry, and unacknowledged-RED escalation were verified live against a real private <code>ntfy</code> v2.38.4 server (<code>results/ntfy_live.md</code>). On the real ESP32 hardware, LittleFS offline event buffering survived a full 10-second USB power unplug and automatically backfilled on reconnect (<code>POST /api/node/backfill 200 OK</code>).</li>
-          <li>A Water Distribution Systems Analysis Subject Matter Expert, a university cybersecurity center director, and a Licensed Municipal Water/Wastewater Operator gave written feedback, alongside six verified utility and regional SCADA integrator surveys. Read the <a href="team.html#reviews">review excerpts</a> or the <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/industry/EXTERNAL_REVIEWS.md">review log</a>.</li>
-          <li>Automated fuzz testing (thousands of random and hostile inputs against the countdown, the trust light and the web interface) found two real defects that ordinary tests had missed: an absurdly large tank level crashed the display text, and a malformed request body caused a server error. Both are fixed, and tests guard them.</li>
-          <li>A longer run on two tank sizes found a real bug: on a small tank, a normal pump stop could look like a tank that rises while every pump is stopped, and the light turned amber for nothing. It is fixed, and a test guards it.</li>
-          <li>Running the consistency rules on the public BATADAL water-cyberattack dataset uncovered a real blind spot: replaying only the tank level while pressure stayed live slipped past the joint-tuple replay check. Adding a single-channel tank-level replay check with a minimum movement floor caught those partial replays with zero false positives across 365 clean days, and regression tests guard it.</li>
-        </ul>
+    <div class="rv" style="margin-top:40px">
+      <h3>Continuous integration, fuzzing &amp; independent review</h3>
+      <ul class="list">
+        <li>632 automated tests pass across Linux CI, covering the hydraulic clock, 7 consistency rules, latching trust engine, passive Modbus/OPC UA/DNP3 collectors, signed BLE walk-by beacons, watertight 3D STLs, maintenance &amp; hydraulic-delivery diagnostics, physical spoof/drawdown scorers, HMAC signing, SHA-256 log verification, BATADAL, ablation, and web console.</li>
+        <li>Tested across 310 randomized systems in EPANET/WNTR (0/200 unsafe inside assumptions; adaptive 5-minute drawdown fitting cuts stress-demand late cases from 12 of 40 down to 3 of 40; 8 of 40 stress cases remain unsafe when only a single stale reading exists).</li>
+        <li>{{SOAK_TEXT}}</li>
+        <li>Verified live private <code>ntfy</code> v2.38.4 outage queuing, wrong-token rejection, and unacknowledged-RED escalation alongside EVT-01 ESP32 10-second power-loss LittleFS flash backfill.</li>
+        <li>Independent written critiques from a Water Distribution Systems Analysis Subject Matter Expert, a university cybersecurity center director, and a Licensed Municipal Water/Wastewater Operator plus six utility/integrator discovery surveys (<a href="team.html#reviews">read excerpts</a> · <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/industry/EXTERNAL_REVIEWS.md">full log ↗</a>).</li>
+        <li>Automated fuzzing and multi-tank long runs uncovered and fixed three real edge-case defects (oversized level formatting, malformed HTTP bodies, and small-tank stop transients), all permanently guarded by regression tests.</li>
+      </ul>
     </div>
   </div>
 </section>

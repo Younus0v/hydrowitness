@@ -1,63 +1,64 @@
-title: Demo · HydroWitness
-description: The real HydroWitness dashboard, running in your browser. Choose a replay drill and watch the trust light, the clock and the evidence log respond.
+title: Live Demo · HydroWitness Operator Console
+description: Run seven cyberattack drills in the live HydroWitness browser console. Test sight-glass entries, the Lockout Playbook, and SHA-256 log verification.
 body_class: demo-page
 scripts: assets/demo.js, assets/replay-logic.js, assets/replay.js
 ---
 <section class="page-head">
   <div class="wrap seq">
-    <p class="eyebrow">Interactive demo</p>
-    <h1>Run a <em>drill.</em></h1>
-    <p class="lede">Choose a recorded simulation and watch the real dashboard respond. You can enter a sight-glass reading, work through the Lockout Playbook, and verify the SHA-256 log right here in your browser. For a shorter tour, <a href="#quick-replay">try the 10× replay</a>.</p>
+    <p class="eyebrow">Interactive sandbox · Zero signup</p>
+    <h1>Test the <em>operator console.</em></h1>
+    <p class="lede">Select any of seven attack drills below to run the real HydroWitness console in your browser. Log a physical sight-glass reading, step through the Lockout Playbook, and verify the SHA-256 hash chain live—or jump to the <a href="#quick-replay">10× signal comparison</a>.</p>
   </div>
 </section>
 
 <section class="sec tight">
   <div class="wrap">
     <fieldset class="chips" id="chips">
-      <legend>Choose a scenario</legend>
+      <legend>Select an attack scenario</legend>
       <button type="button" data-scen="frozen_screen" aria-pressed="true">Frozen screen</button>
       <button type="button" data-scen="replay" aria-pressed="false">Replayed data</button>
       <button type="button" data-scen="forced_off_spoofed" aria-pressed="false">Forged screen (1 pump)</button>
-      <button type="button" data-scen="two_witness_corroboration" aria-pressed="false">Dual-pump forgery (2 witnesses)</button>
+      <button type="button" data-scen="two_witness_corroboration" aria-pressed="false">Dual-pump forgery (2 nodes)</button>
       <button type="button" data-scen="colorado_style" aria-pressed="false">Alarms off, access cut</button>
       <button type="button" data-scen="power_loss_lookalike" aria-pressed="false">Power outage look-alike</button>
       <button type="button" data-scen="hidden_valve_closure" aria-pressed="false">Valve closed out of sight</button>
     </fieldset>
-    <label class="opt"><input type="checkbox" id="op"> Include a scripted operator’s pump reading</label>
+    <label class="opt"><input type="checkbox" id="op"> Include scripted operator pump-house check</label>
 
     <details class="drill-help">
-      <summary>What to try in the dashboard</summary>
+      <summary>Quick walkthrough guide (3 steps)</summary>
       <div class="walkthrough">
-        <div class="wt-step"><span class="wt-num">01</span><div><b>Watch the trust indicator</b><small>The color and score change as the system collects evidence.</small></div></div>
-        <div class="wt-step"><span class="wt-num">02</span><div><b>Compare the readings</b><small>See the control screen, the witnesses, the verdict and the simulated pump side by side.</small></div></div>
-        <div class="wt-step"><span class="wt-num">03</span><div><b>Add your own reading</b><small>In the one-pump forgery, confirm Pump 2 has stopped. Check the playbook and verify the log.</small></div></div>
+        <div class="wt-step"><span class="wt-num">01</span><div><b>Watch the trust light &amp; score</b><small>See evidence accumulate across SCADA rules and independent physical witnesses until Red latches.</small></div></div>
+        <div class="wt-step"><span class="wt-num">02</span><div><b>Inspect SCADA vs. physical ground truth</b><small>Compare the compromised control screen against Witness Node reports and the adaptive 20 psi countdown.</small></div></div>
+        <div class="wt-step"><span class="wt-num">03</span><div><b>Confirm pump state &amp; verify SHA-256 log</b><small>In the one-pump forgery drill, enter a manual gauge check, tick playbook steps, and verify tamper-evident log integrity.</small></div></div>
       </div>
     </details>
+
     <div class="frame" id="dashboard">
       <div class="frame-head">
         <span class="frame-title" id="frame-label">Frozen screen</span>
-        <span class="frame-badge">Recorded simulation</span>
-        <a id="full" href="demo/app.html?scenario=frozen_screen">Full screen ↗</a>
+        <span class="frame-badge">Live browser sandbox</span>
+        <a id="full" href="demo/app.html?scenario=frozen_screen">Open full screen ↗</a>
       </div>
-      <iframe id="app" title="The HydroWitness dashboard replaying a drill" src="demo/app.html?scenario=frozen_screen" loading="lazy"></iframe>
+      <iframe id="app" title="HydroWitness live operator console replaying an attack drill" src="demo/app.html?scenario=frozen_screen" loading="lazy"></iframe>
       <div class="frame-bar">
-        <span>Your inputs stay in this tab. Changing scenarios resets the drill.</span>
-        <a href="#chips">Choose another drill ↑</a>
+        <span>All inputs run locally in your browser tab. Switch scenarios above to reset.</span>
+        <a href="#chips">Switch scenario ↑</a>
       </div>
     </div>
-    <noscript><p class="fine">Enable JavaScript to play the recordings and use the dashboard.</p></noscript>
+    <noscript><p class="fine">Enable JavaScript to run the interactive operator console.</p></noscript>
   </div>
 </section>
 
 <section class="sec alt" id="quick-replay">
   <div class="wrap">
     <div class="head rv">
-      <h2>The 10× replay.</h2>
-      <p>Compare what the screen says with the pump’s vibration and sound. Drag the timeline to see when the verdict changes.</p>
+      <h2>Quick 10× signal comparison.</h2>
+      <p>Scrub side-by-side through SCADA telemetry, clamp-on pump vibration and acoustics, and the deterministic trust verdict.</p>
     </div>
     <div class="demo" id="demo">
       <fieldset class="scen">
-        <legend>Pick an attack</legend>
+        <legend>Pick a spoof profile</legend>
         <button type="button" data-scen="frozen" aria-pressed="true">Frozen screen</button>
         <button type="button" data-scen="replay" aria-pressed="false">Replayed data</button>
         <button type="button" data-scen="forged" aria-pressed="false">Forged screen</button>
@@ -68,8 +69,8 @@ scripts: assets/demo.js, assets/replay-logic.js, assets/replay.js
       <div class="box">
         <div class="stage">
           <section class="pane" aria-labelledby="p1">
-            <h3 id="p1">What SCADA says<small>Operator control-room screen</small></h3>
-            <div class="hmi" role="img" aria-label="A mock SCADA screen showing the tank level, Pump 2 running and communications OK">
+            <h3 id="p1">SCADA HMI<small>Control-room screen</small></h3>
+            <div class="hmi" role="img" aria-label="Mock SCADA screen showing tank level, Pump 2 running, and comms OK">
               <div class="hmi-bar"><span>Demo Valley Water</span><span id="h-clock">14:02:00</span></div>
               <dl class="hmi-grid">
                 <dt>Tank 1 level</dt><dd id="h-level">14.20 ft</dd>
@@ -83,11 +84,11 @@ scripts: assets/demo.js, assets/replay-logic.js, assets/replay.js
                 <polyline id="h-line" class="trace" points="" style="stroke:#1F2D38"/>
               </svg>
             </div>
-            <p class="hmi-cap">Tank level, last 60 seconds. This is what the operator sees.</p>
+            <p class="hmi-cap">60-second tank trend displayed to the operator.</p>
           </section>
 
           <section class="pane" aria-labelledby="p2">
-            <h3 id="p2">What the pipes say<small>A Witness Node clamped on Pump 2</small></h3>
+            <h3 id="p2">Witness Node<small>Clamped outside Pump 2</small></h3>
             <svg id="chart" class="chart" viewBox="0 0 400 226" role="img" aria-labelledby="chart-t">
               <title id="chart-t">Strip chart of Pump 2 vibration and sound over time</title>
               <defs><clipPath id="reveal"><rect id="rev" x="0" y="0" width="0" height="226"/></clipPath></defs>
@@ -103,7 +104,7 @@ scripts: assets/demo.js, assets/replay-logic.js, assets/replay.js
           </section>
 
           <section class="pane verdict" id="verdict" data-state="green" aria-labelledby="p3">
-            <h3 id="p3">What HydroWitness says</h3>
+            <h3 id="p3">HydroWitness verdict</h3>
             <div class="light" id="light" aria-hidden="true"></div>
             <p class="vword" id="vword">Green</p>
             <div style="display:contents" aria-live="polite" aria-atomic="false">
@@ -120,7 +121,7 @@ scripts: assets/demo.js, assets/replay-logic.js, assets/replay.js
           <output class="tlabel" id="tlabel" for="t"></output>
         </div>
       </div>
-      <p class="fine">Times come from the median of five simulated runs. The traces and screen readings are illustrations.</p>
+      <p class="fine">Timings match five-run medians from the evaluation suite on the <a href="technology.html#drills">Technology page</a>.</p>
     </div>
   </div>
 </section>
@@ -128,14 +129,14 @@ scripts: assets/demo.js, assets/replay-logic.js, assets/replay.js
 <section class="sec">
   <div class="wrap cols">
     <div class="prose rv">
-      <h2>Inside the recording.</h2>
-      <p>The real software ran each drill on a simulated plant for twelve simulated minutes. The recordings save the dashboard response every five seconds. Warning times match the five-run medians on the <a href="technology.html#results">Technology page</a>, although individual runs can vary.</p>
-      <p>The demo adds one view for comparison. It shows what the screen reports, what the witnesses say, what HydroWitness concludes and what the simulation knows. HydroWitness never sees that fourth column.</p>
+      <h3>Self-host on any local plant PC or Raspberry Pi</h3>
+      <p>The entire Apache 2.0 verification engine, dashboard, Modbus/OPC UA/DNP3 read-only collectors, and physical Witness Node listener run locally with zero cloud dependency.</p>
+      <p><a href="https://github.com/Younus0v/hydrowitness/archive/refs/heads/main.zip">Download the release ZIP</a>, install <a href="https://www.python.org/downloads/">Python 3.11+</a>, and run <code>START_HERE_Windows.bat</code> or <code>START_HERE_Mac_Linux.command</code>. See the <a href="https://github.com/Younus0v/hydrowitness#quick-start">Quick Start guide</a>.</p>
     </div>
     <div class="prose rv">
-      <h2>Run it locally.</h2>
-      <p>You can enter readings, mark playbook steps, acknowledge alerts and check the log in this browser. To run your own simulations or connect to a physical Witness Node, use the downloadable version.</p>
-      <p><a href="https://github.com/Younus0v/hydrowitness/archive/refs/heads/main.zip">Download the zip</a>, install <a href="https://www.python.org/downloads/">Python 3.11 or newer</a> (on Windows, tick "Add python.exe to PATH"), unzip, and double-click <code>START_HERE_Windows.bat</code> (or <code>START_HERE_Mac_Linux.command</code>). The <a href="https://github.com/Younus0v/hydrowitness#quick-start">quick start</a> has the details.</p>
+      <h3>Evaluate on your own pump station</h3>
+      <p>We are onboarding small utilities and rural water associations for zero-cost, non-binding 90-day read-only shadow pilots in 2027.</p>
+      <div class="cta" style="margin-top:16px"><a class="btn primary" href="contact.html">Request a Shadow Pilot</a></div>
     </div>
   </div>
 </section>

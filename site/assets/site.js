@@ -91,7 +91,6 @@
     window.addEventListener("scroll", scheduleIndex, {passive:true});
     window.addEventListener("resize", scheduleIndex);
     window.addEventListener("pageshow", closeIndex);
-    if (window.ResizeObserver) new ResizeObserver(scheduleIndex).observe(d.body);
     markSection();
   }
 
@@ -111,20 +110,76 @@
 
   var copy = d.querySelector("[data-copy]");
   if (copy) {
+    var origLabel = copy.textContent;
+    var copyTimer = 0;
     copy.addEventListener("click", async function () {
       var status = d.querySelector(".copy-status");
       try {
         await navigator.clipboard.writeText(copy.dataset.copy);
-        status.textContent = "Address copied.";
+        copy.textContent = "Copied \u2713";
+        if (status) status.textContent = "Address copied to clipboard.";
+        if (copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () { copy.textContent = origLabel; }, 2200);
       } catch (err) {
         var range = d.createRange();
-        range.selectNodeContents(d.getElementById("mail"));
-        var selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
-        status.textContent = "Address selected. Use your device’s Copy command.";
+        var mailEl = d.getElementById("mail");
+        if (mailEl) {
+          range.selectNodeContents(mailEl);
+          var selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+        if (status) status.textContent = "Address selected. Use your device\u2019s Copy command.";
       }
     });
+  }
+
+  // Client-side Pilot & Inquiry Form (strictly zero external requests / zero tracking)
+  var pilotForm = d.getElementById("pilot-form");
+  if (pilotForm) {
+    var pStatus = d.getElementById("pilot-status");
+    var pCopyBtn = d.getElementById("pilot-copy");
+    function buildInquiry() {
+      var name = (d.getElementById("pf-name").value || "").trim();
+      var org = (d.getElementById("pf-org").value || "").trim();
+      var role = (d.getElementById("pf-role").value || "").trim();
+      var pumps = (d.getElementById("pf-pumps").value || "").trim();
+      var msg = (d.getElementById("pf-msg").value || "").trim();
+      var subj = "HydroWitness Inquiry" + (role ? " (" + role + ")" : "") + (org ? " - " + org : "");
+      var lines = [
+        "Hello Static Head Labs Team,",
+        "",
+        "Name: " + (name || "Not provided"),
+        "Organization / Utility: " + (org || "Not provided"),
+        "Role: " + (role || "Not provided"),
+        "Pump Stations / Scale: " + (pumps || "Not specified"),
+        "",
+        "Details:",
+        msg || "Interested in a 90-day read-only shadow pilot or technical walkthrough."
+      ];
+      return { subj: subj, body: lines.join("\n") };
+    }
+    pilotForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var q = buildInquiry();
+      var email = pilotForm.getAttribute("data-email") || "hydrowitness@gmail.com";
+      window.location.href = "mailto:" + email + "?subject=" + encodeURIComponent(q.subj) + "&body=" + encodeURIComponent(q.body);
+      if (pStatus) pStatus.textContent = "Opened your email client with a pre-filled inquiry. You can also copy the summary directly below.";
+    });
+    if (pCopyBtn) {
+      pCopyBtn.addEventListener("click", async function () {
+        var q = buildInquiry();
+        var orig = pCopyBtn.textContent;
+        try {
+          await navigator.clipboard.writeText("To: " + (pilotForm.getAttribute("data-email") || "hydrowitness@gmail.com") + "\nSubject: " + q.subj + "\n\n" + q.body);
+          pCopyBtn.textContent = "Copied \u2713";
+          if (pStatus) pStatus.textContent = "Full inquiry copied. Paste into any email client to send.";
+          setTimeout(function () { pCopyBtn.textContent = orig; }, 2200);
+        } catch (err) {
+          if (pStatus) pStatus.textContent = "Could not copy automatically. Click Open Email Draft instead.";
+        }
+      });
+    }
   }
 
   // Reveal on scroll: anything already inside the initial viewport shows immediately with zero delay.
@@ -207,13 +262,16 @@
     dlg.className = "lightbox";
     dlg.setAttribute("data-lenis-prevent", "");
     dlg.setAttribute("aria-label", "Enlarged figure");
-    dlg.innerHTML = '<div class="lb-head"><b class="lb-title">Inspect figure</b><button type="button" class="lb-close">Close (Esc)</button></div><img alt=""><p class="lb-cap"></p>';
+    dlg.innerHTML = '<div class="lb-head"><b class="lb-title">Inspect figure</b><button type="button" class="lb-close">Close (Esc)</button></div><div class="lb-media"></div><p class="lb-cap"></p>';
     d.body.appendChild(dlg);
-    var lbImg = dlg.querySelector("img"), lbCap = dlg.querySelector(".lb-cap"), lbClose = dlg.querySelector(".lb-close");
+    var lbMedia = dlg.querySelector(".lb-media"), lbCap = dlg.querySelector(".lb-cap"), lbClose = dlg.querySelector(".lb-close");
     var lastTrigger = null;
     lbClose.addEventListener("click", function () { dlg.close(); });
     dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
-    dlg.addEventListener("close", function () { if (lastTrigger) { lastTrigger.focus(); lastTrigger = null; } });
+    dlg.addEventListener("close", function () {
+      lbMedia.textContent = "";
+      if (lastTrigger) { lastTrigger.focus(); lastTrigger = null; }
+    });
     Array.prototype.forEach.call(zoomImgs, function (img) {
       var btnWrap = d.createElement("button");
       btnWrap.type = "button";
@@ -228,8 +286,11 @@
       btnWrap.appendChild(badge);
       btnWrap.addEventListener("click", function () {
         lastTrigger = btnWrap;
-        lbImg.src = img.currentSrc || img.src;
-        lbImg.alt = img.alt || "";
+        lbMedia.textContent = "";
+        var fullImg = d.createElement("img");
+        fullImg.src = img.currentSrc || img.src;
+        fullImg.alt = img.alt || "";
+        lbMedia.appendChild(fullImg);
         var fig = btnWrap.closest("figure");
         var fc = fig && fig.querySelector("figcaption");
         lbCap.textContent = fc ? fc.textContent : (img.alt || "");

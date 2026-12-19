@@ -43,8 +43,7 @@ def test_every_local_file_a_page_or_the_stylesheet_uses_exists():
         if not r.startswith(("data:", "http")):
             assert (SITE / "assets" / r).is_file(), r
     assert {"assets/site.css", "assets/site.js", "assets/replay-logic.js", "assets/replay.js", "assets/demo.js",
-            "assets/img/logo-mark.png", "assets/img/logo-full.webp", "assets/img/dash_red.webp",
-            "demo/app.html"} <= set(re.findall(r'(?:src|href)="([^"#:?]+)', ALL))
+            "assets/img/dash_red.webp", "demo/app.html"} <= set(re.findall(r'(?:src|href)="([^"#:?]+)', ALL))
     # reduced motion: gentle fades stay (nothing slides or scales), the reveals are never switched off, smooth scrolling is
     rm = css[css.index("@media (prefers-reduced-motion:reduce)"):]
     assert "translate" not in rm and "scale" not in rm
@@ -71,7 +70,8 @@ def test_the_only_outside_links_are_cited_sources_and_our_own_repository():
     ours = {u for u in urls if u == REPO or u.startswith(REPO + "/") or u.startswith(REPO + "#")}
     assert {u.split("/blob/main/")[1] for u in ours if "/blob/main/" in u} <= {
         "docs/LIMITATIONS.md", "docs/VALIDATION_MATRIX.md", "docs/WIRING.md", "docs/COMPLIANCE_MAPPING.md",
-        "docs/THREAT_MODEL.md", "docs/NOVELTY.md", "docs/MANUFACTURING_BOM_QUOTES.md", "docs/industry/EXTERNAL_REVIEWS.md",
+        "docs/THREAT_MODEL.md", "docs/NOVELTY.md", "docs/MANUFACTURING_BOM_QUOTES.md", "docs/TECHNICAL_PAPER.md",
+        "docs/industry/EXTERNAL_REVIEWS.md",
         "results/evaluation.md", "results/batadal.md", "results/soak.md", "results/financial_model.md", "results/ablation.md",
         "results/measurements.md", "results/physical_spoof.md", "results/drawdown_validation.md", "results/protocol_bench.md"}
     assert f"{REPO}/archive/refs/heads/main.zip" in ours and REPO in ours

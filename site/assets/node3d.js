@@ -228,8 +228,8 @@
     }
     const aspect = width / height;
     const fov = .37;
-    const vertical = 5.88 + spread * 2.05 + Math.max(0, pitch - .52) * 1.5;
-    const size = inspecting ? Math.max(4.95, 4.98 / aspect) : Math.max(vertical, 6.94 / aspect);
+    const vertical = 6.55 + spread * 2.75 + Math.max(0, pitch - .52) * 1.5;
+    const size = inspecting ? Math.max(5.2, 5.2 / aspect) : Math.max(vertical, 7.35 / aspect);
     const distance = size / (2 * Math.tan(fov * .5));
     const projection = persp(fov, aspect, distance - 6, distance + 6);
     const rotation = mul(rotX(pitch), rotY(yaw));
@@ -283,7 +283,7 @@
     hint.hidden = on;
     board.setAttribute("aria-expanded", String(on));
     board.textContent = on ? "Close guide" : "Board guide";
-    caption.textContent = on ? "Sensing board · Concept layout" : "Witness Node v3 · Concept model";
+    caption.textContent = on ? "Sensing board · DFM concept layout" : "Witness Node · IP65 Enclosure Target (OpenSCAD / STL)";
     explode.textContent = on ? "Explode view" : open ? "Assemble view" : "Explode view";
     explode.setAttribute("aria-pressed", String(!on && open));
     if (on) {
