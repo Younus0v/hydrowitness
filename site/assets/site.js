@@ -119,7 +119,7 @@
         copy.textContent = "Copied \u2713";
         if (status) status.textContent = "Address copied to clipboard.";
         if (copyTimer) clearTimeout(copyTimer);
-        copyTimer = setTimeout(function () { copy.textContent = origLabel; }, 2200);
+        copyTimer = setTimeout(function () { copy.textContent = origLabel; }, 3500);
       } catch (err) {
         var range = d.createRange();
         var mailEl = d.getElementById("mail");

@@ -228,8 +228,8 @@
     }
     const aspect = width / height;
     const fov = .37;
-    const vertical = 6.55 + spread * 2.75 + Math.max(0, pitch - .52) * 1.5;
-    const size = inspecting ? Math.max(5.2, 5.2 / aspect) : Math.max(vertical, 7.35 / aspect);
+    const vertical = 7.15 + spread * 4.2 + Math.max(0, pitch - .52) * 1.5;
+    const size = inspecting ? Math.max(5.2, 5.2 / aspect) : Math.max(vertical, 7.6 / aspect);
     const distance = size / (2 * Math.tan(fov * .5));
     const projection = persp(fov, aspect, distance - 6, distance + 6);
     const rotation = mul(rotX(pitch), rotY(yaw));
