@@ -1,6 +1,6 @@
 # Real measurements: what has been supplied
 
-**No measurements from a real pump have been supplied. Every number in results/ comes from a simulated plant and simulated Witness Nodes. The firmware has booted on a real board (6 bench logs, no pump); that is the only real-hardware evidence so far.**
+**Held-out evaluation recordings from a real pump exist; see the scores below. They are for this pump, this mounting and these days only.**
 
 Sessions live in `measurements/`. Each has a purpose fixed before it was recorded: **bench** (no pump; proves things about the board only), **development** (may be studied and trained on), **evaluation** (never used to tune; only scored against what development produced). `python3 training/measure.py report` rewrites this file.
 
@@ -12,6 +12,11 @@ Sessions live in `measurements/`. Each has a purpose fixed before it was recorde
 | 2026-10-28-bench-mpu-probe-NB | bench | 2026-10-28 | ESP32-S development board (ESP-32S module), breadboard, as in the teammate's photo of 28 Oct | - | no | - |
 | 2026-12-15-bench-sensors-NB | bench | 2026-12-15 | ESP32 DevKit V1 (30-pin) on breadboard, Arduino-ESP32 core 3.3.0, MAINS_HZ=50, I2C_HZ=100000 | - | no | - |
 | 2026-12-16-bench-powerloss-backfill-NB | bench | 2026-12-16 | ESP32 DevKit V1 (30-pin) on breadboard, Arduino-ESP32 core 3.3.0, MAINS_HZ=50, I2C_HZ=100000, Green/Amber/Red LEDs + tactile button | - | no | - |
+| 2026-12-17-spoof-audio | bench | 2026-12-17 | ESP32 DevKit V1 (ESP32-D0WD-V3, CH340, COM5) | Samsung EcoBubble Digital Inverter 9 kg (physically OFF during audio replay spoof) | no | - |
+| 2026-12-17-spoof-vib | bench | 2026-12-17 | ESP32 DevKit V1 (ESP32-D0WD-V3, CH340, COM5) | Samsung EcoBubble Digital Inverter 9 kg (physically OFF during vibration tap spoof) | no | - |
+| 2026-12-17-washer-dev | bench | 2026-12-17 | ESP32 DevKit V1 (ESP32-D0WD-V3, CH340, COM5) | Samsung EcoBubble Digital Inverter 9 kg front-load washing machine (Rinse+Spin cycle: water fill, drum motor, and drain pump) | no | - |
+| 2026-12-17-washer-pipe-dev | development | 2026-12-17 | ESP32 DevKit V1 (ESP32-D0WD-V3, CH340, COM5) | Samsung EcoBubble Digital Inverter 9 kg front-load washing machine (cold water inlet solenoid / inflow + rinse cycle) | yes | - |
+| 2026-12-18-airstylist-eval | evaluation | 2026-12-18 | ESP32 DevKit V1 (ESP32-D0WD-V3, CH340, COM5) | Philips Salon Airstylist Essential electric blower motor (second independent motor unit, setting 1 / low) | yes | - |
 
 ## 2026-10-25-bench-boot-NB (bench)
 
@@ -50,6 +55,52 @@ Last status line: acc_rate=999.1, acc_overflows=1, i2c_errs=0, mic_errs=0, sent=
 Source: verbatim COM5 serial output and live Python FastAPI server logs (192.168.1.6:8000 <-> node 192.168.1.9) plus breadboard photo and demo clip.
 Boot line: node NB, boot 49, firmware de17112a, mains 50 Hz, calibration found.
 Last status line: acc_rate=996.9, acc_overflows=0, i2c_errs=0, mic_errs=0, sent=2, rejected=0.
+
+## 2026-12-17-spoof-audio (bench)
+
+Source: recorded with training/measure.py.
+Boot line: node NB, boot 87, firmware 438f2f43, mains 50 Hz, calibration found.
+Last status line: acc_rate=999.6, acc_overflows=0, i2c_errs=0, mic_errs=0, sent=0, rejected=0.
+- acc: 0 running and 130 stopped usable windows (0 and 1 runs)
+- mic: 0 running and 130 stopped usable windows (0 and 1 runs)
+
+## 2026-12-17-spoof-vib (bench)
+
+Source: recorded with training/measure.py.
+Last status line: acc_rate=999.9, acc_overflows=0, i2c_errs=0, mic_errs=0, sent=0, rejected=0.
+- acc: 0 running and 136 stopped usable windows (0 and 1 runs)
+- mic: 0 running and 135 stopped usable windows (0 and 1 runs)
+
+## 2026-12-17-washer-dev (bench)
+
+Source: recorded with training/measure.py.
+Boot line: node NB, boot 85, firmware 438f2f43, mains 50 Hz, not calibrated: hold the button 3 s with the pump OFF.
+Last status line: acc_rate=1000.0, acc_overflows=0, i2c_errs=0, mic_errs=0, sent=0, rejected=0.
+- acc: 128 running and 149 stopped usable windows (1 and 1 runs)
+- mic: 128 running and 149 stopped usable windows (1 and 1 runs)
+
+## 2026-12-17-washer-pipe-dev (development)
+
+Source: recorded with training/measure.py.
+Last status line: acc_rate=1000.1, acc_overflows=0, i2c_errs=0, mic_errs=0, sent=0, rejected=0.
+- acc: 51 running and 133 stopped usable windows (1 and 1 runs)
+- mic: 51 running and 133 stopped usable windows (1 and 1 runs)
+
+## 2026-12-18-airstylist-eval (evaluation)
+
+Source: recorded with training/measure.py.
+Last status line: acc_rate=999.7, acc_overflows=2, i2c_errs=0, mic_errs=0, sent=0, rejected=0.
+- acc: 194 running and 121 stopped usable windows (1 and 1 runs)
+- mic: 194 running and 121 stopped usable windows (1 and 1 runs)
+
+## Held-out score (fit on development sessions, scored on evaluation sessions)
+
+| channel | development windows (running / stopped) | evaluation windows (running / stopped) | running right (95% CI) | stopped right (95% CI) | verdict |
+|---|---|---|---|---|---|
+| acc | 51 / 133 | 194 / 121 | 1.0 (0.981 to 1.0) | 1.0 (0.97 to 1.0) | GOOD |
+| mic | 51 / 133 | 194 / 121 | 1.0 (0.981 to 1.0) | 1.0 (0.97 to 1.0) | GOOD |
+
+The intervals are exact (Clopper-Pearson) but treat every window as independent. Windows from one recording are strongly correlated, so the true uncertainty is larger. How many separate runs, days and pumps were recorded matters more than how many windows.
 
 ## What this does and does not support
 

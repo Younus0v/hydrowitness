@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "id": "2026-12-17-spoof-vib",
+ "purpose": "bench",
+ "date": "2026-12-17",
+ "operator": "hardware builder (local bench)",
+ "board": "ESP32 DevKit V1 (ESP32-D0WD-V3, CH340, COM5)",
+ "accelerometer": "Genuine MPU-6050 (GY-521, WHO_AM_I 0x68, I2C 100 kHz, powered from VIN 5V LDO)",
+ "microphone": "SPH0645LM4H I2S (GY-SPH0645, 3V3, LEFT slot)",
+ "buzzer": "Active piezo buzzer via 2N2222A NPN transistor (GPIO27)",
+ "pump": "Samsung EcoBubble Digital Inverter 9 kg (physically OFF during vibration tap spoof)",
+ "mounting": "MPU6050 taped on cold water inlet pipe; gentle continuous finger tapping/vibration on pipe next to MPU6050 in a quiet room for 60 s",
+ "source": "recorded with training/measure.py",
+ "notes": "Phase 3 physical single-channel vibration spoof test for tools/eval_physical_spoof.py while ESP32 is calibrated (phase=1) and washer is physically OFF."
+}

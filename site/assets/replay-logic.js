@@ -119,12 +119,15 @@
   function stateAt(id, t) {
     var sc = SCENARIOS[id];
     var trust = trustAt(sc, t);
+    var running = pumpRunning(sc, t);
+    // The illustrative trace changes before the recorded warning threshold.
+    var pending = !running && trust === "green";
     return {
       trust: trust,
-      headline: HEADLINE[trust],
-      action: ACTION[trust],
+      headline: pending ? "Pump 2 has gone quiet" : HEADLINE[trust],
+      action: pending ? "The screen still says running. The warning threshold hasn’t been reached yet." : ACTION[trust],
       reasons: reasonsAt(sc, t),
-      pumpRunning: pumpRunning(sc, t)
+      pumpRunning: running
     };
   }
 

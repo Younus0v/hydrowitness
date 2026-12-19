@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "id": "2026-12-18-airstylist-eval",
+ "purpose": "evaluation",
+ "date": "2026-12-18",
+ "operator": "hardware builder (local bench)",
+ "board": "ESP32 DevKit V1 (ESP32-D0WD-V3, CH340, COM5)",
+ "accelerometer": "Genuine MPU-6050 (GY-521, WHO_AM_I 0x68, I2C 100 kHz, powered from VIN 5V LDO)",
+ "microphone": "SPH0645LM4H I2S (GY-SPH0645, 3V3, LEFT slot)",
+ "buzzer": "Active piezo buzzer via 2N2222A NPN transistor (GPIO27)",
+ "pump": "Philips Salon Airstylist Essential electric blower motor (second independent motor unit, setting 1 / low)",
+ "mounting": "MPU6050 detached on 4-wire leash, taped directly onto middle plastic outer housing of Philips Salon Airstylist Essential; breadboard and SPH0645LM4H mic resting on wooden desk ~15 cm to the side away from exhaust airflow",
+ "source": "recorded with training/measure.py",
+ "notes": "Phase 3 Unit 2 held-out evaluation recording on a second independent electric motor (2 min OFF labeled S, then 2 min steady ON labeled R)."
+}

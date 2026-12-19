@@ -9,6 +9,8 @@
 
   function go() {
     var url = "demo/app.html?scenario=" + encodeURIComponent(scen) + (op.checked ? "&op=1" : "");
+    // A deliberate choice should take effect even when the dashboard is below the fold.
+    frame.loading = "eager";
     frame.src = url;
     full.href = url;
     Array.prototype.forEach.call(chips, function (b) {

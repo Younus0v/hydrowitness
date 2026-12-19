@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "id": "2026-12-17-washer-pipe-dev",
+ "purpose": "development",
+ "date": "2026-12-17",
+ "operator": "hardware builder (local bench)",
+ "board": "ESP32 DevKit V1 (ESP32-D0WD-V3, CH340, COM5)",
+ "accelerometer": "Genuine MPU-6050 (GY-521, WHO_AM_I 0x68, I2C 100 kHz, powered from VIN 5V LDO)",
+ "microphone": "SPH0645LM4H I2S (GY-SPH0645, 3V3, LEFT slot)",
+ "buzzer": "Active piezo buzzer via 2N2222A NPN transistor (GPIO27)",
+ "pump": "Samsung EcoBubble Digital Inverter 9 kg front-load washing machine (cold water inlet solenoid / inflow + rinse cycle)",
+ "mounting": "MPU6050 taped directly onto cold water inlet pipe immediately above the metal crimp ferrule on the rear of the Samsung washer; breadboard and SPH0645LM4H mic resting on top of washer ~15 cm away",
+ "source": "recorded with training/measure.py",
+ "notes": "Clean Phase 3 development recording on water inlet pipe (2 min OFF labeled S, then R labeled strictly while water is actively flowing through the pipe)."
+}

@@ -1,18 +1,20 @@
 title: Demo · HydroWitness
-description: The real HydroWitness dashboard, running in your browser. Pick an attack drill and watch the trust light, the clock and the evidence log respond.
+description: The real HydroWitness dashboard, running in your browser. Choose a replay drill and watch the trust light, the clock and the evidence log respond.
+body_class: demo-page
 scripts: assets/demo.js, assets/replay-logic.js, assets/replay.js
 ---
 <section class="page-head">
   <div class="wrap seq">
-    <h1>Interactive dashboard sandbox</h1>
-    <p class="lede">This is the actual dashboard served by the software, replaying recorded runs of our real engines on a simulated plant. Pick an attack, press play, record an operator reading, tick playbook steps, and verify the SHA-256 log.</p>
+    <p class="eyebrow">Interactive demo</p>
+    <h1>Run a <em>drill.</em></h1>
+    <p class="lede">Choose a recorded simulation and watch the real dashboard respond. You can enter a sight-glass reading, work through the Lockout Playbook, and verify the SHA-256 log right here in your browser. For a shorter tour, <a href="#quick-replay">try the 10× replay</a>.</p>
   </div>
 </section>
 
 <section class="sec tight">
   <div class="wrap">
     <fieldset class="chips" id="chips">
-      <legend>Pick a drill</legend>
+      <legend>Choose a scenario</legend>
       <button type="button" data-scen="frozen_screen" aria-pressed="true">Frozen screen</button>
       <button type="button" data-scen="replay" aria-pressed="false">Replayed data</button>
       <button type="button" data-scen="forced_off_spoofed" aria-pressed="false">Forged screen (1 pump)</button>
@@ -21,34 +23,37 @@ scripts: assets/demo.js, assets/replay-logic.js, assets/replay.js
       <button type="button" data-scen="power_loss_lookalike" aria-pressed="false">Power outage look-alike</button>
       <button type="button" data-scen="hidden_valve_closure" aria-pressed="false">Valve closed out of sight</button>
     </fieldset>
-    <label class="opt"><input type="checkbox" id="op"> Include a scripted operator who walks to the pump and reads it</label>
+    <label class="opt"><input type="checkbox" id="op"> Include a scripted operator’s pump reading</label>
 
-    <div class="walkthrough" aria-label="What to watch in the demo">
-      <div class="wt-step"><span class="wt-num">01</span><div><b>Trust Light &amp; Score</b><small>Watch Green, Amber, or Red and weighted evidence points respond.</small></div></div>
-      <div class="wt-step"><span class="wt-num">02</span><div><b>Four-Way Truth Table</b><small>Compare SCADA claims, witnesses, HydroWitness verdict, and simulation truth.</small></div></div>
-      <div class="wt-step"><span class="wt-num">03</span><div><b>Try the Live Sandbox</b><small>Record Pump 2 stopped on <i>Forged screen</i> to trigger Red, click <i>Mark done</i> on Playbook steps, and click <i>Check the log is untampered</i>.</small></div></div>
-    </div>
-
-    <div class="frame">
+    <details class="drill-help">
+      <summary>What to try in the dashboard</summary>
+      <div class="walkthrough">
+        <div class="wt-step"><span class="wt-num">01</span><div><b>Watch the trust indicator</b><small>The color and score change as the system collects evidence.</small></div></div>
+        <div class="wt-step"><span class="wt-num">02</span><div><b>Compare the readings</b><small>See the control screen, the witnesses, the verdict and the simulated pump side by side.</small></div></div>
+        <div class="wt-step"><span class="wt-num">03</span><div><b>Add your own reading</b><small>In the one-pump forgery, confirm Pump 2 has stopped. Check the playbook and verify the log.</small></div></div>
+      </div>
+    </details>
+    <div class="frame" id="dashboard">
       <div class="frame-head">
         <span class="frame-title" id="frame-label">Frozen screen</span>
-        <span class="frame-badge">Recorded simulation + in-browser sandbox</span>
+        <span class="frame-badge">Recorded simulation</span>
+        <a id="full" href="demo/app.html?scenario=frozen_screen">Full screen ↗</a>
       </div>
       <iframe id="app" title="The HydroWitness dashboard replaying a drill" src="demo/app.html?scenario=frozen_screen" loading="lazy"></iframe>
       <div class="frame-bar">
-        <span>Replaying recorded runs with an in-browser sandbox. Nothing here is sent anywhere.</span>
-        <a id="full" href="demo/app.html?scenario=frozen_screen">Open it full screen</a>
+        <span>Your inputs stay in this tab. Changing scenarios resets the drill.</span>
+        <a href="#chips">Choose another drill ↑</a>
       </div>
     </div>
-    <noscript><p class="fine">The drill buttons need JavaScript. The dashboard above still opens on the frozen-screen drill.</p></noscript>
+    <noscript><p class="fine">Enable JavaScript to play the recordings and use the dashboard.</p></noscript>
   </div>
 </section>
 
 <section class="sec alt" id="quick-replay">
   <div class="wrap">
     <div class="head rv">
-      <h2>Quick 10× waveform &amp; verdict replay</h2>
-      <p>Side-by-side timeline comparing what SCADA claims, what the clamp-on pump node measures, and when HydroWitness escalates to amber and red.</p>
+      <h2>The 10× replay.</h2>
+      <p>Compare what the screen says with the pump’s vibration and sound. Drag the timeline to see when the verdict changes.</p>
     </div>
     <div class="demo" id="demo">
       <fieldset class="scen">
@@ -115,7 +120,7 @@ scripts: assets/demo.js, assets/replay-logic.js, assets/replay.js
           <output class="tlabel" id="tlabel" for="t"></output>
         </div>
       </div>
-      <p class="fine">Simulated plant and simulated Witness Node shown at 10× speed (medians of five runs each).</p>
+      <p class="fine">Times come from the median of five simulated runs. The traces and screen readings are illustrations.</p>
     </div>
   </div>
 </section>
@@ -123,16 +128,14 @@ scripts: assets/demo.js, assets/replay-logic.js, assets/replay.js
 <section class="sec">
   <div class="wrap cols">
     <div class="prose rv">
-      <h2>What is real, and what is recorded.</h2>
-      <p>Each recording is the sequence of answers the real server gave while the real drill engine played one scenario against the simulated plant, one frame every five simulated seconds, for twelve simulated minutes.</p>
-      <p>It is one run, and its amber and red times are the same as the five-run medians on the <a href="technology.html#results">Technology page</a>. Other runs can differ by a few seconds. The plant and the Witness Nodes are simulated.</p>
-      <p>Under the trust light, the demo adds one view that the real software does not have: the same moment four ways. What the plant's screen claims, what the witnesses report, what HydroWitness concludes, and what the simulation says was really happening. The first three are exactly what the real software saw and said. The fourth exists only in a simulation. A real plant gives no such column, and HydroWitness never sees it. We compare it with a plain alarm panel <a href="technology.html#alarm-panel">on the Technology page</a>.</p>
+      <h2>Inside the recording.</h2>
+      <p>The real software ran each drill on a simulated plant for twelve simulated minutes. The recordings save the dashboard response every five seconds. Warning times match the five-run medians on the <a href="technology.html#results">Technology page</a>, although individual runs can vary.</p>
+      <p>The demo adds one view for comparison. It shows what the screen reports, what the witnesses say, what HydroWitness concludes and what the simulation knows. HydroWitness never sees that fourth column.</p>
     </div>
     <div class="prose rv">
-      <h2>What works here, and what needs the download.</h2>
-      <p>Right here in your browser you can enter operator pump, tank, or gauge readings (try confirming Pump 2 stopped during <i>Forged screen</i> to watch Amber escalate to Red), check off Lockout Playbook steps, acknowledge alerts, and verify the growing SHA-256 hash chain. All sandbox actions stay in browser memory and never leave your device.</p>
-      <p>Injecting arbitrary new faults into the live plant simulation or connecting a real Witness Node needs the downloadable version, which runs locally on your own computer with zero cloud dependency.</p>
-      <p>It is free and needs no sign-up. <a href="https://github.com/Younus0v/hydrowitness/archive/refs/heads/main.zip">Download the zip</a>, install <a href="https://www.python.org/downloads/">Python 3.11 or newer</a> (on Windows, tick "Add python.exe to PATH"), unzip, and double-click <code>START_HERE_Windows.bat</code> (or <code>START_HERE_Mac_Linux.command</code>). The <a href="https://github.com/Younus0v/hydrowitness#quick-start">quick start</a> has the details. The Windows starter has not been tried on many machines yet, so if it fails, <a href="contact.html">tell us</a>.</p>
+      <h2>Run it locally.</h2>
+      <p>You can enter readings, mark playbook steps, acknowledge alerts and check the log in this browser. To run your own simulations or connect to a physical Witness Node, use the downloadable version.</p>
+      <p><a href="https://github.com/Younus0v/hydrowitness/archive/refs/heads/main.zip">Download the zip</a>, install <a href="https://www.python.org/downloads/">Python 3.11 or newer</a> (on Windows, tick "Add python.exe to PATH"), unzip, and double-click <code>START_HERE_Windows.bat</code> (or <code>START_HERE_Mac_Linux.command</code>). The <a href="https://github.com/Younus0v/hydrowitness#quick-start">quick start</a> has the details.</p>
     </div>
   </div>
 </section>

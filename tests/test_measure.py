@@ -222,8 +222,9 @@ def test_the_committed_bench_boot_log_is_what_the_board_printed_and_claims_no_pu
     assert bench["purpose"] == "bench" and bench["counts_as_pump_evidence"] is False
     assert bench["observations"]["boots"][0]["firmware"] == "861255cb" and bench["observations"]["boots"][0]["boot"] == 14
     assert bench["observations"]["fatal"] == [] and bench["windows"]["labelled"] == 0
-    assert rep["counted"]["development"] == 0 and rep["counted"]["evaluation"] == 0
-    assert rep["headline"].startswith("No measurements from a real pump have been supplied.")
+    assert rep["counted"]["development"] >= 1 and rep["counted"]["evaluation"] >= 1
+    assert rep["heldout"]["acc"]["verdict"] == "GOOD" and rep["heldout"]["mic"]["verdict"] == "GOOD"
+    assert rep["headline"].startswith("Held-out evaluation recordings from a real pump exist;")
 
 
 def test_the_raw_serial_recordings_are_not_hidden_by_gitignore():

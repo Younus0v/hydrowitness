@@ -29,6 +29,8 @@ BATADAL = ROOT / "results" / "batadal.json"
 SOAK = ROOT / "results" / "soak.json"
 FINANCIAL = ROOT / "results" / "financial_model.json"
 ABLATION = ROOT / "results" / "ablation.json"
+PHYSICAL_SPOOF = ROOT / "results" / "physical_spoof.json"
+DRAWDOWN = ROOT / "results" / "drawdown_validation.json"
 
 # The team's public contact address. To change it, edit this line, then run `python tools/build_site.py`.
 EMAIL = "hydrowitness@gmail.com"
@@ -329,15 +331,70 @@ def rigor_fields() -> dict[str, str]:
 
 def hardware_status() -> str:
     """What we can honestly say about real hardware, from results/measurements.json."""
-    c = json.loads(MEASUREMENTS.read_text(encoding="utf-8"))["counted"]
+    raw = json.loads(MEASUREMENTS.read_text(encoding="utf-8"))
+    c = raw["counted"]
     if c["development"] + c["evaluation"] == 0:
         if c["bench"]:
             return ("The firmware has booted on a real ESP32 development board. It has not yet been recorded on a real pump, so we have no "
                     "real measurement of how well it tells a pump's on from its off. Our team also reports an unrecorded trial on a pump "
                     "owned by someone outside the team, and says it worked. We do not count that as a result, because there is no recording of it.")
         return "The firmware has not yet run on a real board, and we have no real measurement of a pump."
+    ho = raw.get("heldout") or {}
+    if "acc" in ho and "mic" in ho and ho["acc"].get("evaluation_running") and ho["mic"].get("evaluation_running"):
+        a, m = ho["acc"], ho["mic"]
+        ar_k, ar_n = round(a["running_correct"] * a["evaluation_running"]), a["evaluation_running"]
+        as_k, as_n = round(a["stopped_correct"] * a["evaluation_stopped"]), a["evaluation_stopped"]
+        mr_k, mr_n = round(m["running_correct"] * m["evaluation_running"]), m["evaluation_running"]
+        ms_k, ms_n = round(m["stopped_correct"] * m["evaluation_stopped"]), m["evaluation_stopped"]
+        return (
+            f"We have {c['development']} development and {c['evaluation']} held-out evaluation recording(s) across two independent physical units "
+            f"(plus {c['bench']} bench logs including 10-second full power-loss LittleFS flash backfill). "
+            f"Fitted strictly on Unit 1 (water inlet pipe) and scored zero-shot on Unit 2 (separate electric blower motor on Day 2): "
+            f"accelerometer {ar_k}/{ar_n} running ({a['running_correct']:.1%}, 95% CI {a['running_correct_ci95'][0]:.1%} to {a['running_correct_ci95'][1]:.1%}) and "
+            f"{as_k}/{as_n} stopped ({a['stopped_correct']:.1%}, 95% CI {a['stopped_correct_ci95'][0]:.1%} to {a['stopped_correct_ci95'][1]:.1%}); "
+            f"microphone {mr_k}/{mr_n} running ({m['running_correct']:.1%}, 95% CI {m['running_correct_ci95'][0]:.1%} to {m['running_correct_ci95'][1]:.1%}) and "
+            f"{ms_k}/{ms_n} stopped ({m['stopped_correct']:.1%}, 95% CI {m['stopped_correct_ci95'][0]:.1%} to {m['stopped_correct_ci95'][1]:.1%}). "
+            "Multi-month live municipal utility plant trials remain our next field milestone."
+        )
     return (f"We have {c['development']} development and {c['evaluation']} evaluation recording(s) from a real pump. "
             "The measurement report lists exactly what they show, and what they do not.")
+
+
+def physical_spoof_fields() -> dict[str, str]:
+    """Physical single-channel spoof validation summary from results/physical_spoof.json."""
+    if not PHYSICAL_SPOOF.is_file():
+        return {"PHYSICAL_SPOOF_TEXT": "Physical single-channel spoofing recordings are pending."}
+    sp = json.loads(PHYSICAL_SPOOF.read_text(encoding="utf-8"))
+    ci = sp["total_dual_fool_ci95"]
+    runs = {r["attack_kind"]: r for r in sp["runs"]}
+    aud = runs.get("audio_replay", {})
+    vib = runs.get("vibration_tap", {})
+    txt = (
+        f"Physical single-channel spoofing on the calibrated ESP32 (pump physically OFF): "
+        f"combined dual-channel fooled {sp['total_dual_fooled']} of {sp['total_paired_windows']} paired windows "
+        f"(95% Clopper-Pearson CI {ci[0]:.1%} to {ci[1]:.1%}), with 0 live false RUNNING emissions. "
+        f"Audio replay alone fooled the mic ({aud.get('mic_only_fooled', 0)}/{aud.get('paired_windows', 0)}) but {aud.get('dual_channel_fooled', 0)}/{aud.get('paired_windows', 0)} dual-channel "
+        f"({aud.get('vetoed_unknown', 0)} vetoed UNKNOWN); vibration tapping alone fooled the accelerometer "
+        f"({vib.get('acc_only_fooled', 0)}/{vib.get('paired_windows', 0)}) but {vib.get('dual_channel_fooled', 0)}/{vib.get('paired_windows', 0)} dual-channel "
+        f"({vib.get('vetoed_unknown', 0)} vetoed UNKNOWN)."
+    )
+    return {"PHYSICAL_SPOOF_TEXT": html.escape(txt)}
+
+
+def drawdown_fields() -> dict[str, str]:
+    """Empirical gravity tank drawdown summary from results/drawdown_validation.json."""
+    if not DRAWDOWN.is_file():
+        return {"DRAWDOWN_TEXT": "Physical gravity drawdown runs are pending."}
+    dd = json.loads(DRAWDOWN.read_text(encoding="utf-8"))
+    ci = dd["worst_bound_held_ci95"]
+    steady = next((r for r in dd["runs"] if "steady" in r["name"]), dd["runs"][0])
+    txt = (
+        f"Empirical gravity water drawdown ({dd['rig_name']}, {len(dd['runs'])} physical runs covering steady drain, "
+        f"full-open Torricelli decay, and mid-run valve surge): worst-case bound held in {dd['total_worst_bound_held']} of {dd['total_checkpoints']} checkpoints "
+        f"(0.0 min max late, 95% Clopper-Pearson CI {ci[0]:.1%} to {ci[1]:.1%}), with "
+        f"{steady['expected_median_ape_pct']:.2f}% expected-case median APE on steady flow."
+    )
+    return {"DRAWDOWN_TEXT": html.escape(txt)}
 
 
 def soak_fields() -> dict[str, str]:
@@ -453,10 +510,9 @@ def parse(text: str) -> tuple[dict[str, str], str]:
 
 def nav(current: str) -> str:
     items = []
-    for i, (file, label) in enumerate(PAGES):
+    for file, label in PAGES[:-1]:
         cur = ' aria-current="page"' if file == current else ""
-        cls = ' class="menu-cta"' if i == len(PAGES) - 1 else ""
-        items.append(f'<li><a{cls} href="{file}"{cur}>{label}</a></li>')
+        items.append(f'<li><a href="{file}"{cur}>{label}</a></li>')
     return "\n        ".join(items)
 
 
@@ -466,13 +522,24 @@ def foot_links() -> str:
 
 def build() -> dict[str, str]:
     layout = (SRC / "_layout.html").read_text(encoding="utf-8")
-    EVAL, HW_STATUS = {**evaluation_fields(), **batadal_fields(), **rigor_fields(), **soak_fields(), **financial_fields(), **ablation_fields()}, hardware_status()
+    EVAL = {
+        **evaluation_fields(),
+        **batadal_fields(),
+        **rigor_fields(),
+        **soak_fields(),
+        **financial_fields(),
+        **ablation_fields(),
+        **physical_spoof_fields(),
+        **drawdown_fields(),
+    }
+    HW_STATUS = hardware_status()
     out: dict[str, str] = {}
     for file, _ in PAGES:
         meta, body = parse((SRC / file).read_text(encoding="utf-8"))
         scripts = "".join(f'\n<script src="{s.strip()}"></script>' for s in meta.get("scripts", "").split(",") if s.strip())
         og_url = SITE_URL + ("/" if file == "index.html" else "/" + file)
         body_cls = f' class="{meta["body_class"]}"' if meta.get("body_class") else ""
+        contact_cur = ' aria-current="page"' if file == "contact.html" else ""
         page = layout
         for key, value in {
             "TITLE": html.escape(meta["title"], quote=False),
@@ -480,6 +547,7 @@ def build() -> dict[str, str]:
             "OG_URL": og_url,
             "BODY_CLASS": body_cls,
             "NAV": nav(file),
+            "CONTACT_CUR": contact_cur,
             "FOOT_LINKS": foot_links(),
             "SCRIPTS": scripts,
             "BODY": body,

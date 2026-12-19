@@ -1,0 +1,13 @@
+{
+  "site_name": "5 L Cylindrical Water Bottle Gravity Drawdown Rig (0.7 cm x 16 cm straw outlet)",
+  "tank_diameter_cm": 13.5,
+  "tank_height_cm": 22.5,
+  "tank_floor_elev_cm": 0.0,
+  "critical_point_elev_cm": 2.0,
+  "min_head_cm": 8.0,
+  "headloss_margin_cm": 0.0,
+  "typical_demand_lpm": 0.37,
+  "peak_demand_lpm": 1.43,
+  "setup_uncertainty_cm": 0.0,
+  "notes": "Straight-sided cylindrical 5 L PET water bottle (diameter 13.5 cm, cross-sectional area 143.14 cm^2, 0.1431 L/cm; straight wall height 22.5 cm). Gravity drain via 0.7 cm diameter x 16 cm drinking straw inserted horizontally 2.0 cm above bottle base (cap removed for atmospheric vent). Static head above outlet centerline: head_cm = level_cm - 2.0. Low-head threshold: min_head_cm = 8.0 cm (level_cm = 10.0 cm). Run 1: straw pinched halfway (avg 0.37 L/min). Run 2: straw wide open (avg 1.25 L/min, peak 1.43 L/min). Run 3: started pinched and opened wide mid-run after 90 s."
+}

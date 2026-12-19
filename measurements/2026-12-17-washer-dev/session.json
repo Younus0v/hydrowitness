@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "id": "2026-12-17-washer-dev",
+ "purpose": "bench",
+ "date": "2026-12-17",
+ "operator": "hardware builder (local bench)",
+ "board": "ESP32 DevKit V1 (ESP32-D0WD-V3, CH340, COM5)",
+ "accelerometer": "Genuine MPU-6050 (GY-521, WHO_AM_I 0x68, I2C 100 kHz, powered from VIN 5V LDO)",
+ "microphone": "SPH0645LM4H I2S (GY-SPH0645, 3V3, LEFT slot)",
+ "buzzer": "Active piezo buzzer via 2N2222A NPN transistor (GPIO27)",
+ "pump": "Samsung EcoBubble Digital Inverter 9 kg front-load washing machine (Rinse+Spin cycle: water fill, drum motor, and drain pump)",
+ "mounting": "MPU6050 detached on 4-wire leash, taped flat onto upper-left rigid plastic top rim of washing machine with electrical tape; breadboard and SPH0645LM4H mic resting on folded dry towel on top of machine ~12 cm away",
+ "source": "recorded with training/measure.py",
+ "notes": "Initial mounting trial on plastic top rim during Rinse+Spin; water inflow paused mid-run, so sensor was relocated to the inlet pipe fitting for the clean development session 2026-12-17-washer-pipe-dev."
+}

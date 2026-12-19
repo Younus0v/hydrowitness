@@ -1,0 +1,8 @@
+host_time,kind,text
+2026-12-17T19:14:24,capture_start,
+2026-12-17T19:14:29,command,dump on
+2026-12-17T19:14:52,label,S
+2026-12-17T19:14:52,command,status
+2026-12-17T19:15:36,command,status
+2026-12-17T19:16:25,command,status
+2026-12-17T19:16:53,capture_stop,588 lines

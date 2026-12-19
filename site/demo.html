@@ -4,63 +4,64 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Demo · HydroWitness</title>
-<meta name="description" content="The real HydroWitness dashboard, running in your browser. Pick an attack drill and watch the trust light, the clock and the evidence log respond.">
+<meta name="description" content="The real HydroWitness dashboard, running in your browser. Choose a replay drill and watch the trust light, the clock and the evidence log respond.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HydroWitness">
 <meta property="og:title" content="Demo · HydroWitness">
-<meta property="og:description" content="The real HydroWitness dashboard, running in your browser. Pick an attack drill and watch the trust light, the clock and the evidence log respond.">
+<meta property="og:description" content="The real HydroWitness dashboard, running in your browser. Choose a replay drill and watch the trust light, the clock and the evidence log respond.">
 <meta property="og:url" content="https://hydrowitness.vercel.app/demo.html">
-<meta property="og:image" content="https://hydrowitness.vercel.app/assets/img/dash_red.webp">
+<meta property="og:image" content="https://hydrowitness.vercel.app/assets/img/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Demo · HydroWitness">
-<meta name="twitter:description" content="The real HydroWitness dashboard, running in your browser. Pick an attack drill and watch the trust light, the clock and the evidence log respond.">
-<meta name="twitter:image" content="https://hydrowitness.vercel.app/assets/img/dash_red.webp">
-<meta name="theme-color" content="#091422">
-<link rel="icon" href="assets/img/favicon-64.png" type="image/png" sizes="64x64">
-<link rel="preload" href="assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/manrope-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/manrope-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="twitter:description" content="The real HydroWitness dashboard, running in your browser. Choose a replay drill and watch the trust light, the clock and the evidence log respond.">
+<meta name="twitter:image" content="https://hydrowitness.vercel.app/assets/img/share.jpg">
+<meta name="twitter:image:alt" content="HydroWitness Witness Node concept above a ripple of water">
+<meta property="og:image:alt" content="HydroWitness Witness Node concept above a ripple of water">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="theme-color" content="#f4f8fd">
+<link rel="icon" href="assets/img/wave.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Static Head Labs","url":"https://hydrowitness.vercel.app","sameAs":["https://github.com/Younus0v/hydrowitness","https://www.instagram.com/hydrowitness/"]}</script>
 <script>document.documentElement.className += " js";(function(){function quiet(e){var t=e.viewTransition;if(!t)return;["ready","finished","updateCallbackDone"].forEach(function(k){if(t[k]&&t[k].catch)t[k].catch(function(){})})}addEventListener("pagereveal",function(e){if(e.viewTransition)document.documentElement.classList.add("vt");quiet(e)});addEventListener("pageswap",quiet)})();</script>
 </head>
-<body>
+<body class="demo-page">
 <a class="skip" href="#main">Skip to the content</a>
-
-<header class="nav">
-  <div class="wrap">
-    <!-- LOGO: assets/img/logo-mark.png is the square mark shown here and assets/img/logo-full.webp is the full logo shown in the
-         footer. To change the logo, replace those two files (and favicon-64.png). -->
-    <a class="brand" href="index.html" aria-label="HydroWitness, home"><img src="assets/img/logo-mark.png" alt="" width="36" height="36"><span>HydroWitness</span></a>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
-    <nav aria-label="Main">
-      <ul class="menu" id="menu">
+<header class="nav" aria-label="HydroWitness website">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html" aria-label="HydroWitness home"><svg class="waves" aria-hidden="true" viewBox="0 0 42 36" width="40" height="34" fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"><path d="M3 9C16-5 25 21 39 7M3 19C16 5 25 31 39 17M3 29C16 15 25 41 39 27"/></svg>HydroWitness</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span class="sr">Menu</span><i></i><i></i></button>
+    <nav aria-label="Main" id="menu">
+      <ul class="menu">
         <li><a href="index.html">Home</a></li>
         <li><a href="how-it-works.html">How it works</a></li>
         <li><a href="technology.html">Technology</a></li>
         <li><a href="demo.html" aria-current="page">Demo</a></li>
         <li><a href="team.html">Team</a></li>
-        <li><a class="menu-cta" href="contact.html">Contact us</a></li>
-        <li><a class="menu-gh" href="https://github.com/Younus0v/hydrowitness" aria-label="View source code on GitHub" title="View source code on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a></li>
-        <li><a class="menu-ig" href="https://www.instagram.com/hydrowitness/" rel="noopener me" aria-label="Follow @hydrowitness on Instagram" title="Follow @hydrowitness on Instagram"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span class="ig-lbl">Instagram</span></a></li>
       </ul>
+      <div class="utilities">
+        <a class="menu-gh" href="https://github.com/Younus0v/hydrowitness" aria-label="View source code on GitHub" title="View source code on GitHub"><svg viewBox="0 0 16 16" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+        <a class="menu-cta" href="contact.html">Get in touch<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15 15 5M5 5h10v10"/></svg></a>
+      </div>
     </nav>
   </div>
 </header>
-
-<main id="main">
+<main id="main" aria-label="Demo · HydroWitness">
 <section class="page-head">
   <div class="wrap seq">
-    <h1>Interactive dashboard sandbox</h1>
-    <p class="lede">This is the actual dashboard served by the software, replaying recorded runs of our real engines on a simulated plant. Pick an attack, press play, record an operator reading, tick playbook steps, and verify the SHA-256 log.</p>
+    <p class="eyebrow">Interactive demo</p>
+    <h1>Run a <em>drill.</em></h1>
+    <p class="lede">Choose a recorded simulation and watch the real dashboard respond. You can enter a sight-glass reading, work through the Lockout Playbook, and verify the SHA-256 log right here in your browser. For a shorter tour, <a href="#quick-replay">try the 10× replay</a>.</p>
   </div>
 </section>
 
 <section class="sec tight">
   <div class="wrap">
     <fieldset class="chips" id="chips">
-      <legend>Pick a drill</legend>
+      <legend>Choose a scenario</legend>
       <button type="button" data-scen="frozen_screen" aria-pressed="true">Frozen screen</button>
       <button type="button" data-scen="replay" aria-pressed="false">Replayed data</button>
       <button type="button" data-scen="forced_off_spoofed" aria-pressed="false">Forged screen (1 pump)</button>
@@ -69,34 +70,37 @@
       <button type="button" data-scen="power_loss_lookalike" aria-pressed="false">Power outage look-alike</button>
       <button type="button" data-scen="hidden_valve_closure" aria-pressed="false">Valve closed out of sight</button>
     </fieldset>
-    <label class="opt"><input type="checkbox" id="op"> Include a scripted operator who walks to the pump and reads it</label>
+    <label class="opt"><input type="checkbox" id="op"> Include a scripted operator’s pump reading</label>
 
-    <div class="walkthrough" aria-label="What to watch in the demo">
-      <div class="wt-step"><span class="wt-num">01</span><div><b>Trust Light &amp; Score</b><small>Watch Green, Amber, or Red and weighted evidence points respond.</small></div></div>
-      <div class="wt-step"><span class="wt-num">02</span><div><b>Four-Way Truth Table</b><small>Compare SCADA claims, witnesses, HydroWitness verdict, and simulation truth.</small></div></div>
-      <div class="wt-step"><span class="wt-num">03</span><div><b>Try the Live Sandbox</b><small>Record Pump 2 stopped on <i>Forged screen</i> to trigger Red, click <i>Mark done</i> on Playbook steps, and click <i>Check the log is untampered</i>.</small></div></div>
-    </div>
-
-    <div class="frame">
+    <details class="drill-help">
+      <summary>What to try in the dashboard</summary>
+      <div class="walkthrough">
+        <div class="wt-step"><span class="wt-num">01</span><div><b>Watch the trust indicator</b><small>The color and score change as the system collects evidence.</small></div></div>
+        <div class="wt-step"><span class="wt-num">02</span><div><b>Compare the readings</b><small>See the control screen, the witnesses, the verdict and the simulated pump side by side.</small></div></div>
+        <div class="wt-step"><span class="wt-num">03</span><div><b>Add your own reading</b><small>In the one-pump forgery, confirm Pump 2 has stopped. Check the playbook and verify the log.</small></div></div>
+      </div>
+    </details>
+    <div class="frame" id="dashboard">
       <div class="frame-head">
         <span class="frame-title" id="frame-label">Frozen screen</span>
-        <span class="frame-badge">Recorded simulation + in-browser sandbox</span>
+        <span class="frame-badge">Recorded simulation</span>
+        <a id="full" href="demo/app.html?scenario=frozen_screen">Full screen ↗</a>
       </div>
       <iframe id="app" title="The HydroWitness dashboard replaying a drill" src="demo/app.html?scenario=frozen_screen" loading="lazy"></iframe>
       <div class="frame-bar">
-        <span>Replaying recorded runs with an in-browser sandbox. Nothing here is sent anywhere.</span>
-        <a id="full" href="demo/app.html?scenario=frozen_screen">Open it full screen</a>
+        <span>Your inputs stay in this tab. Changing scenarios resets the drill.</span>
+        <a href="#chips">Choose another drill ↑</a>
       </div>
     </div>
-    <noscript><p class="fine">The drill buttons need JavaScript. The dashboard above still opens on the frozen-screen drill.</p></noscript>
+    <noscript><p class="fine">Enable JavaScript to play the recordings and use the dashboard.</p></noscript>
   </div>
 </section>
 
 <section class="sec alt" id="quick-replay">
   <div class="wrap">
     <div class="head rv">
-      <h2>Quick 10× waveform &amp; verdict replay</h2>
-      <p>Side-by-side timeline comparing what SCADA claims, what the clamp-on pump node measures, and when HydroWitness escalates to amber and red.</p>
+      <h2>The 10× replay.</h2>
+      <p>Compare what the screen says with the pump’s vibration and sound. Drag the timeline to see when the verdict changes.</p>
     </div>
     <div class="demo" id="demo">
       <fieldset class="scen">
@@ -163,7 +167,7 @@
           <output class="tlabel" id="tlabel" for="t"></output>
         </div>
       </div>
-      <p class="fine">Simulated plant and simulated Witness Node shown at 10× speed (medians of five runs each).</p>
+      <p class="fine">Times come from the median of five simulated runs. The traces and screen readings are illustrations.</p>
     </div>
   </div>
 </section>
@@ -171,72 +175,62 @@
 <section class="sec">
   <div class="wrap cols">
     <div class="prose rv">
-      <h2>What is real, and what is recorded.</h2>
-      <p>Each recording is the sequence of answers the real server gave while the real drill engine played one scenario against the simulated plant, one frame every five simulated seconds, for twelve simulated minutes.</p>
-      <p>It is one run, and its amber and red times are the same as the five-run medians on the <a href="technology.html#results">Technology page</a>. Other runs can differ by a few seconds. The plant and the Witness Nodes are simulated.</p>
-      <p>Under the trust light, the demo adds one view that the real software does not have: the same moment four ways. What the plant's screen claims, what the witnesses report, what HydroWitness concludes, and what the simulation says was really happening. The first three are exactly what the real software saw and said. The fourth exists only in a simulation. A real plant gives no such column, and HydroWitness never sees it. We compare it with a plain alarm panel <a href="technology.html#alarm-panel">on the Technology page</a>.</p>
+      <h2>Inside the recording.</h2>
+      <p>The real software ran each drill on a simulated plant for twelve simulated minutes. The recordings save the dashboard response every five seconds. Warning times match the five-run medians on the <a href="technology.html#results">Technology page</a>, although individual runs can vary.</p>
+      <p>The demo adds one view for comparison. It shows what the screen reports, what the witnesses say, what HydroWitness concludes and what the simulation knows. HydroWitness never sees that fourth column.</p>
     </div>
     <div class="prose rv">
-      <h2>What works here, and what needs the download.</h2>
-      <p>Right here in your browser you can enter operator pump, tank, or gauge readings (try confirming Pump 2 stopped during <i>Forged screen</i> to watch Amber escalate to Red), check off Lockout Playbook steps, acknowledge alerts, and verify the growing SHA-256 hash chain. All sandbox actions stay in browser memory and never leave your device.</p>
-      <p>Injecting arbitrary new faults into the live plant simulation or connecting a real Witness Node needs the downloadable version, which runs locally on your own computer with zero cloud dependency.</p>
-      <p>It is free and needs no sign-up. <a href="https://github.com/Younus0v/hydrowitness/archive/refs/heads/main.zip">Download the zip</a>, install <a href="https://www.python.org/downloads/">Python 3.11 or newer</a> (on Windows, tick "Add python.exe to PATH"), unzip, and double-click <code>START_HERE_Windows.bat</code> (or <code>START_HERE_Mac_Linux.command</code>). The <a href="https://github.com/Younus0v/hydrowitness#quick-start">quick start</a> has the details. The Windows starter has not been tried on many machines yet, so if it fails, <a href="contact.html">tell us</a>.</p>
+      <h2>Run it locally.</h2>
+      <p>You can enter readings, mark playbook steps, acknowledge alerts and check the log in this browser. To run your own simulations or connect to a physical Witness Node, use the downloadable version.</p>
+      <p><a href="https://github.com/Younus0v/hydrowitness/archive/refs/heads/main.zip">Download the zip</a>, install <a href="https://www.python.org/downloads/">Python 3.11 or newer</a> (on Windows, tick "Add python.exe to PATH"), unzip, and double-click <code>START_HERE_Windows.bat</code> (or <code>START_HERE_Mac_Linux.command</code>). The <a href="https://github.com/Younus0v/hydrowitness#quick-start">quick start</a> has the details.</p>
     </div>
   </div>
 </section>
 </main>
-
 <footer class="foot">
   <div class="wrap">
-    <div>
-      <img class="logo-full" src="assets/img/logo-full.webp" width="620" height="685" alt="HydroWitness">
-      <p>When the screen lies, the pipes still tell the truth.</p>
-      <p>By Static Head Labs.</p>
-    </div>
-    <div>
-      <p><b>HydroWitness is a student prototype.</b> It is not a certified safety system and does not replace your operating procedures. It only reads data: it never sends a command to a plant.</p>
-      <div class="cols2">
-        <div>
-          <h3>Pages</h3>
-          <ul>
+    <div class="foot-top">
+      <div>
+        <a class="brand" href="index.html"><svg class="waves" aria-hidden="true" viewBox="0 0 42 36" width="40" height="34" fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"><path d="M3 9C16-5 25 21 39 7M3 19C16 5 25 31 39 17M3 29C16 15 25 41 39 27"/></svg>HydroWitness</a>
+        <p>A student project by Static Head Labs.</p>
+        <p>HydroWitness is an advisory prototype. It never sends commands to a plant. Follow your utility’s operating procedures.</p>
+      </div>
+      <div>
+        <h2>Explore</h2>
+        <ul>
         <li><a href="index.html">Home</a></li>
         <li><a href="how-it-works.html">How it works</a></li>
         <li><a href="technology.html">Technology</a></li>
         <li><a href="demo.html">Demo</a></li>
         <li><a href="team.html">Team</a></li>
         <li><a href="contact.html">Contact us</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3>Open source and evidence</h3>
-          <ul>
-            <li><a href="https://github.com/Younus0v/hydrowitness">Code on GitHub (Apache 2.0)</a></li>
-            <li><a href="https://github.com/Younus0v/hydrowitness/archive/refs/heads/main.zip">Download the software (zip)</a></li>
-            <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/LIMITATIONS.md">What we have not shown</a></li>
-            <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/VALIDATION_MATRIX.md">Claim-by-claim evidence</a></li>
-            <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/results/evaluation.md">Evaluation results</a></li>
-            <li><a href="https://www.instagram.com/hydrowitness/" rel="noopener me">Instagram (@hydrowitness)</a></li>
-          </ul>
-        </div>
+        </ul>
       </div>
-      <div class="cols2">
-        <div>
-          <h3>Sources</h3>
-          <ul>
-            <li><a href="https://waterworld.com/water-utility-management/article/14302077/aliquippa-pennsylvania-suffers-cyberattack-on-booster-station-plc">WaterWorld: Aliquippa, Pennsylvania suffers cyberattack on booster station PLC</a></li>
-            <li><a href="https://govtech.com/security/overflowing-water-tank-linked-to-russian-cyber-attack">GovTech: Overflowing water tank linked to Russian cyber attack</a></li>
-            <li><a href="https://www.securityweek.com/colorado-water-utilities-hit-by-cyberattacks-targeting-ot-systems/">SecurityWeek: Colorado water utilities hit by cyberattacks targeting OT systems</a></li>
-            <li><a href="https://nextgov.com/cybersecurity/2024/05/more-70-surveyed-water-systems-failed-meet-epa-cyber-standards/396727">Nextgov: More than 70% of surveyed water systems failed to meet EPA cyber standards</a></li>
-            <li><a href="https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply">WaterWorld: Hacker Altered Chemicals in Oldsmar, Florida, Water Supply (a chemical-dosing attack, outside our scope)</a></li>
-          </ul>
-        </div>
+      <div>
+        <h2>Research</h2>
+        <ul>
+          <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/VALIDATION_MATRIX.md">Validation matrix</a></li>
+          <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/results/evaluation.md">Evaluation results</a></li>
+          <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/results/measurements.md">Physical measurements</a></li>
+          <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/LIMITATIONS.md">Known limitations</a></li>
+          <li><a href="index.html#incidents">Incident sources</a></li>
+        </ul>
       </div>
-      <p class="foot-meta">Type: Manrope and IBM Plex Mono, under the SIL Open Font License. This site sets no cookies and loads nothing from other sites.</p>
+      <div>
+        <h2>Project</h2>
+        <ul>
+          <li><a href="https://github.com/Younus0v/hydrowitness">GitHub ↗</a></li>
+          <li><a href="https://github.com/Younus0v/hydrowitness/archive/refs/heads/main.zip">Download ZIP ↓</a></li>
+          <li><a class="menu-ig" href="https://www.instagram.com/hydrowitness/" rel="noopener me" aria-label="Follow @hydrowitness on Instagram" title="Follow @hydrowitness on Instagram"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span class="ig-lbl">Instagram</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-end">
       <p class="foot-cat">2026–2027 Conrad Challenge · Cyber-Technology &amp; Security Category</p>
+      <a href="#main">Back to top ↑</a>
     </div>
   </div>
 </footer>
-
 <script src="assets/vendor/lenis.min.js"></script>
 <script src="assets/site.js"></script>
 <script src="assets/demo.js"></script>

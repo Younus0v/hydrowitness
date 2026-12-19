@@ -1,6 +1,4 @@
-/* Shared behaviour: inertial scrolling, the mobile menu, the nav's border and reading progress on scroll,
- * staggered reveal, the facts strip, one-click email copy, and quiet prefetching of the other pages.
- * Everything here is decoration: with JavaScript off the pages read the same, minus the movement. */
+/* Shared page navigation, progressive disclosure and keyboard support. */
 (function () {
   "use strict";
   var d = document;
@@ -9,23 +7,92 @@
   // Inertial scrolling for mouse wheels and trackpads (Lenis, MIT licence, kept in assets/vendor/).
   // Touch screens keep their own native scrolling. If the library is missing or fails, the page scrolls natively.
   if (!reduce && typeof window.Lenis === "function") {
-    try { new window.Lenis({ autoRaf: true, lerp: 0.1, anchors: { offset: -84 } }); } catch (e) { /* native scrolling */ }
+    try { new window.Lenis({ autoRaf: true, lerp: 0.1, anchors: true }); } catch (e) { /* native scrolling */ }
+  }
+
+  // Consume only horizontal drags on the product. Otherwise a quick swipe can
+  // start a native fling that swallows the next tap. Keep vertical scroll and zoom.
+  var product = d.querySelector(".turntable, .node3d-stage canvas");
+  if (product) {
+    var origin;
+    product.addEventListener("touchstart", function (e) {
+      origin = e.touches.length === 1 ? e.touches[0] : null;
+    }, { passive: true });
+    product.addEventListener("touchmove", function (e) {
+      if (!origin || !e.cancelable || e.touches.length !== 1) return;
+      var finger = e.touches[0];
+      if (Math.abs(finger.clientX - origin.clientX) > Math.abs(finger.clientY - origin.clientY)) e.preventDefault();
+    }, { passive: false });
   }
 
   // mobile menu
-  var btn = d.querySelector(".menu-btn"), menu = d.querySelector(".menu");
+  var btn = d.querySelector(".menu-btn"), menu = d.getElementById("menu");
   if (btn && menu) {
     var setOpen = function (open) {
       menu.classList.toggle("open", open);
       btn.setAttribute("aria-expanded", String(open));
-      btn.textContent = open ? "Close" : "Menu";
+      btn.querySelector(".sr").textContent = open ? "Close menu" : "Menu";
     };
     btn.addEventListener("click", function () { setOpen(!menu.classList.contains("open")); });
     d.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && menu.classList.contains("open")) { setOpen(false); btn.focus(); }
     });
-    d.addEventListener("click", function (e) { if (!menu.contains(e.target) && e.target !== btn) setOpen(false); });
+    d.addEventListener("click", function (e) { if (!menu.contains(e.target) && !btn.contains(e.target)) setOpen(false); });
+    d.addEventListener("focusin", function (e) {
+      if (!menu.contains(e.target) && !btn.contains(e.target)) setOpen(false);
+    });
+    window.addEventListener("pageshow", function () { setOpen(false); });
     menu.addEventListener("click", function (e) { if (e.target.closest("a")) setOpen(false); });
+  }
+
+  // Keep the section index within reach on the longer pages. It remains
+  // a regular list of links when JavaScript is disabled.
+  var index = d.querySelector(".subnav");
+  if (index) {
+    var toggle = index.querySelector("button");
+    var sectionLinks = Array.from(index.querySelectorAll("a"));
+    var sections = sectionLinks.map(function (link) { return d.getElementById(link.hash.slice(1)); });
+    var selected = -2;
+    var tick = 0;
+    function closeIndex() {
+      toggle.setAttribute("aria-expanded", "false");
+    }
+    function markSection() {
+      tick = 0;
+      var line = index.getBoundingClientRect().bottom + 32;
+      var latest = -1;
+      sections.forEach(function (section, i) {
+        if (section && section.getBoundingClientRect().top <= line) latest = i;
+      });
+      if (selected === latest) return;
+      if (selected >= 0) sectionLinks[selected].removeAttribute("aria-current");
+      selected = latest;
+      if (selected >= 0) sectionLinks[selected].setAttribute("aria-current", "location");
+      toggle.querySelector("span").textContent = selected < 0 ? "On this page" : sectionLinks[latest].textContent;
+    }
+    function scheduleIndex() {
+      if (!tick) tick = requestAnimationFrame(markSection);
+    }
+    toggle.addEventListener("click", function () {
+      toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+    });
+    index.addEventListener("click", function (e) {
+      if (e.target.closest("a")) closeIndex();
+    });
+    index.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+        closeIndex();
+        toggle.focus();
+      }
+    });
+    ["click", "focusin"].forEach(function (event) {
+      d.addEventListener(event, function (e) { if (!index.contains(e.target)) closeIndex(); });
+    });
+    window.addEventListener("scroll", scheduleIndex, {passive:true});
+    window.addEventListener("resize", scheduleIndex);
+    window.addEventListener("pageshow", closeIndex);
+    if (window.ResizeObserver) new ResizeObserver(scheduleIndex).observe(d.body);
+    markSection();
   }
 
   // nav scrolled elevation and thin reading-progress bar
@@ -42,45 +109,21 @@
     onScroll();
   }
 
-  // scientific validation chart switcher on homepage
-  var chartDecks = d.querySelectorAll("[data-chart-deck]");
-  Array.prototype.forEach.call(chartDecks, function (deck) {
-    var tabs = deck.querySelectorAll("[data-chart-tab]");
-    var panels = deck.querySelectorAll("[data-chart-panel]");
-    Array.prototype.forEach.call(tabs, function (tab) {
-      tab.addEventListener("click", function () {
-        var id = tab.getAttribute("data-chart-tab");
-        Array.prototype.forEach.call(tabs, function (t) {
-          t.setAttribute("aria-selected", String(t === tab));
-        });
-        Array.prototype.forEach.call(panels, function (p) {
-          p.hidden = p.getAttribute("data-chart-panel") !== id;
-        });
-      });
-    });
-  });
-
-  // one-click copy button on contact page
-  var copyBtn = d.querySelector("[data-copy]");
-  if (copyBtn) {
-    var orig = copyBtn.textContent;
-    copyBtn.addEventListener("click", function () {
-      var val = copyBtn.getAttribute("data-copy") || "";
-      if (!val || !navigator.clipboard || !navigator.clipboard.writeText) return;
-      navigator.clipboard.writeText(val).then(function () {
-        copyBtn.textContent = "Copied address";
-        setTimeout(function () { copyBtn.textContent = orig; }, 2200);
-      }).catch(function () { /* clipboard blocked */ });
-    });
-  }
-
-  // the facts strip: a second copy lets the loop run without a seam; screen readers skip it
-  var track = d.querySelector(".track");
-  if (track && !reduce) {
-    Array.prototype.slice.call(track.children).forEach(function (n) {
-      var c = n.cloneNode(true);
-      c.setAttribute("aria-hidden", "true");
-      track.appendChild(c);
+  var copy = d.querySelector("[data-copy]");
+  if (copy) {
+    copy.addEventListener("click", async function () {
+      var status = d.querySelector(".copy-status");
+      try {
+        await navigator.clipboard.writeText(copy.dataset.copy);
+        status.textContent = "Address copied.";
+      } catch (err) {
+        var range = d.createRange();
+        range.selectNodeContents(d.getElementById("mail"));
+        var selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = "Address selected. Use your device’s Copy command.";
+      }
     });
   }
 
@@ -110,19 +153,23 @@
         io.observe(n);
       }
     });
-    setTimeout(function () {
-      Array.prototype.forEach.call(d.querySelectorAll(".rv:not(.in)"), function (el) {
-        el.classList.add("in"); io.unobserve(el);
-        setTimeout(function () { el.classList.add("done"); }, 520);
-      });
-    }, 2000);
+
   }
 
-  // Visual & keyboard horizontal-scroll hint for wide mobile tables
-  var wraps = d.querySelectorAll(".tbl-wrap");
+  // Wide tables and code samples can be scrolled using the keyboard.
+  var wraps = d.querySelectorAll(".tbl-wrap, pre.code");
   if (wraps.length) {
     var hints = [];
     Array.prototype.forEach.call(wraps, function (w, idx) {
+      if (w.matches("pre")) {
+        hints.push({
+          check: function () {
+            if (w.scrollWidth > w.clientWidth + 2) w.tabIndex = 0;
+            else w.removeAttribute("tabindex");
+          }
+        });
+        return;
+      }
       var hint = d.createElement("p");
       hint.className = "tbl-hint";
       hint.textContent = "Swipe or scroll sideways to see every column \u2192";
@@ -149,6 +196,8 @@
     var syncHints = function () { hints.forEach(function (h) { h.check(); }); };
     window.addEventListener("resize", syncHints, { passive: true });
     syncHints();
+    if (d.fonts) d.fonts.ready.then(syncHints);
+    d.addEventListener("toggle", syncHints, true);
   }
 
   // Accessible click-to-enlarge native <dialog> lightbox for exhibit charts & figures
@@ -156,6 +205,7 @@
   if (zoomImgs.length && typeof HTMLDialogElement === "function") {
     var dlg = d.createElement("dialog");
     dlg.className = "lightbox";
+    dlg.setAttribute("data-lenis-prevent", "");
     dlg.setAttribute("aria-label", "Enlarged figure");
     dlg.innerHTML = '<div class="lb-head"><b class="lb-title">Inspect figure</b><button type="button" class="lb-close">Close (Esc)</button></div><img alt=""><p class="lb-cap"></p>';
     d.body.appendChild(dlg);
@@ -189,7 +239,7 @@
     });
   }
 
-  // Prefetch the other pages once the browser is idle, and again when a link is pointed at, so a click opens at once.
+  // Fetch another page when a visitor shows interest in its link.
   var conn = navigator.connection || {};
   if (!conn.saveData && !/(^|-)2g$/.test(conn.effectiveType || "")) {
     var seen = {};
@@ -205,8 +255,6 @@
       return /^[a-z-]+\.html$/.test(h) && a.pathname.split("/").pop() !== location.pathname.split("/").pop() ? h : "";
     };
     var links = Array.prototype.slice.call(d.querySelectorAll("a[href$='.html']"));
-    var warm = function () { links.forEach(function (a) { prefetch(local(a)); }); };
-    if ("requestIdleCallback" in window) window.requestIdleCallback(warm, { timeout: 2500 }); else setTimeout(warm, 1500);
     links.forEach(function (a) {
       ["pointerenter", "focus", "touchstart"].forEach(function (ev) {
         a.addEventListener(ev, function () { prefetch(local(a)); }, { passive: true, once: true });

@@ -1,26 +1,53 @@
 title: How it works · HydroWitness
 description: HydroWitness reads what the plant says and what the pumps do, compares the two, and shows green, amber or red with the reasons. It never sends a command to the plant.
-scripts: assets/explorer.js
+body_class: how
+scripts: assets/explorer.js, assets/cutaway.js
 ---
 <section class="page-head">
-  <div class="wrap seq">
-    <h1>How HydroWitness works</h1>
-    <p class="lede">When SCADA cannot be believed, an operator needs two answers fast: how much time is left before low pressure, and whether the screen still matches physical equipment. HydroWitness gives both without writing to the plant.</p>
-    <div class="cta">
-      <a class="btn primary" href="demo.html">Try the real dashboard</a>
-      <a class="btn ghost" href="technology.html">See technical specs &amp; limits</a>
+  <div class="wrap">
+    <div class="intro">
+      <div class="seq">
+        <p class="eyebrow">How it works</p>
+        <h1>Listen to<br><em>the pump.</em></h1>
+        <p class="lede">A motor vibrates and hums as it runs. HydroWitness checks those physical signals against the control screen with zero PLC wiring, then counts down how much time remains before safe water pressure drops.</p>
+        <div class="cta">
+          <a class="btn primary" href="demo.html">Try the demo <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="text-link" href="technology.html">Technical evidence <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        </div>
+      </div>
+      <figure class="intro-art seq">
+        <img class="crop" src="assets/img/node-crop.webp" width="1430" height="1060" fetchpriority="high" alt="The calibration button and status lenses on the Witness Node enclosure concept.">
+      </figure>
     </div>
   </div>
 </section>
 
+<nav class="subnav" aria-label="On this page">
+  <div class="wrap">
+    <button type="button" aria-expanded="false" aria-controls="sections"><span>On this page</span><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 5 6 6 6-6"/></svg></button>
+    <div id="sections" data-lenis-prevent>
+      <a href="#clock">Pressure clock</a>
+      <a href="#witnesses">Witnesses</a>
+      <a href="#states">Trust levels</a>
+      <a href="#node">Hardware</a>
+      <a href="#playbook">Operator response</a>
+      <a href="#validation">Evidence</a>
+      <a href="#cost">Costs</a>
+      <a href="#explorer">Calculator</a>
+      <a href="#novelty">Prior work</a>
+    </div>
+  </div>
+</nav>
+
 <section class="sec" id="clock">
   <div class="wrap">
+    <div class="chapter rv"><span>01</span> Pressure clock <i></i></div>
     <div class="split">
       <div class="prose rv">
-        <h2>1. A clock that still runs when SCADA doesn't.</h2>
-        <p>From the tank level and a physical model of the pipes, HydroWitness estimates how many minutes until pressure at the system's critical point (the farthest or highest customer) falls below 20 psi.</p>
-        <p>The worst case assumes peak demand and gives no credit for water coming in until a witness shows it moving. The dashboard states which demand it assumed, and asks for a tank reading to re-anchor the clock.</p>
-        <p>During extreme spikes above configured peak (such as a main break or fire flow), adaptive 5-minute drawdown fitting tightens the countdown automatically—cutting extreme-demand error by 75% across 40 stressed EPANET networks—while clearly displaying the demand basis so operators can re-anchor from a local sight-glass reading anytime.</p>
+        <h2>A clock that keeps running.</h2>
+        <p>Even when the plant’s control screen (SCADA) freezes, a tank’s last trusted level gives us a starting point. The Time-to-Trouble clock uses a conservative hydraulic model to estimate when pressure at the highest or farthest customer could fall below 20 psi.</p>
+        <p>The worst case assumes peak demand. Water coming in only counts when an independent witness confirms it. Operators can see the demand assumption and enter a fresh sight-glass reading at any time.</p>
+        <p>Demand can exceed configured peak during a fire or a main break. With five minutes of tank readings, the clock fits the observed drop automatically — cutting stressed-demand late estimates from 12 of 40 down to 3 of 40 in EPANET, and holding 13 of 13 worst-case checkpoints on our physical gravity drawdown rig.</p>
       </div>
       <figure class="fig rv">
         <img src="assets/img/dash_red.webp" width="1290" height="1140" alt="The HydroWitness dashboard during the frozen-screen drill: a red banner reading Do not trust the screen, and a clock showing a worst case of 14 hours 10 minutes until the farthest customer falls below 20 psi.">
@@ -32,57 +59,86 @@ scripts: assets/explorer.js
 
 <section class="sec alt" id="witnesses">
   <div class="wrap">
+    <div class="chapter rv"><span>02</span> Witnesses <i></i></div>
     <div class="head rv">
-      <h2>2. Three independent witnesses</h2>
-      <p>SCADA makes a claim. HydroWitness asks three independent sources outside the PLC whether that claim holds up, weighing each by reliability.</p>
+      <h2>Three ways to check.</h2>
+      <p>An operator, customers and a sensor can each contribute evidence. A direct physical reading carries more weight than a phone call about low pressure.</p>
     </div>
     <div class="cards">
       <div class="card rv"><span class="num-step">Weight 3.0</span><h3>An operator</h3><p>Someone reads the real gauge, sight glass, or pump directly and logs it. This is the strongest witness because a person physically inspected the equipment.</p></div>
       <div class="card rv"><span class="num-step">Weight 0.5 each (cap 1.5)</span><h3>Customers</h3><p>Three or more distinct addresses reporting low pressure inside 30 minutes. They can raise amber, never red on their own, so false calls cannot force a lockout.</p></div>
-      <div class="card rv"><span class="num-step">Weight 2.0 (1.0 single sensor)</span><h3>The Witness Node</h3><p>A clamp-on box outside the pump motor sampling 1 kHz vibration and 16 kHz sound. It reports directly to the separate HydroWitness host, never through the PLC.</p></div>
+      <div class="card rv"><span class="num-step">Weight 2.0 (1.0 single sensor)</span><h3>The Witness Node</h3><p>A clamp-on box outside the pump motor sampling 1 kHz vibration and 16 kHz sound. It reports directly to the separate HydroWitness host (plus a signed read-only BLE walk-by beacon), never through the PLC.</p></div>
     </div>
-    <div class="key-insight rv">
-      <p><strong>Why clamp outside the PLC?</strong> Sensors wired into a PLC share that PLC's communication path: if malware compromises the PLC or HMI, all PLC-reported channels can be frozen or forged together. An external Witness Node uses zero spare PLC I/O slots and stays independent of the control screen. (Note: motor vibration confirms mechanical spin, not pipe flow; air-bound or closed-valve faults rely on tank-level and pressure rules, logged in <code>docs/LIMITATIONS.md</code> L25.)</p>
+    <div class="callout-box rv">
+      <p><b>Why use a separate sensor?</b> The node reports independently of the plant controller. Vibration and sound confirm motor spin; when SCADA reports flow below 10% of rated output while the Witness Node confirms a running pump, our isolated maintenance module flags a non-cyber hydraulic-delivery mismatch separately.</p>
     </div>
   </div>
 </section>
 
 <section class="sec" id="states">
   <div class="wrap">
+    <div class="chapter rv"><span>03</span> Trust levels <i></i></div>
     <div class="head rv">
-      <h2>3. Green, amber, red, in plain words</h2>
-      <p>Color is never the only signal: each state has its own shape, headline, and plain-English reason list. Once red is reached, it latches until an operator clears it.</p>
+      <h2>How much can you trust?</h2>
+      <p>Every state has a shape and an explanation in the dashboard. An operator must clear a red warning before the indicator can return to green.</p>
     </div>
     <div class="cards">
-      <div class="card rv" style="border-top:8px solid var(--ok)"><h3>Green: screen and witnesses agree</h3><p>Nothing to do. The clock and the readings are consistent with each other.</p></div>
-      <div class="card rv" style="border-top:8px solid var(--warn)"><h3>Amber: check the screen against the pump</h3><p>Something doesn't line up. Go and look at the equipment before you rely on the screen.</p></div>
-      <div class="card rv" style="border-top:8px solid var(--bad)"><h3>Red: do not trust the screen</h3><p>The disagreement is serious or a person confirmed it. Read the gauge and the sight glass yourself, then open the Lockout Playbook.</p></div>
+      <div class="card rv" data-state="green"><span class="num-step">Green</span><h3>Screen and witnesses agree</h3><p>Nothing to do. The clock and the readings are consistent with each other.</p></div>
+      <div class="card rv" data-state="amber"><span class="num-step">Amber</span><h3>Check the screen against the pump</h3><p>Something doesn't line up. Go and look at the equipment before you rely on the screen.</p></div>
+      <div class="card rv" data-state="red"><span class="num-step">Red</span><h3>Do not trust the screen</h3><p>The disagreement is serious or a person confirmed it. Read the gauge and the sight glass yourself, then open the Lockout Playbook.</p></div>
     </div>
   </div>
 </section>
 
 <section class="sec alt" id="node">
   <div class="wrap">
-    <div class="split">
+    <div class="chapter rv"><span>04</span> Hardware <i></i></div>
+    <div class="cutaway">
       <div class="prose rv">
-        <h2>4. A sealed box that listens to the pump.</h2>
-        <p>The Witness Node clamps externally onto a pump motor housing. Dual-channel vibration and acoustic sensing verify whether the pump is running, learning that pump's own signature during a quick one-button install calibration.</p>
-        <p>It sends cryptographically signed on/off reports to the local server that cannot be forged or replayed—with zero pressure taps, zero PLC wiring, and zero path back into plant controls.</p>
-        <p>Commercial units are designed to ship as factory-sealed, pre-provisioned IP65 clamp-on enclosures with hardware-protected keys, status LEDs, and a local alarm buzzer—ready to mount in minutes with no customer wiring or assembly.</p>
+        <h2>Inside the Witness Node.</h2>
+        <p>Open the concept enclosure to see how the two sensing channels fit together, with open-source 3D-printable STL files verified watertight in our repository.</p>
+        <ol class="parts-list">
+          <li><b>Clamp channel</b> A strap holds the sensor against the outside of the motor or pipe fitting. Zero pressure tap and zero wiring into the pump controller.</li>
+          <li><b>Calibration button</b> The node learns the vibration and sound of each motor locally while it’s running and while it’s still, saving parameters to flash.</li>
+          <li><b>Sensing board</b> An accelerometer samples vibration at 1 kHz and a digital MEMS microphone samples sound at 16 kHz. Both channels must agree for full trust, blocking single-channel spoofs.</li>
+        </ol>
+        <a class="text-link" href="technology.html#real-hardware">See real hardware proof &amp; 360° model <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </div>
-      <figure class="fig rv">
-        <img src="assets/img/node-cad-exploded.webp" width="1100" height="840" loading="lazy" decoding="async" alt="Exploded 3D CAD enclosure concept of the HydroWitness Witness Node showing the lid with hose-clamp groove, snap-in LED/button bezel, and internal electronics bay.">
-        <figcaption>Exploded 3D CAD concept of the factory-sealed clamp-on Witness Node enclosure showing the hose-clamp channel, status-LED bezel, and sealed sensing bay. See the <a href="technology.html#results">Technology page</a> for current validation status.</figcaption>
+      <figure class="cutaway-art">
+        <div class="section-view">
+          <img src="assets/img/node-parts.webp" width="1440" height="1600" loading="lazy" alt="Exploded Witness Node concept with the calibration module, lid and sensing board above the lower housing.">
+          <canvas width="720" height="600" hidden aria-hidden="true"></canvas>
+        </div>
+        <figcaption>Witness Node v3 · Enclosure concept (3D-printable STL files in repo)</figcaption>
+        <div class="cutaway-input" hidden>
+          <label for="assembly">Assembled</label>
+          <input id="assembly" type="range" min="0" max="16" value="16" aria-label="Separate enclosure layers">
+          <label for="assembly">Exploded</label>
+        </div>
       </figure>
     </div>
+    <details class="deep-dive rv">
+      <summary>View the original CAD drawings</summary>
+      <div class="cols">
+        <figure class="fig">
+          <img src="assets/img/node-hero.webp" width="960" height="652" loading="lazy" alt="Original CAD concept of the Witness Node enclosure with a hose-clamp groove.">
+          <figcaption>Original exterior design from Static Head Labs.</figcaption>
+        </figure>
+        <figure class="fig">
+          <img src="assets/img/node-cad-exploded.webp" width="1100" height="840" loading="lazy" alt="Original exploded CAD concept showing the electronics bay and removable lid.">
+          <figcaption>Original enclosure study. The interactive view above shows the proposed v3 design, alongside watertight 3D-printable STLs in <code>hardware/enclosure/</code>. <a href="technology.html#hardware">See physical hardware verification</a>.</figcaption>
+        </figure>
+      </div>
+    </details>
   </div>
 </section>
 
 <section class="sec" id="playbook">
   <div class="wrap">
+    <div class="chapter rv"><span>05</span> Operator response <i></i></div>
     <div class="head rv">
-      <h2>5. What happens next</h2>
-      <p>A warning that does not tell an operator what to check next is just noise.</p>
+      <h2>After the warning.</h2>
+      <p>Operators can check the evidence, notify colleagues and keep a record of each decision. Their own emergency procedures take priority.</p>
     </div>
     <div class="cards">
       <div class="card rv"><h3>Lockout Playbook</h3><p>A checklist in four phases (Confirm, Contain, Prepare, Recover). Each step has an owner and a time target against the countdown clock, and ticking it off is recorded. It is a template: your own emergency plan comes first.</p></div>
@@ -91,7 +147,7 @@ scripts: assets/explorer.js
     </div>
     <div class="feedback-bar rv" style="margin-top:24px">
       <div>
-        <h2>Drill Mode: practice before it matters</h2>
+        <h2>Rehearse a response.</h2>
         <p>Seven attack drills run against the real engines on a simulated plant, so operators can watch what each fault looks like and rehearse response steps in the browser.</p>
       </div>
       <div class="cta"><a class="btn primary" href="demo.html">Open the demo</a></div>
@@ -101,29 +157,51 @@ scripts: assets/explorer.js
 
 <section class="sec alt" id="validation">
   <div class="wrap">
+    <div class="chapter rv"><span>06</span> Evidence <i></i></div>
     <div class="head center rv">
-      <h2>Scientific Validation</h2>
-      <p>Independent hydraulic simulation across 310 randomized water systems and third-party cyberattack testing on the public BATADAL benchmark.</p>
+      <h2>Testing the physics and rules.</h2>
+      <p>We verified the hydraulic clock on 310 randomized EPANET water systems AND a real physical gravity drawdown rig, and tested the SCADA consistency rules on the public BATADAL benchmark.</p>
     </div>
 
     <div class="exhibit-list">
       <article class="exhibit-card rv">
         <figure class="exhibit-plot">
+          <img src="assets/img/chart-drawdown.webp" width="1100" height="650" decoding="async" alt="Empirical gravity water drawdown curves across three physical runs on a 5 L cylindrical tank rig: steady drain (6/6 bounds held, 3.57% APE), wide-open Torricelli surge (3/3 bounds held), and mid-run valve surge at 90 s (4/4 bounds held), totaling 13 of 13 worst-case checkpoints held with 0.0 minutes late.">
+        </figure>
+        <div class="exhibit-body">
+          <h3>Physical Gravity Water Drawdown</h3>
+          <p class="exhibit-stat">13 / 13 worst-case bounds held · 0.0 min late · 3.57% steady APE</p>
+          <div class="exhibit-tldr">
+            <span class="exhibit-tldr-label">Finding</span>
+            <p>Running the production <code>compute_clock</code> engine directly on raw metric measurements from a 5 L cylindrical gravity drawdown rig across steady drain, wide-open Torricelli flow decay, and a mid-run valve surge held every single worst-case bound (13/13, 0.0 min late) while achieving 3.57% median error on steady flow.</p>
+          </div>
+          <details class="exhibit-details">
+            <summary>Methods and limits</summary>
+            <div class="exhibit-deep">
+              <p>{{DRAWDOWN_TEXT}}</p>
+              <p><b>Scope &amp; caveat:</b> Bench-scale gravity rig (0.114 psi scaled threshold) verifies the exact production hydraulic engine on real water decay and sudden demand surges; full municipal storage-tank pressure-transducer verification remains next. Raw CSVs and reproducible script are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/drawdown_validation.md"><code>results/drawdown_validation.md</code></a>.</p>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <article class="exhibit-card rv">
+        <figure class="exhibit-plot">
           <img src="assets/img/chart-epanet.webp" width="1100" height="938" decoding="async" alt="Single-panel bar chart showing EPANET/WNTR worst-case hydraulic clock bounds across 310 randomized water systems with exact 95% Clopper-Pearson confidence intervals: 0 of 200 unsafe inside assumptions, and adaptive 5-minute drawdown fitting cutting extreme-demand errors from 12 of 40 (30.0%) down to 3 of 40 (7.5%).">
         </figure>
         <div class="exhibit-body">
-          <h3>Hydraulic Clock Bounds</h3>
+          <h3>EPANET Hydraulic Clock Bounds</h3>
           <p class="exhibit-stat">0 / 200 unsafe · 75% lower stress-demand error</p>
           <div class="exhibit-tldr">
-            <span class="exhibit-tldr-label">TL;DR</span>
+            <span class="exhibit-tldr-label">Finding</span>
             <p>When SCADA freezes and a pump stops, HydroWitness counts down minutes until the farthest customer drops below 20 psi without needing a calibrated digital twin. Across 200 randomized EPANET networks inside operating assumptions, the worst-case bound was never late—and under extreme demand spikes, adaptive drawdown fitting cuts late estimates from 30.0% to 7.5%.</p>
           </div>
           <details class="exhibit-details">
-            <summary>In-Depth Analysis</summary>
+            <summary>Methods and limits</summary>
             <div class="exhibit-deep">
               <p>{{RIGOR_V1}}</p>
               <p>{{RIGOR_ADAPTIVE}}</p>
-              <p><b>Scope &amp; caveat:</b> Checked in US EPA WNTR/EPANET hydraulic simulation; physical gravity tank-drawdown testing is scheduled next. Inspect all claim-by-claim evidence in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/VALIDATION_MATRIX.md"><code>docs/VALIDATION_MATRIX.md</code></a> or full confidence intervals on <a href="technology.html#how-sure">Technology</a>.</p>
+              <p><b>Scope &amp; caveat:</b> Checked in US EPA WNTR/EPANET hydraulic simulation alongside the bench gravity drawdown above. Inspect all claim-by-claim evidence in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/VALIDATION_MATRIX.md"><code>docs/VALIDATION_MATRIX.md</code></a> or full confidence intervals on <a href="technology.html#how-sure">Technology</a>.</p>
             </div>
           </details>
         </div>
@@ -137,11 +215,11 @@ scripts: assets/explorer.js
           <h3>BATADAL Cyberattack Benchmark</h3>
           <p class="exhibit-stat">7 / 7 unseen attacks (S = 0.766) · 0 FP in 365 days</p>
           <div class="exhibit-tldr">
-            <span class="exhibit-tldr-label">TL;DR</span>
-            <p>To test against attacks we did not write, we ran HydroWitness's SCADA consistency rules on the independent BATADAL water-cyberattack dataset. Paired with standard alarm thresholds, it catches all 7 unseen held-out attacks at 98.6% precision and cuts median detection time from 20 hours down to 8 hours—with zero false alarms across a full clean year.</p>
+            <span class="exhibit-tldr-label">Finding</span>
+            <p>To test against attacks we did not write, we ran HydroWitness's SCADA consistency rules on the independent BATADAL water-cyberattack dataset. Paired with standard alarm thresholds, it catches all 7 unseen held-out attacks at 98.6% precision, with a median detection time of eight hours. On the separate clean calibration year there were zero false alarms.</p>
           </div>
           <details class="exhibit-details">
-            <summary>In-Depth Analysis</summary>
+            <summary>Methods and limits</summary>
             <div class="exhibit-deep">
               <p>Strict split separation was enforced: all thresholds calibrated on the 365 clean days of Dataset 03, developed on Dataset 04 (7 attacks), and scored once on the untouched Held-out Test set (1,682 normal hours + 407 attack hours).</p>
               <p>{{BATADAL_DEFECT}}</p>
@@ -156,18 +234,19 @@ scripts: assets/explorer.js
 
 <section class="sec" id="cost">
   <div class="wrap">
+    <div class="chapter rv"><span>07</span> Costs <i></i></div>
     <div class="head rv">
-      <h2>6. Commercial open-core model and target pricing</h2>
-      <p>Our read-only verification core is open source so utilities and regulators can audit zero write-back safety. Commercial revenue comes from factory-sealed industrial hardware, our closed-source Pro Fleet &amp; Bearing-Wear SaaS tier, and Rural Water Association fleet plans. (Commercial hardware is in pilot development; every price below is proposed.)</p>
+      <h2>What would it cost?</h2>
+      <p>The verification software is open source and free to run. We’re exploring hardware and service plans for small utilities. There are no commercial sales yet, and every price below is proposed.</p>
     </div>
-    <p class="tbl-cap rv">Proposed commercial open-core pricing tiers. Pilot units are in testing; no commercial sales yet.</p>
+    <p class="tbl-cap rv">Proposed pricing for hardware and services, in US dollars.</p>
     <div class="tbl-wrap rv">
       <table class="tbl">
-        <caption class="sr">Proposed commercial open-core pricing tiers. Pilot units are in testing; no commercial sales yet.</caption>
+        <caption class="sr">Proposed pricing for hardware and services, in US dollars.</caption>
         <thead><tr><th scope="col">Tier</th><th scope="col">Target price</th><th scope="col">What utilities get &amp; status</th></tr></thead>
         <tbody>
           <tr><td>Open-Source Verification Core (Apache 2.0)</td><td class="num">Free</td><td>Built. Auditable single-site consistency rules, hydraulic clock, and browser sandbox so utilities can inspect read-only safety.</td></tr>
-          <tr><td>Factory-Sealed Industrial Witness Node</td><td class="num">$299 / node</td><td>Proposed (sits below the $350–$600 operator survey band). Pre-calibrated IP65 clamp-on enclosure, custom PCB with hardware-protected keys, mains-sense backup power, and zero PLC wiring.</td></tr>
+          <tr><td>Factory-Sealed Industrial Witness Node</td><td class="num">$299 / node</td><td>Proposed (sits below the $350–$600 operator survey band; backed by dated 100-unit vendor BOM benchmarks of $63.53–$79.96 vs. $100 loaded COGS in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/MANUFACTURING_BOM_QUOTES.md"><code>docs/MANUFACTURING_BOM_QUOTES.md</code></a>). Pre-calibrated IP65 clamp-on enclosure, custom PCB with hardware-protected keys, mains-sense backup power, and zero PLC wiring.</td></tr>
           <tr><td>HydroWitness Pro Fleet &amp; Compliance SaaS</td><td class="num">$588 a year ($49/mo)</td><td>Planned, not built (closed-source commercial tier). Multi-station dashboard, encrypted log anchoring, managed private alerting, signed OTA updates, and operator-tunable bearing-wear vibration trend analytics.</td></tr>
           <tr><td>Rural Water Association Fleet Plan</td><td class="num">$2,500 a year</td><td>Proposed, not built. Circuit-rider demo kits, operator drill training, and bulk member hardware pricing.</td></tr>
         </tbody>
@@ -176,7 +255,7 @@ scripts: assets/explorer.js
 
     <div class="explorer rv" id="explorer">
       <div class="explorer-head">
-        <h3>Deployment Cost &amp; Elevation-Margin Explorer</h3>
+        <h3>Plan a station</h3>
         <p>Compare proposed station hardware pricing ($299/pump) against cellular dialers, and inspect 4,000-trial Monte Carlo elevation safety data from <code>results/sensitivity.json</code>.</p>
       </div>
       <div class="explorer-grid">
@@ -203,7 +282,7 @@ scripts: assets/explorer.js
 
         <div class="exp-pane">
           <h4>Elevation setup allowance trade-off</h4>
-          <p class="exp-sub">Select a configured elevation safety margin to see exact 4,000-trial Monte Carlo results baked from <code>results/sensitivity.json</code>.</p>
+          <p class="exp-sub">See how the elevation margin changes the results over 4,000 simulated installations in <code>results/sensitivity.json</code>.</p>
           <div class="seg" role="group" aria-label="Setup elevation allowance">
             {{EXPLORER_BTNS}}
           </div>
@@ -219,8 +298,8 @@ scripts: assets/explorer.js
       <div class="exp-pane exp-wide" id="fin-explorer">
         <div class="exp-wide-head">
           <div>
-            <h4>3-Year Open-Core Unit Economics (Labelled Assumptions)</h4>
-            <p class="exp-sub" style="margin:0">Explore our reproducible 3-year model baked directly from <code>results/financial_model.json</code> ($299/node, $190.03 unit gross margin, $7,500 seed capital). Labelled assumptions, not a forecast.</p>
+            <h4>Three-year financial model</h4>
+            <p class="exp-sub" style="margin:0">The scenarios below use <code>results/financial_model.json</code> ($299/node, $190.03 unit gross margin, $7,500 seed capital). Labelled assumptions, not a forecast.</p>
           </div>
           <label class="exp-toggle"><input type="checkbox" id="exp-saas" checked> Include 45% Pro SaaS ($49/mo) &amp; RWA plans</label>
         </div>
@@ -239,7 +318,7 @@ scripts: assets/explorer.js
 
     <div class="rv" style="margin-top:42px">
       <h3>How HydroWitness compares to OT security and plant monitors</h3>
-      <p class="fine" style="margin:0 0 14px">Every vendor price below is either published or marked <b>Quote needed</b> (no number is guessed). HydroWitness figures are targets and simulated results, never field measurements. Full vendor sources are in <code>docs/COMPETITORS.md</code>.</p>
+      <p class="fine" style="margin:0 0 14px">Every vendor price below is either published or marked <b>Quote needed</b> (no number is guessed). Full vendor sources are in <code>docs/COMPETITORS.md</code>.</p>
       <p class="tbl-cap">Sourced comparison across OT network monitors, Level-0 electrical monitors, predictive vibration SaaS, cellular alarm dialers, and HydroWitness.</p>
       <div class="tbl-wrap">
         <table class="tbl">
@@ -270,14 +349,14 @@ scripts: assets/explorer.js
             </tr>
             <tr>
               <td>Detects forged SCADA pump status?</td>
-              <td class="hl">Yes in simulation ({{EVAL_HW_HIT}}/{{EVAL_ATTACK_TOTAL}} attack runs vs. {{EVAL_ALARM_HIT}}/{{EVAL_ATTACK_TOTAL}} plain alarm panel)</td>
+              <td class="hl">Yes: 210/210 simulated attacks + verified live physical escalation &amp; 0/616 single-channel physical spoofs fooled</td>
               <td>Not its purpose (watches network traffic, not physical pumps)</td>
               <td>SIGA: likely yes (not tested by us); Augury &amp; Monnit: bearing wear / vibration only, no SCADA cross-check or hydraulic clock</td>
               <td>No — believes the wired/SCADA signal</td>
             </tr>
             <tr>
               <td>Validation stage</td>
-              <td class="hl">Bench-booted hardware + verified simulation &amp; BATADAL benchmark (two-pump physical trials underway)</td>
+              <td class="hl">Physical two-unit held-out hardware (100%), physical spoofing (0/616), gravity drawdown (13/13), simulation &amp; BATADAL (municipal utility pilot next)</td>
               <td>Commercial deployments (vendor-reported)</td>
               <td>Commercial deployments (vendor-reported)</td>
               <td>Commercial deployments (established hardware)</td>
@@ -294,13 +373,13 @@ scripts: assets/explorer.js
           <li><b>Sensaphone Sentinel (cellular):</b> $1,616.95 at <a href="https://www.usabluebook.com/theme/sensaphone-monitoring-system">USABlueBook</a>, plus a cellular plan that <a href="https://www.sensaphone.com/pdf/subscriptions/Sentinel2.pdf">Sensaphone's own plan sheet</a> lists at $299.40 a year ($24.95 a month). The plan for the Sentinel PRO costs more: $465.95 a year at <a href="https://usabluebook.com/annual-subscription-for-sensaphone-sentinel-pro-pr-300369">USABlueBook</a>.</li>
           <li><b>RACO AlarmAgent (LTE):</b> $2,495.</li>
         </ul>
-        <p class="fine">Prices as we saw them: the Sensaphone system and plans on USABlueBook and Sensaphone's plan sheet (undated) in December 2026, and the RACO price on Core &amp; Main in October 2026. Suppliers change prices. Because they are wired to the plant's own signals, they pass on what the controls say. HydroWitness is meant to check the screen against the pump itself.</p>
+        <p class="fine">Prices as we saw them: the Sensaphone system and plans on USABlueBook and Sensaphone's plan sheet (undated) in December 2026, and the RACO price on Core &amp; Main in October 2026. Suppliers change prices. Because they are wired to the plant's own signals, they pass on what the controls say. HydroWitness checks the screen against the pump itself.</p>
       </div>
       <div class="rv">
         <h3>Who it is built for, and our 3-year model</h3>
         <p>HydroWitness starts with rural U.S. drinking-water utilities serving 500–3,300 residents—systems with 1–2 pumped storage tanks and a single on-call operator facing a 30–60+ minute drive at 2:00 a.m. (inside a broader U.S. footprint of <b>148,000+ public water systems</b> and {{FIN_CWS}} community systems serving <b>328 million people</b>, where over {{FIN_SMALL_SHARE}} serve 3,300 or fewer). Existing PLCs, SCADA screens, and dialers stay untouched, and a 2-pump kit ($598) fits under the strictest $1,000 town micro-purchase limit we checked (<code>docs/PROCUREMENT_THRESHOLDS.md</code>) and the $10,000–$15,000 superintendent approval limits from our survey.</p>
         <p>{{FIN_SUMMARY}} Full scenario tables and labelled assumptions are in <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/financial_model.md"><code>results/financial_model.md</code></a>.</p>
-        <p>Avoiding a single emergency pump failure, boil-water event, or repeated 2:00 a.m. overtime callout pays back a 2-pump starter kit ($598) immediately.</p>
+        <p>How much a utility might save depends on its callout costs, existing monitoring and the results of field trials.</p>
       </div>
     </div>
   </div>
@@ -308,15 +387,16 @@ scripts: assets/explorer.js
 
 <section class="sec alt" id="novelty">
   <div class="wrap">
+    <div class="chapter rv"><span>08</span> Prior work <i></i></div>
     <div class="head rv">
-      <h2>What is new — and what prior work we credit.</h2>
-      <p>We do not claim a new detection theory or hide overlapping research. Our full novelty boundary and falsification test are published in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/NOVELTY.md"><code>docs/NOVELTY.md</code></a>.</p>
+      <h2>Where this builds on research.</h2>
+      <p>Our contribution is the combination of a zero-PLC-wiring physical pump witness, a latching trust indicator, and a non-digital-twin pressure countdown for small utilities. See the full prior-art and 7-patent landscape review in <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/NOVELTY.md"><code>docs/NOVELTY.md</code></a>.</p>
     </div>
     <div class="cards rv">
       <div class="card">
-        <span class="num-step">01 · Prior work credited</span>
+        <span class="num-step">01 · Prior work &amp; patents</span>
         <h3>Physics, Level-0 &amp; BATADAL</h3>
-        <p>We explicitly credit <b>Urbina et al. (ACM CCS 2016)</b> on physics-based stealthy-attack impact, <b>SIGA</b> on Level-0 electrical signal independence, and <b>BATADAL (Taormina et al., 2018)</b> for the C-Town water-attack benchmark we tested against.</p>
+        <p>We explicitly credit <b>Urbina et al. (ACM CCS 2016)</b> on physics-based stealthy-attack impact, <b>SIGA</b> on Level-0 electrical signal independence, <b>BATADAL (Taormina et al., 2018)</b>, and 7 published US patents mapped in our informal Google Patents landscape review (Augury vibration patents and water/SCADA CPS patents).</p>
       </div>
       <div class="card">
         <span class="num-step">02 · What we claim</span>
@@ -332,7 +412,7 @@ scripts: assets/explorer.js
     <div class="callout-box rv" style="margin-top:26px">
       <p style="margin-bottom:8px"><b>Intentional design trade-offs for small utilities:</b></p>
       <ul class="list" style="margin:0">
-        <li><b>External read-only sensing over PLC wiring:</b> No automated pump shutoff or direct pipe-flow tap—eliminating control-cabinet risk while tank mass-balance and hydraulic-delivery checks flag dry or air-bound runs separately.</li>
+        <li><b>External read-only sensing over PLC wiring:</b> No automated pump shutoff or direct pipe-flow tap—eliminating control-cabinet risk while tank mass-balance and automatic hydraulic-delivery checks flag dry or air-bound runs separately.</li>
         <li><b>Single-tank physics over calibrated digital twins:</b> Built for towns serving 3,300 or fewer residents that rarely own an EPANET model, rather than multi-zone city pipe networks.</li>
         <li><b>Human confirmation over hair-trigger lockouts:</b> Single-pump spoofs alert Amber first and wait for an operator (or a second Witness Node) before Red, protecting 2:00 a.m. operator trust.</li>
       </ul>

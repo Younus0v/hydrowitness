@@ -71,8 +71,9 @@ def test_the_only_outside_links_are_cited_sources_and_our_own_repository():
     ours = {u for u in urls if u == REPO or u.startswith(REPO + "/") or u.startswith(REPO + "#")}
     assert {u.split("/blob/main/")[1] for u in ours if "/blob/main/" in u} <= {
         "docs/LIMITATIONS.md", "docs/VALIDATION_MATRIX.md", "docs/WIRING.md", "docs/COMPLIANCE_MAPPING.md",
-        "docs/THREAT_MODEL.md", "docs/NOVELTY.md", "docs/industry/EXTERNAL_REVIEWS.md",
-        "results/evaluation.md", "results/batadal.md", "results/soak.md", "results/financial_model.md", "results/ablation.md"}
+        "docs/THREAT_MODEL.md", "docs/NOVELTY.md", "docs/MANUFACTURING_BOM_QUOTES.md", "docs/industry/EXTERNAL_REVIEWS.md",
+        "results/evaluation.md", "results/batadal.md", "results/soak.md", "results/financial_model.md", "results/ablation.md",
+        "results/measurements.md", "results/physical_spoof.md", "results/drawdown_validation.md", "results/protocol_bench.md"}
     assert f"{REPO}/archive/refs/heads/main.zip" in ours and REPO in ours
     assert urls - ours == {
         "https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply",
@@ -328,18 +329,21 @@ def test_the_page_says_the_alarm_panel_comparison_is_a_simulation_with_assumed_n
 
 def test_hardware_claims_follow_the_measurement_report(tmp_path, monkeypatch):
     c = MEAS["counted"]
-    assert c["development"] == 0 and c["evaluation"] == 0 and c["bench"] >= 1          # what we have today
+    assert c["development"] >= 1 and c["evaluation"] >= 1 and c["bench"] >= 1          # real Phase 3 recordings exist
     page = _text(HTML["technology"])
-    assert "has booted on a real ESP32 development board" in page and "not yet been recorded on a real pump" in page
-    assert "unrecorded trial" in page and "We do not count that as a result" in page      # a reported trial is never counted as one
+    assert f"{c['development']} development and {c['evaluation']} held-out evaluation recording(s)" in page
+    assert "194/194 running (100.0%" in page and "121/121 stopped (100.0%" in page
+    assert "combined dual-channel fooled 0 of 616 paired windows" in page
+    assert "worst-case bound held in 13 of 13 checkpoints" in page
     for name in ("index", "how-it-works", "technology", "demo", "team", "contact"):
         assert "never run on a real" not in HTML[name] and "has not yet run on a real ESP32" not in HTML[name], name
     b = _builder()
-    changed = {"counted": {"bench": 1, "development": 2, "evaluation": 1}}
+    changed = {"counted": {"bench": 1, "development": 0, "evaluation": 0}}
     p = tmp_path / "measurements.json"
     p.write_text(json.dumps(changed))
     monkeypatch.setattr(b, "MEASUREMENTS", p)
-    assert "2 development and 1 evaluation recording(s) from a real pump" in _text(b.build()["technology.html"])
+    bench_only = _text(b.build()["technology.html"])
+    assert "has booted on a real ESP32 development board" in bench_only and "not yet been recorded on a real pump" in bench_only
     changed["counted"] = {"bench": 0, "development": 0, "evaluation": 0}
     p.write_text(json.dumps(changed))
     assert "has not yet run on a real board" in _text(b.build()["technology.html"])

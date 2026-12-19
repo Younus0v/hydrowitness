@@ -1,4 +1,4 @@
-/* The three-pane drill replay on the home page. Needs replay-logic.js (window.HWDemo) and the markup in index.html.
+/* The three-pane drill replay on the demo page. Needs replay-logic.js (window.HWDemo) and the markup in demo.html.
  * Everything drawn is a pure function of one number: seconds since the attack began. */
 (function () {
   "use strict";
@@ -147,12 +147,12 @@
   }
 
   function choose(next, autoplay) {
-    id = next; stop(); cache = {};
+    id = next; t = D.T_MIN; stop(); cache = {};
     root.querySelectorAll("[data-scen]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-scen") === id)); });
     describe(D.SCENARIOS[id]);
     els.vib.setAttribute("points", trace(D.vibration, VIB, D.SCENARIOS[id], D.T_MAX));
     els.snd.setAttribute("points", trace(D.sound, SND, D.SCENARIOS[id], D.T_MAX));
-    t = D.T_MIN; render();
+    render();
     if (autoplay && !reduce) play();
   }
 

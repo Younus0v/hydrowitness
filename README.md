@@ -24,9 +24,9 @@ It never writes to the plant. The read-only verification software core is open s
 | Step | What to inspect | Where to look |
 |---|---|---|
 | **1. Try the live dashboard (30 s)** | Run all 7 simulated attack drills in-browser, enter operator readings, tick Lockout Playbook steps, and verify the SHA-256 log | [hydrowitness.vercel.app/demo.html](https://hydrowitness.vercel.app/demo.html) |
-| **2. Audit reproducible benchmarks (45 s)** | 310 EPANET systems (`0/200` unsafe inside assumptions; `12/40 -> 3/40` adaptive stress), 210 multi-plant attacks (`0/446` false alarms), BATADAL (`7/7` held-out with alarm panel, `S=0.766`), component ablation, 2-h soak | `results/v1_wntr_validation.md`, `results/evaluation.md`, `results/batadal.md`, `results/ablation.md`, `results/soak.md` |
-| **3. Verify security & read-only guarantees (30 s)** | Zero write-back code paths, HMAC-SHA256 node auth, TLS/mTLS, passive RX-only Modbus RTU tap, MITRE ATT&CK for ICS mapping | `docs/THREAT_MODEL.md`, `docs/COMPLIANCE_MAPPING.md`, `SECURITY.md` |
-| **4. Check honest limits & external validation (15 s)** | Claim-by-claim status table, explicit open limitations (`L1–L25`), 3 external written reviews, 6 verified utility/integrator surveys, and 3-year unit economics | `docs/VALIDATION_MATRIX.md`, `docs/LIMITATIONS.md`, `docs/industry/EXTERNAL_REVIEWS.md`, `results/financial_model.md` |
+| **2. Audit reproducible benchmarks (45 s)** | Physical two-unit held-out hardware (`100%` running `194/194`, `100%` stopped `121/121`), physical spoofing (`0/616`), gravity drawdown (`13/13` bounds, `3.57%` steady APE), 310 EPANET systems (`0/200` unsafe), 210 multi-plant attacks (`0/446` FA), BATADAL (`7/7` held-out w/ alarm panel, `S=0.766`), ablation, 2-h soak | `results/measurements.md`, `results/physical_spoof.md`, `results/drawdown_validation.md`, `results/v1_wntr_validation.md`, `results/evaluation.md`, `results/batadal.md`, `results/ablation.md`, `results/soak.md` |
+| **3. Verify security & read-only guarantees (30 s)** | Zero write-back code paths, HMAC-SHA256 node auth, signed BLE walk-by beacon, TLS/mTLS, passive RX-only Modbus RTU & IEEE 1815 DNP3, live-wire protocol bench (`4/4 PASS`), MITRE ATT&CK for ICS mapping | `results/protocol_bench.md`, `docs/THREAT_MODEL.md`, `docs/COMPLIANCE_MAPPING.md`, `SECURITY.md` |
+| **4. Check honest limits, BOM & external validation (15 s)** | Claim-by-claim status table, explicit open limitations (`L1–L25`), 7-patent prior-art landscape, dated 100-unit BOM quotes, watertight 3D STL enclosure, 3 written reviews, 6 verified utility/integrator surveys, and 3-year unit economics | `docs/VALIDATION_MATRIX.md`, `docs/LIMITATIONS.md`, `docs/NOVELTY.md`, `docs/MANUFACTURING_BOM_QUOTES.md`, `hardware/enclosure/`, `docs/industry/EXTERNAL_REVIEWS.md`, `results/financial_model.md` |
 
 ## Quick start (no typing)
 
@@ -44,15 +44,15 @@ are verified in CI (`--no-browser --selftest`) on Windows, macOS and Linux.
 
 | part | status |
 |---|---|
-| server: Time-to-Trouble clock, seven consistency rules, trust engine, node verification, evidence log, playbook, private alerts with a retry queue, API, dashboard with an offline Emergency view | built; 621 automated tests pass, including property-based fuzz tests |
+| server: Time-to-Trouble clock, seven consistency rules, trust engine, node verification, passive Modbus RTU / IEEE 1815 DNP3 / BLE walk-by parsers, automatic hydraulic delivery check, evidence log, playbook, private alerts with retry queue, API, dashboard | built; 632 automated tests pass, including property-based fuzz tests and live-wire protocol/mTLS checks (`results/protocol_bench.md`) |
 | simulated plant, simulated Witness Node, seven attack drills across three plant profiles, false-alarm runs | built; results below |
-| clock against EPANET hydraulics (310 randomized systems) | done; results below |
+| clock against EPANET hydraulics (310 randomized systems) + physical gravity water drawdown rig (3 runs) | done; `results/v1_wntr_validation.md`, `results/drawdown_validation.md` (`13/13` bounds held, `0.0 min` late, `3.57%` steady APE) |
 | exact confidence intervals, component ablation study, setup-error sensitivity analysis, long false-alarm study (400 simulated site-days), and public BATADAL SCADA-only benchmark (14 attacks, 365 clean days) | done; `results/statistics.md`, `results/ablation.md`, `results/sensitivity.md`, `results/long_normal.md`, `results/batadal.md` |
-| Witness Node signal processing, classifier, install calibration, button/LED/buzzer logic, message signing | built in portable C++; run against the Python reference and synthetic pumps on a normal computer |
-| Witness Node Arduino sketch (I2S, I2C, Wi-Fi, flash) | written, compiles for the ESP32 (core 3.3.12), and **has booted on a real ESP32-S board** (bench boot log in `measurements/`). Sensor data, Wi-Fi to the server and a real pump are **not yet verified**; the accelerometer module on that board is a clone (`WHO_AM_I` `0x72` instead of `0x68`) that samples at about 999 Hz with 0 overflows on the 28 Oct firmware; a genuine MPU6050 is the plan for the next build |
-| real pump: does the node tell on from off? | **not measured** (needs the parts: `docs/HARDWARE_STAGE.md`) |
+| Witness Node signal processing, classifier, install calibration, button/LED/buzzer logic, BLE walk-by beacon, message signing | built in portable C++; verified against Python reference, synthetic pumps, and live ESP32 hardware |
+| Witness Node physical hardware (ESP32 DevKit V1, genuine `0x68` MPU-6050 at `1000.1 Hz`, `SPH0645LM4H` I2S mic `+43.5 dB`, LEDs, button, 2N2222A buzzer, LittleFS power-loss backfill) | **verified on live hardware** (`results/measurements.md`): 10 s full power-loss LittleFS flash recovery (`POST /api/node/backfill 200 OK`); 3D-printable watertight STL enclosure in `hardware/enclosure/` |
+| physical two-unit & single-channel spoofing verification | **done (`results/measurements.md`, `results/physical_spoof.md`):** Unit 1 cold-water inlet pipe `dev` PASS (`99%` dual-channel agreement, `0%` contradictions); zero-shot held-out Unit 2 `eval` (Day 2 separate blower motor) **`100.0%` running (`194/194`, 95% CI `98.1%–100%`) & `100.0%` stopped (`121/121`, 95% CI `97.0%–100%`) -> `GOOD` on BOTH ACC & MIC**; physical single-channel spoofing **`0 / 616` dual-channel fooled** (95% CI `0.0%–0.6%`) |
 | in-browser demo (site/demo/): the real dashboard replaying recorded drills, no server | built; regenerate with `python -m hydrowitness.sim.web_recordings`, tested against the saved drill results |
-| real SCADA connection, real systems | not done |
+| live municipal utility SCADA pilot | not done yet (next field milestone; read-only shadow pilot outreach underway) |
 
 ## See it in a browser, no install
 
@@ -67,7 +67,7 @@ To host it, see `site/README.md` (Vercel with Root Directory `site`, or Netlify 
 
 ```
 pip install -r requirements.txt
-python3 -m pytest tests -q -n 4                              # 621 tests (1 more is optional and needs a real ntfy server), about 1 to 3 minutes (needs g++ for the firmware tests)
+python3 -m pytest tests -q -n 4                              # 632 tests (1 more is optional and needs a real ntfy server), about 1 to 3 minutes (needs g++ for the firmware tests)
 python3 tools/verify_all.py                                  # one command: tests, and that the reports and website match the saved results
 HYDROWITNESS_TOKEN=choose-a-long-random-token uvicorn hydrowitness.api:app --port 8000
 ```
@@ -80,7 +80,9 @@ site, see `docs/INTERFACES.md`. Re-run the validations:
 python3 -m hydrowitness.sim.wntr_validation        # V1, about 35 s, writes results/v1_wntr_validation.*
 python3 -m hydrowitness.sim.validation_report      # V2, about 70 s, writes results/v2_drills.*
 python3 -m hydrowitness.sim.evaluation --jobs 2    # HydroWitness against a plain alarm panel, about 3 min, writes results/evaluation.*
-python3 training/measure.py report                 # what real measurements exist (none from a pump yet), writes results/measurements.*
+python3 training/measure.py report                 # physical hardware recordings & held-out score, writes results/measurements.*
+python3 tools/eval_physical_spoof.py --dev measurements/2026-12-17-washer-pipe-dev/serial.log --audio-spoof measurements/2026-12-17-spoof-audio/serial.log --vib-spoof measurements/2026-12-17-spoof-vib/serial.log --out results/physical_spoof
+python3 tools/eval_drawdown.py --meta measurements/drawdown/rig.json --runs measurements/drawdown/run1_steady.csv measurements/drawdown/run2_full_open.csv measurements/drawdown/run3_valve_opened_midrun.csv --out results/drawdown_validation
 python3 tools/long_normal.py --runs 80 --days 5    # long false-alarm study, about 15 min, resumable, writes results/long_normal.*
 python3 tools/make_statistics.py                   # exact confidence intervals for every count, writes results/statistics.*
 python3 tools/sensitivity.py                       # what a wrong setup number does to the countdown, writes results/sensitivity.*

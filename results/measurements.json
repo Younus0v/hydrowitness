@@ -375,13 +375,399 @@
     }
    },
    "counts_as_pump_evidence": false
+  },
+  {
+   "id": "2026-12-17-spoof-audio",
+   "purpose": "bench",
+   "date": "2026-12-17",
+   "board": "ESP32 DevKit V1 (ESP32-D0WD-V3, CH340, COM5)",
+   "pump": "Samsung EcoBubble Digital Inverter 9 kg (physically OFF during audio replay spoof)",
+   "mounting": "MPU6050 taped on cold water inlet pipe (still); phone speaker held next to SPH0645LM4H mic playing recorded washer audio for 60 s",
+   "source": "recorded with training/measure.py",
+   "problems": [],
+   "observations": {
+    "boots": [
+     {
+      "node": "NB",
+      "boot": 87,
+      "firmware": "438f2f43",
+      "mains_hz": 50,
+      "calibration": "calibration found"
+     }
+    ],
+    "warnings": [],
+    "fatal": [],
+    "status_lines": 5,
+    "last_status": {
+     "phase": "1",
+     "state": "U",
+     "conf": "300",
+     "acc": "S",
+     "mic": "R",
+     "verdict_acc": "1",
+     "verdict_mic": "1",
+     "offline": "1",
+     "mains": "1",
+     "acc_rate": "999.6",
+     "acc_overflows": "0",
+     "i2c_errs": "0",
+     "mic_errs": "0",
+     "epochs": "250",
+     "sent": "0",
+     "dropped": "7",
+     "rejected": "0",
+     "heap": "48364",
+     "rssi": "-67",
+     "time": "1",
+     "heap_max": "36852",
+     "heap_min": "38204",
+     "mem8": "10848",
+     "mem8_max": "10228",
+     "mem8_min": "732",
+     "acc_cfg": "0",
+     "acc_who": "0x68",
+     "evbuf_pending": "0",
+     "backfill_sent": "0"
+    }
+   },
+   "windows": {
+    "labelled": 558,
+    "unlabelled": 94,
+    "damaged": 0,
+    "channels": {
+     "acc": {
+      "running_windows": 0,
+      "stopped_windows": 130,
+      "running_runs": 0,
+      "stopped_runs": 1
+     },
+     "mic": {
+      "running_windows": 0,
+      "stopped_windows": 130,
+      "running_runs": 0,
+      "stopped_runs": 1
+     }
+    }
+   },
+   "counts_as_pump_evidence": false
+  },
+  {
+   "id": "2026-12-17-spoof-vib",
+   "purpose": "bench",
+   "date": "2026-12-17",
+   "board": "ESP32 DevKit V1 (ESP32-D0WD-V3, CH340, COM5)",
+   "pump": "Samsung EcoBubble Digital Inverter 9 kg (physically OFF during vibration tap spoof)",
+   "mounting": "MPU6050 taped on cold water inlet pipe; gentle continuous finger tapping/vibration on pipe next to MPU6050 in a quiet room for 60 s",
+   "source": "recorded with training/measure.py",
+   "problems": [],
+   "observations": {
+    "boots": [],
+    "warnings": [],
+    "fatal": [],
+    "status_lines": 5,
+    "last_status": {
+     "phase": "1",
+     "state": "U",
+     "conf": "300",
+     "acc": "R",
+     "mic": "S",
+     "verdict_acc": "1",
+     "verdict_mic": "1",
+     "offline": "1",
+     "mains": "1",
+     "acc_rate": "999.9",
+     "acc_overflows": "0",
+     "i2c_errs": "0",
+     "mic_errs": "0",
+     "epochs": "833",
+     "sent": "0",
+     "dropped": "41",
+     "rejected": "0",
+     "heap": "48288",
+     "rssi": "-65",
+     "time": "1",
+     "heap_max": "36852",
+     "heap_min": "38196",
+     "mem8": "10772",
+     "mem8_max": "10228",
+     "mem8_min": "724",
+     "acc_cfg": "0",
+     "acc_who": "0x68",
+     "evbuf_pending": "5",
+     "backfill_sent": "0"
+    }
+   },
+   "windows": {
+    "labelled": 581,
+    "unlabelled": 0,
+    "damaged": 0,
+    "channels": {
+     "acc": {
+      "running_windows": 0,
+      "stopped_windows": 136,
+      "running_runs": 0,
+      "stopped_runs": 1
+     },
+     "mic": {
+      "running_windows": 0,
+      "stopped_windows": 135,
+      "running_runs": 0,
+      "stopped_runs": 1
+     }
+    }
+   },
+   "counts_as_pump_evidence": false
+  },
+  {
+   "id": "2026-12-17-washer-dev",
+   "purpose": "bench",
+   "date": "2026-12-17",
+   "board": "ESP32 DevKit V1 (ESP32-D0WD-V3, CH340, COM5)",
+   "pump": "Samsung EcoBubble Digital Inverter 9 kg front-load washing machine (Rinse+Spin cycle: water fill, drum motor, and drain pump)",
+   "mounting": "MPU6050 detached on 4-wire leash, taped flat onto upper-left rigid plastic top rim of washing machine with electrical tape; breadboard and SPH0645LM4H mic resting on folded dry towel on top of machine ~12 cm away",
+   "source": "recorded with training/measure.py",
+   "problems": [],
+   "observations": {
+    "boots": [
+     {
+      "node": "NB",
+      "boot": 85,
+      "firmware": "438f2f43",
+      "mains_hz": 50,
+      "calibration": "not calibrated: hold the button 3 s with the pump OFF"
+     }
+    ],
+    "warnings": [],
+    "fatal": [],
+    "status_lines": 11,
+    "last_status": {
+     "phase": "0",
+     "state": "U",
+     "conf": "200",
+     "acc": "U",
+     "mic": "U",
+     "verdict_acc": "0",
+     "verdict_mic": "0",
+     "offline": "1",
+     "mains": "1",
+     "acc_rate": "1000.0",
+     "acc_overflows": "0",
+     "i2c_errs": "0",
+     "mic_errs": "0",
+     "epochs": "1169",
+     "sent": "0",
+     "dropped": "51",
+     "rejected": "0",
+     "heap": "49028",
+     "rssi": "-70",
+     "time": "1",
+     "heap_max": "36852",
+     "heap_min": "37932",
+     "mem8": "11512",
+     "mem8_max": "9716",
+     "mem8_min": "460",
+     "acc_cfg": "0",
+     "acc_who": "0x68",
+     "evbuf_pending": "0",
+     "backfill_sent": "0"
+    }
+   },
+   "windows": {
+    "labelled": 1186,
+    "unlabelled": 1297,
+    "damaged": 0,
+    "channels": {
+     "acc": {
+      "running_windows": 128,
+      "stopped_windows": 149,
+      "running_runs": 1,
+      "stopped_runs": 1
+     },
+     "mic": {
+      "running_windows": 128,
+      "stopped_windows": 149,
+      "running_runs": 1,
+      "stopped_runs": 1
+     }
+    }
+   },
+   "counts_as_pump_evidence": false
+  },
+  {
+   "id": "2026-12-17-washer-pipe-dev",
+   "purpose": "development",
+   "date": "2026-12-17",
+   "board": "ESP32 DevKit V1 (ESP32-D0WD-V3, CH340, COM5)",
+   "pump": "Samsung EcoBubble Digital Inverter 9 kg front-load washing machine (cold water inlet solenoid / inflow + rinse cycle)",
+   "mounting": "MPU6050 taped directly onto cold water inlet pipe immediately above the metal crimp ferrule on the rear of the Samsung washer; breadboard and SPH0645LM4H mic resting on top of washer ~15 cm away",
+   "source": "recorded with training/measure.py",
+   "problems": [],
+   "observations": {
+    "boots": [],
+    "warnings": [],
+    "fatal": [],
+    "status_lines": 10,
+    "last_status": {
+     "phase": "0",
+     "state": "U",
+     "conf": "200",
+     "acc": "U",
+     "mic": "U",
+     "verdict_acc": "0",
+     "verdict_mic": "0",
+     "offline": "1",
+     "mains": "1",
+     "acc_rate": "1000.1",
+     "acc_overflows": "0",
+     "i2c_errs": "0",
+     "mic_errs": "0",
+     "epochs": "2810",
+     "sent": "0",
+     "dropped": "133",
+     "rejected": "0",
+     "heap": "48024",
+     "rssi": "-71",
+     "time": "1",
+     "heap_max": "36852",
+     "heap_min": "37932",
+     "mem8": "10508",
+     "mem8_max": "9716",
+     "mem8_min": "460",
+     "acc_cfg": "0",
+     "acc_who": "0x68",
+     "evbuf_pending": "0",
+     "backfill_sent": "0"
+    }
+   },
+   "windows": {
+    "labelled": 812,
+    "unlabelled": 1023,
+    "damaged": 0,
+    "channels": {
+     "acc": {
+      "running_windows": 51,
+      "stopped_windows": 133,
+      "running_runs": 1,
+      "stopped_runs": 1
+     },
+     "mic": {
+      "running_windows": 51,
+      "stopped_windows": 133,
+      "running_runs": 1,
+      "stopped_runs": 1
+     }
+    }
+   },
+   "counts_as_pump_evidence": true
+  },
+  {
+   "id": "2026-12-18-airstylist-eval",
+   "purpose": "evaluation",
+   "date": "2026-12-18",
+   "board": "ESP32 DevKit V1 (ESP32-D0WD-V3, CH340, COM5)",
+   "pump": "Philips Salon Airstylist Essential electric blower motor (second independent motor unit, setting 1 / low)",
+   "mounting": "MPU6050 detached on 4-wire leash, taped directly onto middle plastic outer housing of Philips Salon Airstylist Essential; breadboard and SPH0645LM4H mic resting on wooden desk ~15 cm to the side away from exhaust airflow",
+   "source": "recorded with training/measure.py",
+   "problems": [],
+   "observations": {
+    "boots": [],
+    "warnings": [],
+    "fatal": [],
+    "status_lines": 11,
+    "last_status": {
+     "phase": "1",
+     "state": "R",
+     "conf": "975",
+     "acc": "R",
+     "mic": "R",
+     "verdict_acc": "1",
+     "verdict_mic": "1",
+     "offline": "1",
+     "mains": "1",
+     "acc_rate": "999.7",
+     "acc_overflows": "2",
+     "i2c_errs": "0",
+     "mic_errs": "0",
+     "epochs": "2457",
+     "sent": "0",
+     "dropped": "205",
+     "rejected": "0",
+     "heap": "47980",
+     "rssi": "-40",
+     "time": "1",
+     "heap_max": "36852",
+     "heap_min": "37812",
+     "mem8": "10464",
+     "mem8_max": "9716",
+     "mem8_min": "340",
+     "acc_cfg": "0",
+     "acc_who": "0x68",
+     "evbuf_pending": "44",
+     "backfill_sent": "0"
+    }
+   },
+   "windows": {
+    "labelled": 1336,
+    "unlabelled": 799,
+    "damaged": 0,
+    "channels": {
+     "acc": {
+      "running_windows": 194,
+      "stopped_windows": 121,
+      "running_runs": 1,
+      "stopped_runs": 1
+     },
+     "mic": {
+      "running_windows": 194,
+      "stopped_windows": 121,
+      "running_runs": 1,
+      "stopped_runs": 1
+     }
+    }
+   },
+   "counts_as_pump_evidence": true
   }
  ],
  "counted": {
-  "bench": 6,
-  "development": 0,
-  "evaluation": 0
+  "bench": 9,
+  "development": 1,
+  "evaluation": 1
  },
- "heldout": null,
- "headline": "No measurements from a real pump have been supplied. Every number in results/ comes from a simulated plant and simulated Witness Nodes. The firmware has booted on a real board (6 bench logs, no pump); that is the only real-hardware evidence so far."
+ "heldout": {
+  "acc": {
+   "development_running": 51,
+   "development_stopped": 133,
+   "evaluation_running": 194,
+   "evaluation_stopped": 121,
+   "running_correct": 1.0,
+   "stopped_correct": 1.0,
+   "running_correct_ci95": [
+    0.981,
+    1.0
+   ],
+   "stopped_correct_ci95": [
+    0.97,
+    1.0
+   ],
+   "verdict": "GOOD"
+  },
+  "mic": {
+   "development_running": 51,
+   "development_stopped": 133,
+   "evaluation_running": 194,
+   "evaluation_stopped": 121,
+   "running_correct": 1.0,
+   "stopped_correct": 1.0,
+   "running_correct_ci95": [
+    0.981,
+    1.0
+   ],
+   "stopped_correct_ci95": [
+    0.97,
+    1.0
+   ],
+   "verdict": "GOOD"
+  }
+ },
+ "headline": "Held-out evaluation recordings from a real pump exist; see the scores below. They are for this pump, this mounting and these days only."
 }

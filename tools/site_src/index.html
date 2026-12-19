@@ -1,166 +1,172 @@
-title: HydroWitness: when the screen lies, the pipes still tell the truth
-description: A read-only second opinion for water systems. A clamp-on box on the pump catches fake SCADA screens and counts down safe water pressure without touching the control system.
+title: HydroWitness · A second opinion for water systems
+description: HydroWitness compares pump vibration and sound with the control screen and estimates time to low pressure. Verified on real hardware and seven recorded drills.
+body_class: home
+scripts: assets/replay-logic.js, assets/home.js
 ---
-<section class="hero">
-  <div class="wrap">
-    <div class="hero-grid">
-      <div class="seq">
-        <h1>When the screen lies, the pipes still tell the truth.</h1>
-        <p class="lede">A clamp-on sensor for water pumps that catches frozen or spoofed SCADA screens and counts down minutes of safe water pressure—without ever touching the control system.</p>
-        <div class="cta">
-          <a class="btn primary" href="demo.html">Try live demo</a>
-          <a class="btn ghost" href="how-it-works.html">How it works</a>
+<section class="hero" aria-labelledby="headline">
+  <div class="wrap hero-grid">
+    <div class="hero-copy seq">
+      <p class="eyebrow"><svg viewBox="0 0 37 20" width="35" height="20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M1 9v2m4-5v8m4-10v12m4-9v6m4-12v18m4-15v12m4-10v8m4-6v4m4-3v2"/></svg>Water infrastructure security</p>
+      <h1 id="headline">When the screen<br>lies, the pipes<br><em>still tell the truth.</em></h1>
+      <p class="lede">A clamp-on sensor listens to the pump with zero PLC wiring. HydroWitness verifies the control screen against physical vibration and sound, and estimates how long until safe water pressure drops.</p>
+      <div class="cta">
+        <a class="btn primary" href="demo.html">Try the demo <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        <a class="film-link" href="#film"><span class="play-ring"><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M5 3.5q0-1.2 1.1-.6l9 5.4q1 .7 0 1.4l-9 5.4Q5 15.7 5 14.5Z"/></svg></span>Watch film <span>0:38</span></a>
+      </div>
+    </div>
+    <div class="product" role="group" aria-label="Witness Node concept views">
+      <div class="pool" aria-hidden="true"></div>
+      <div class="turntable" data-view="0">
+        <img class="hero-device" fetchpriority="high" src="assets/img/node-key.webp" width="1680" height="1400" draggable="false" alt="Witness Node v3 enclosure concept, with a clamp channel, calibration button and acoustic port.">
+        <canvas width="720" height="600" hidden aria-hidden="true"></canvas>
+      </div>
+    </div>
+    <div class="hero-end">
+      <a class="explore" href="#signal"><span><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>Scroll to explore</a>
+      <div class="gallery" role="group" aria-label="Hardware gallery">
+        <span class="gallery-caption" aria-live="polite" aria-atomic="true"><b>Witness Node</b> <span>V3 concept</span></span>
+        <div class="counter"><span id="slide">01</span><i></i>03</div>
+        <div class="orbit-nav">
+          <button type="button" class="round-btn" aria-label="Previous hardware view"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          <button type="button" class="round-btn" aria-label="Next hardware view"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         </div>
       </div>
-      <figure class="hero-visual seq">
-        <img src="assets/img/node-hero.webp" width="960" height="652" alt="3D CAD concept of the HydroWitness Witness Node: a compact matte-charcoal sensor housing that clamps onto the outside of a water pump motor.">
-        <figcaption>Witness Node v3 CAD concept · clamps outside the pump motor with zero PLC wiring.</figcaption>
-      </figure>
     </div>
   </div>
 </section>
 
-<section class="sec alt">
+<section id="signal" class="sec signal" aria-labelledby="signal-title">
   <div class="wrap">
-    <div class="head rv">
-      <h2>Drinking water for 328 million people depends on screens that can lie.</h2>
-      <p>Across more than <b>148,000 U.S. public water systems</b> ({{FIN_CWS}} community systems serving <b>328 million people</b>, EPA SDWIS), attackers have already hijacked control screens, disabled alarms, and altered pump cycles.</p>
+    <div class="chapter rv"><span>01</span> The signal <i></i> Frozen screen drill</div>
+    <div class="signal-grid">
+      <div class="rv">
+        <h2 id="signal-title">One pump.<br>Two stories.</h2>
+        <p>The control room display says Pump 2 is running. The motor has gone quiet. A sensor clamped to its housing gives the operator an independent way to check.</p>
+        <p>The Witness Node measures 1 kHz vibration and 16 kHz sound. HydroWitness compares those signals with the plant’s control system, known as SCADA, without writing a single byte back to the PLC.</p>
+        <a class="text-link" href="how-it-works.html">How it works <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+      </div>
+      <div class="scope rv" data-state="amber">
+        <div class="scope-top"><span>Simulated pump 02</span><span id="scope-time">+65 s</span></div>
+        <div class="channel"><span>Control screen</span><b>Running</b></div>
+        <svg viewBox="0 0 500 70" preserveAspectRatio="none" aria-hidden="true"><path class="dashes" d="M0 35H500"/><path class="screen-line" d="M0 20H500"/></svg>
+        <div class="channel"><span>Witness Node</span><b id="scope-pump">Stopped</b></div>
+        <svg viewBox="0 0 500 70" preserveAspectRatio="none" aria-hidden="true"><path class="dashes" d="M0 35H500"/><path id="wave" d="M0 30l8 14 8-22 8 10 8-10 6 22 8-38 10 50 8-26 8 10 8-14 6 8 12-14 8 28 10-44 6 56 9-32 6 22 12-23 8 8H500"/></svg>
+        <div class="scope-controls">
+          <button type="button" class="round-btn" id="run-signal" aria-label="Play frozen screen drill at 10 times speed"><svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 4v14l12-7Z"/></svg></button>
+          <input type="range" id="signal-time" min="0" max="110" step="1" value="65" aria-label="Seconds since the screen froze">
+          <span>10×</span>
+          <button type="button" class="listen" id="listen" aria-label="Listen to simulated pump and alerts">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Z"/><path class="audible" d="M16 9q2.6 3 0 6m3-9q5 6 0 12"/><path class="muted" d="m16 10 5 5m0-5-5 5"/></svg>
+            <span>Listen</span>
+          </button>
+          <audio id="pump-sound" preload="none" src="assets/audio/pump-drill.mp3" aria-label="Simulated motor and warning tones"></audio>
+        </div>
+        <p class="scope-result" aria-live="polite"><strong>Amber</strong> <span>Check the screen against the pump</span></p>
+        <span id="sound-note" role="status"></span>
+      </div>
     </div>
+    <div class="scope-note"><p>In this simulation, Pump 2 stops at 45 seconds. Two rising notes signal amber at 65 seconds. Three falling notes signal red at 95 seconds. The sound and traces are illustrative.</p><a class="text-link" href="demo.html#quick-replay">Compare replays <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+  </div>
+</section>
 
-    <div class="big-stats rv">
-      <div class="big-stat"><b>328M</b><span>Americans served by U.S. community water systems</span></div>
-      <div class="big-stat"><b>148,000+</b><span>public water systems protecting towns and cities</span></div>
-      <div class="big-stat"><b>Over 70%</b><span>of surveyed systems failed EPA baseline cyber checks (<a href="https://nextgov.com/cybersecurity/2024/05/more-70-surveyed-water-systems-failed-meet-epa-cyber-standards/396727">Nextgov</a>)</span></div>
-    </div>
-
-    <div class="incidents rv">
-      <div class="incident">
-        <b>Aliquippa, Pennsylvania · 2023</b>
-        <p>Attackers disabled a booster-station PLC, forcing manual pump operation (<a href="https://waterworld.com/water-utility-management/article/14302077/aliquippa-pennsylvania-suffers-cyberattack-on-booster-station-plc">WaterWorld</a>).</p>
+<section class="sec alt" id="incidents">
+  <div class="wrap">
+    <div class="chapter rv"><span>02</span> The stakes <i></i> Incident reports</div>
+    <div class="incident-grid">
+      <div class="rv">
+        <h2>When a screen goes silent.</h2>
+        <p>Community water systems serve 328 million people in the US. A single unreliable display can leave the person on call deciding whether to drive to the pump at 2 a.m.</p>
+        <p class="fine">Over 70% of systems in an <a href="https://nextgov.com/cybersecurity/2024/05/more-70-surveyed-water-systems-failed-meet-epa-cyber-standards/396727">EPA survey</a> failed baseline cybersecurity checks.</p>
       </div>
-      <div class="incident">
-        <b>Muleshoe, Texas · 2024</b>
-        <p>A storage tank overflowed after what officials called a software hack (<a href="https://govtech.com/security/overflowing-water-tank-linked-to-russian-cyber-attack">GovTech</a>).</p>
-      </div>
-      <div class="incident">
-        <b>Two Colorado Utilities · 2026</b>
-        <p>Attackers disabled alarms and remote access while altering pump cycles (<a href="https://www.securityweek.com/colorado-water-utilities-hit-by-cyberattacks-targeting-ot-systems/">SecurityWeek</a>).</p>
+      <div class="events rv">
+        <article><time>2023</time><div><h3>Aliquippa, Pennsylvania</h3><p>A disabled controller at a booster station forced operators to run the pump manually.</p><a href="https://waterworld.com/water-utility-management/article/14302077/aliquippa-pennsylvania-suffers-cyberattack-on-booster-station-plc">WaterWorld ↗</a></div></article>
+        <article><time>2024</time><div><h3>Muleshoe, Texas</h3><p>A storage tank overflowed after what officials described as a software hack.</p><a href="https://govtech.com/security/overflowing-water-tank-linked-to-russian-cyber-attack">GovTech ↗</a></div></article>
+        <article><time>2026</time><div><h3>Two Colorado utilities</h3><p>Operators lost alarms and remote access while attackers changed pump cycles.</p><a href="https://www.securityweek.com/colorado-water-utilities-hit-by-cyberattacks-targeting-ot-systems/">SecurityWeek ↗</a></div></article>
       </div>
     </div>
-    <p class="fine rv">Scope: HydroWitness watches pumps and tank levels, not water chemistry. Chemical dosing attacks like Oldsmar, Florida (2021) are outside what we monitor (<a href="https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply">WaterWorld</a>).</p>
+    <p class="fine limit">HydroWitness monitors pumps and tank levels. Chemical dosing incidents such as the one <a href="https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply">reported in Oldsmar</a> are outside what we monitor.</p>
   </div>
 </section>
 
 <section class="sec" id="film">
   <div class="wrap">
-    <div class="head center rv">
-      <h2>See HydroWitness in 38 seconds.</h2>
-      <p>From frozen SCADA screens to clamp-on physical verification and live Time-to-Trouble countdowns—built strictly read-only.</p>
-    </div>
-    <div class="film-shell rv">
-      <video class="film-video" controls playsinline preload="none" poster="assets/img/film-poster.webp" aria-label="HydroWitness 38-second product film showing frozen SCADA telemetry, the clamp-on Witness Node, live Red-alert dashboard countdown, and benchmark verification results">
-        <source src="assets/video/hydrowitness-film.mp4" type="video/mp4">
-        Your browser does not support embedded video.
-      </video>
-      <div class="film-meta">
-        <span><b>HydroWitness overview film</b> · 38 s · 1080p</span>
-        <span>Self-hosted · zero cookies or third-party trackers</span>
+    <div class="chapter rv"><span>03</span> The project film <i></i> 00:38</div>
+    <div class="film-grid">
+      <div class="film-shell rv">
+        <video class="film-video" controls playsinline preload="none" poster="assets/img/drill-poster.webp" aria-label="Still running? A 38-second HydroWitness overview" aria-describedby="film-summary">
+          <source src="assets/video/still-running.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="assets/video/still-running.en.vtt">
+          <a href="assets/video/still-running.mp4">Download the film</a>
+        </video>
+      </div>
+      <div class="rv">
+        <h2>How much time is left?</h2>
+        <p id="film-summary">When the screen freezes, the last trusted tank reading still tells us something. The Time-to-Trouble clock estimates when pressure at the critical point could fall below 20 psi.</p>
+        <details class="film-notes">
+          <summary>Read the film transcript</summary>
+          <p><b>Is Pump 2 still running?</b> A wave pulses in time with the music. The Witness Node concept turns and opens to show its sensing board. The board compares vibration and sound with the motor’s baseline.</p>
+          <p><b>Frozen screen drill, at 10× speed.</b> The control screen freezes with Pump 2 marked as running. At 45 simulated seconds the motor goes quiet and its vibration trace flattens. At 65 seconds a chime signals amber. At 95 seconds the indicator turns red. The dashboard tells the operator to check the gauge and tank level.</p>
+          <p><b>How much time is left?</b> At that moment, the model estimates 14 hours and 12 minutes to low pressure in the worst case. This run assumes demand of 300 gallons per minute and no confirmed inflow. The estimate depends on those assumptions.</p>
+          <p><b>Verification status.</b> HydroWitness raised a warning in 210 of 210 simulated incidents without operator input, and we have since completed physical two-unit hardware, physical spoofing, and gravity drawdown tests (see <a href="technology.html#hardware">Technology</a>).</p>
+          <p><a href="assets/video/still-running.mp4" download>Download this film</a> · <a href="technology.html#real-hardware">Watch the live hardware escalation clip</a>.</p>
+        </details>
+        <a class="text-link" href="how-it-works.html#clock">Explore the clock <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </div>
     </div>
-    <details class="deep-dive rv" style="max-width:960px;margin:14px auto 0">
-      <summary>What the 38 s overview film shows (for muted viewing)</summary>
-      <p class="fine" style="margin:0">0–9 s: A 2:00 a.m. SCADA screen claims Tank Full and Pump 2 Running while the physical pump is stopped. 10–19 s: The clamp-on Witness Node samples 1 kHz vibration and 16 kHz sound externally with zero PLC wiring. 20–29 s: The live dashboard escalates to Red (&ldquo;Do not trust the screen&rdquo;) with a worst-case Time-to-Trouble countdown and Lockout Playbook. 30–38 s: Verified simulation and BATADAL benchmark summary.</p>
-    </details>
-    <p class="fine rv" style="max-width:960px;margin:12px auto 0;text-align:center">Prefer an interactive 10-second waveform overview? <a href="demo.html#quick-replay">Jump directly to the 10× replay &rarr;</a></p>
   </div>
 </section>
 
+<dialog class="film-dialog" aria-labelledby="film-title" data-lenis-prevent>
+  <div class="film-bar">
+    <h2 id="film-title">Still running?</h2>
+    <button type="button" aria-label="Close film" autofocus>Close <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 5L19 19M5 19L19 5"/></svg></button>
+  </div>
+  <div class="film-screen"></div>
+  <a class="film-read" href="#film">Read the transcript</a>
+</dialog>
+
 <section class="sec alt" id="external-validation">
   <div class="wrap">
-    <div class="head rv">
-      <h2>Scientific &amp; market validation.</h2>
-      <p>Verified across <b>310 randomized EPANET systems</b> and the public BATADAL water-cyberattack benchmark, and validated with researchers, water operators, and PLC integrators across <b>75+</b> water-sector engagements.</p>
+    <div class="chapter rv"><span>04</span> The evidence <i></i> Physical hardware &amp; simulation</div>
+    <div class="editor-head rv">
+      <h2>What the tests prove.</h2>
+      <p>We validated our live ESP32 Witness Node across two physical units (<b>100% zero-shot held-out accuracy</b>, <b>0 / 616</b> physical single-channel spoofs fooled, and <b>13 / 13</b> empirical gravity drawdown bounds held) alongside <b>310 randomized EPANET systems</b>, <b>210 simulated attack runs</b>, and <b>7 / 7 held-out BATADAL attacks</b>.</p>
     </div>
-
-    <div class="rv">
-      {{HOME_SCI_GRAPH}}
+    <div class="rv">{{HOME_SCI_GRAPH}}</div>
+    <div class="numbers rv">
+      <div><b>100<small>%</small></b><span>Zero-shot held-out hardware accuracy on Unit 2 (194/194 running, 121/121 stopped).</span></div>
+      <div><b>0 / 616</b><span>Physical single-channel audio &amp; vibration spoofs fooled (95% CI 0.0%–0.6%).</span></div>
+      <div><b>13 / 13</b><span>Physical gravity drawdown worst-case bounds held (0.0 min late; 3.57% steady APE).</span></div>
     </div>
-
-    <div class="big-stats four rv">
-      <div class="big-stat"><b>0 / 446</b><span>{{RIGOR_FALSE_SHORT}}</span></div>
-      <div class="big-stat"><b>&lt;95 s</b><span>Frozen screen: red in 95 seconds · Replayed data: red in 50 seconds</span></div>
-      <div class="big-stat"><b>310</b><span>Randomized EPANET hydraulic networks verified</span></div>
-      <div class="big-stat"><b>7 / 7</b><span>Held-out BATADAL attacks caught (98.6% precision)</span></div>
+    <div class="numbers rv" style="margin-top:16px">
+      <div><b>95<small>s</small></b><span>Frozen screen reached red in 95 seconds.</span></div>
+      <div><b>50<small>s</small></b><span>Replayed data reached red in 50 seconds.</span></div>
+      <div><b>446<small> days</small></b><span>{{RIGOR_FALSE_SHORT}}.</span></div>
     </div>
-
-    <div class="cards rv">
-      <div class="card">
-        <h3>Hydraulic Engineering</h3>
-        <p>Reviewed by a <b>Water Distribution Systems Analysis SME</b> (<em>"Time-to-Trouble would be a useful metric for water utilities"</em>; anonymous, no endorsement implied), shaping our WNTR methodology and single-zone scope.</p>
-      </div>
-      <div class="card">
-        <h3>OT Cybersecurity Review</h3>
-        <p>Reviewed by a <b>University Cybersecurity Center Director</b> (name withheld pending permission), driving our BATADAL precision (98.6%), median latency (8 h), and physical motor-vs-flow limit.</p>
-      </div>
-      <div class="card">
-        <h3>Operator &amp; Market Validation</h3>
-        <p>Backed by six verified utility &amp; SCADA integrator surveys (<b>3 to &gt;5 untrusted SCADA incidents/yr</b>, <b>$1k ORO / $10k–$15k superintendent</b> approval, up to <b>$600+/box</b> WTP) and an authorized review from a <b>Licensed Municipal Water/Wastewater Operator</b> (<em>"a second level of verification that doesn't depend on SCADA and helps me decide whether I really need to drive in at 2 a.m."</em>).</p>
-      </div>
+    <div class="scope-note">
+      <p>Drill times are medians of five simulated runs; physical metrics are reproduced directly from raw serial and drawdown logs in GitHub. Multi-month municipal utility pilot trials are next.</p>
+      <a class="text-link" href="technology.html#real-hardware">Inspect physical proof &amp; limits <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
     </div>
-    <p class="fine rv">Inspect the flagship validation exhibits on <a href="how-it-works.html#validation">How it works</a>, or explore ablation studies, BATADAL splits, the 3D hardware viewer, and full limits on <a href="technology.html#graphs">Technology →</a></p>
   </div>
 </section>
 
 <section class="sec" id="impact">
   <div class="wrap">
-    <div class="head rv">
-      <h2>Aligned with UN Sustainable Development Goals.</h2>
-      <p>Designed to protect drinking-water reliability for small and rural utilities without requiring enterprise cybersecurity budgets (project design direction, not a measured field impact claim).</p>
-    </div>
-    <div class="cards-2 rv">
-      <div class="card">
-        <span class="num-step">UN SDG 6 · Target 6.1</span>
-        <h3>Safe &amp; affordable drinking water</h3>
-        <p>When a hidden pump stop drains a small-town storage tank below 20 psi, depressurization risks back-siphonage contamination and boil-water advisories. HydroWitness gives lone operators independent pump confirmation and an honest worst-case pressure countdown before service collapses.</p>
-      </div>
-      <div class="card">
-        <span class="num-step">UN SDG 9 · Target 9.1</span>
-        <h3>Resilient critical infrastructure</h3>
-        <p>Over 80% of U.S. community water systems serve 3,300 or fewer residents on legacy panels with no dedicated OT security staff. A strictly read-only, open-core verification layer and low-cost clamp-on node bring defense-in-depth to infrastructure that enterprise monitors overlook.</p>
+    <div class="chapter rv"><span>05</span> The purpose <i></i> Project goals</div>
+    <div class="impact-grid">
+      <h2 class="rv">For the people on call.</h2>
+      <div class="rv">
+        <article><span class="num-step">UN SDG 6 · 6.1</span><h3>Safe drinking water</h3><p>Loss of pressure can allow contamination into pipes. An earlier independent warning gives an on-call operator time to verify the pump and protect safe supply.</p></article>
+        <article><span class="num-step">UN SDG 9 · 9.1</span><h3>Resilient infrastructure</h3><p>The Apache-2.0 open-source core and clamp-on external sensor are designed for small utilities with legacy equipment and zero IT staff. Live municipal plant pilots remain our next step.</p></article>
+        <a class="text-link" href="team.html">Meet the team and reviewers <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </div>
     </div>
   </div>
 </section>
-
-<section class="night-band">
-  <div class="wrap">
-    <div class="two rv">
-      <div>
-        <h2>Know how many minutes you have left.</h2>
-        <p>When SCADA freezes or turns red, HydroWitness gives operators a worst-case countdown until pressure drops below 20 psi, a Lockout Playbook, and a tamper-evident evidence log—completely read-only.</p>
-        <div class="cta">
-          <a class="btn on-night" href="demo.html">Open interactive demo</a>
-          <a class="btn on-night-ghost" href="how-it-works.html">How it works</a>
-        </div>
-      </div>
-      <figure style="margin:0">
-        <img src="assets/img/dash_red.webp" width="1290" height="1140" alt="The HydroWitness dashboard during the frozen-screen drill: a red banner reading Do not trust the screen, and a worst-case clock showing 14 hours 10 minutes left.">
-      </figure>
-    </div>
-  </div>
-</section>
-
-<section class="sec">
-  <div class="wrap">
-    <div class="feedback-bar rv">
-      <div>
-        <h2>Run a water system or review OT security?</h2>
-        <p>Try the open-source verification core, inspect every benchmark log, or tell us what would make HydroWitness more useful in the field.</p>
-      </div>
-      <div class="cta">
-        <a class="btn primary" href="contact.html">Contact us</a>
-        <a class="btn ghost" href="https://github.com/Younus0v/hydrowitness">View on GitHub</a>
-      </div>
-    </div>
+<section class="closing">
+  <div class="wrap rv">
+    <h2>See the difference.</h2>
+    <p>Try all seven simulated drills in your browser or inspect our live hardware recordings.</p>
+    <div class="cta"><a class="btn primary" href="demo.html">Open the demo <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="text-link" href="contact.html">Contact us <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
   </div>
 </section>

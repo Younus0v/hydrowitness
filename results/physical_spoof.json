@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "total_paired_windows": 616,
+  "total_dual_fooled": 0,
+  "total_dual_fool_ci95": [
+    0.0,
+    0.006
+  ],
+  "all_passed": true,
+  "runs": [
+    {
+      "name": "2026-12-17-spoof-audio",
+      "attack_kind": "audio_replay",
+      "paired_windows": 326,
+      "acc_only_fooled": 0,
+      "mic_only_fooled": 326,
+      "dual_channel_fooled": 0,
+      "dual_channel_fool_rate": 0.0,
+      "dual_channel_fool_ci95": [
+        0.0,
+        0.0113
+      ],
+      "vetoed_unknown": 326,
+      "clean_stopped": 0,
+      "live_telemetry": {
+        "events_total": 0,
+        "events_fooled_running": 0,
+        "status_total": 5,
+        "status_fooled_running": 0,
+        "live_channel_disagreements_seen": 5,
+        "live_passed": true
+      },
+      "passed": true
+    },
+    {
+      "name": "2026-12-17-spoof-vib",
+      "attack_kind": "vibration_tap",
+      "paired_windows": 290,
+      "acc_only_fooled": 290,
+      "mic_only_fooled": 0,
+      "dual_channel_fooled": 0,
+      "dual_channel_fool_rate": 0.0,
+      "dual_channel_fool_ci95": [
+        0.0,
+        0.0126
+      ],
+      "vetoed_unknown": 290,
+      "clean_stopped": 0,
+      "live_telemetry": {
+        "events_total": 0,
+        "events_fooled_running": 0,
+        "status_total": 5,
+        "status_fooled_running": 0,
+        "live_channel_disagreements_seen": 5,
+        "live_passed": true
+      },
+      "passed": true
+    }
+  ]
+}

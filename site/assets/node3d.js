@@ -1,268 +1,94 @@
-/* Self-hosted 360-degree WebGL 3D viewer for the HydroWitness Witness Node v3 enclosure concept.
- * Zero external dependencies, zero network calls; falls back to static CAD WebP if WebGL is unavailable. */
+/* Witness Node v3. Load one local, compressed mesh when its section approaches.
+ * Four indexed groups, one per layer. The exploded still is the initial and
+ * fallback view, including for missing data, context loss or disabled scripts. */
 (function () {
   "use strict";
-  var wrap = document.getElementById("node3d");
+  const wrap = document.getElementById("node3d");
   if (!wrap) return;
-  var canvas = wrap.querySelector("canvas");
-  var fallback = wrap.querySelector(".node3d-fallback");
-  if (!canvas) return;
+  const canvas = wrap.querySelector("canvas");
+  const poster = wrap.querySelector("img");
+  const hint = wrap.querySelector(".node3d-hint");
+  const actions = wrap.querySelector(".node3d-acts");
+  const caption = wrap.querySelector(".node3d-cap");
+  const explode = wrap.querySelector("[data-act=explode]");
+  const board = wrap.querySelector("[data-act=board]");
+  const guide = wrap.querySelector("#board-guide");
+  const marker = wrap.querySelector(".board-marker");
+  const markerLabel = marker.querySelector("span");
+  const tabs = Array.from(guide.querySelectorAll("[data-part]"));
+  // Model-space anchors, using the exporter's (x, z, -y) convention.
+  const parts = [
+    { label: "Accelerometer", point: [.863, -.0795, -.59],
+      text: "The accelerometer samples vibration along three axes about 1,000 times a second. A running motor shakes the housing." },
+    { label: "Microphone", point: [1.096, -.0645, .419],
+      text: "The microphone samples sound 16,000 times a second. Its signal helps distinguish a running motor from vibration nearby." },
+    { label: "ESP32", point: [-1.076, -.028, .38],
+      text: "The ESP32 compares sound and vibration with the motor’s baseline. It sends a running or stopped reading to HydroWitness." }
+  ];
+  let selected = 0;
+  let inspecting = false;
+  const spin = wrap.querySelector("[data-act=spin]");
+  const reset = wrap.querySelector("[data-act=reset]");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  var gl = canvas.getContext("webgl", { antialias: true, alpha: true, preserveDrawingBuffer: true }) ||
-           canvas.getContext("experimental-webgl", { antialias: true, alpha: true, preserveDrawingBuffer: true });
-  if (!gl) {
-    canvas.hidden = true;
-    if (fallback) fallback.hidden = false;
-    return;
-  }
-
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  var VS = [
-    "attribute vec3 aPos;",
-    "attribute vec3 aNorm;",
-    "attribute vec3 aCol;",
-    "attribute float aSpec;",
-    "uniform mat4 uMvp;",
-    "uniform mat4 uModel;",
-    "uniform vec3 uOffset;",
-    "varying vec3 vNorm;",
-    "varying vec3 vWorld;",
-    "varying vec3 vCol;",
-    "varying float vSpec;",
-    "void main(){",
-    "  vec4 w = uModel * vec4(aPos + uOffset, 1.0);",
-    "  vWorld = w.xyz;",
-    "  vNorm = normalize((uModel * vec4(aNorm, 0.0)).xyz);",
-    "  vCol = aCol;",
-    "  vSpec = aSpec;",
-    "  gl_Position = uMvp * vec4(aPos + uOffset, 1.0);",
-    "}"
-  ].join("\n");
-
-  var FS = [
-    "precision mediump float;",
-    "varying vec3 vNorm;",
-    "varying vec3 vWorld;",
-    "varying vec3 vCol;",
-    "varying float vSpec;",
-    "uniform vec3 uEye;",
-    "void main(){",
-    "  vec3 n = normalize(vNorm);",
-    "  vec3 v = normalize(uEye - vWorld);",
-    "  vec3 lKey = normalize(vec3(2.8, 4.4, 3.2));",
-    "  vec3 lFill = normalize(vec3(-3.2, 1.8, -2.0));",
-    "  vec3 lRim = normalize(vec3(-0.6, 2.2, -3.8));",
-    "  float dKey = max(dot(n, lKey), 0.0);",
-    "  float dFill = max(dot(n, lFill), 0.0);",
-    "  float hemi = 0.5 + 0.5 * n.y;",
-    "  vec3 amb = mix(vec3(0.24, 0.27, 0.31), vec3(0.56, 0.61, 0.66), hemi);",
-    "  vec3 hKey = normalize(lKey + v);",
-    "  float spec = pow(max(dot(n, hKey), 0.0), mix(18.0, 56.0, vSpec)) * mix(0.14, 0.55, vSpec);",
-    "  float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * max(dot(n, lRim) * 0.5 + 0.5, 0.0) * 0.22;",
-    "  vec3 col = vCol * (amb * 0.68 + dKey * 0.78 + dFill * 0.26) + vec3(spec) + vec3(0.55, 0.78, 0.96) * rim;",
-    "  gl_FragColor = vec4(col, 1.0);",
-    "}"
-  ].join("\n");
-
-  function compile(type, src) {
-    var s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    return s;
-  }
-  var prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
-  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
-  gl.linkProgram(prog);
-  gl.useProgram(prog);
-
-  // Geometry builder supporting beveled boxes and cylinders separated into 3 animated parts:
-  // 0 = base + internals, 1 = removable top lid, 2 = snap-in teal bezel
-  function makeGroup() { return { pos: [], norm: [], col: [], spec: [] }; }
-  var groups = [makeGroup(), makeGroup(), makeGroup()];
-
-  function pushTri(g, a, b, c, n, rgb, sp) {
-    var pts = [a, b, c];
-    for (var i = 0; i < 3; i++) {
-      g.pos.push(pts[i][0], pts[i][1], pts[i][2]);
-      g.norm.push(n[0], n[1], n[2]);
-      g.col.push(rgb[0], rgb[1], rgb[2]);
-      g.spec.push(sp);
+  const vert = `
+    attribute vec3 position;
+    attribute vec3 normal;
+    attribute float material;
+    uniform mat4 projection;
+    uniform mat4 rotation;
+    uniform float distanceToEye;
+    uniform float lift;
+    uniform vec4 palette[16];
+    varying vec3 N;
+    varying vec3 V;
+    varying vec4 surface;
+    varying float glow;
+    void main() {
+      vec3 p = position * .0001;
+      p.y += lift;
+      vec4 world = rotation * vec4(p,1.);
+      N = mat3(rotation) * normal;
+      V = vec3(0.,0.,distanceToEye) - world.xyz;
+      surface = palette[int(material + .5)];
+      glow = abs(material-13.) < .1 ? .7 : 0.;
+      world.z -= distanceToEye;
+      gl_Position = projection * world;
+    }`;
+  const frag = `
+    precision highp float;
+    varying vec3 N;
+    varying vec3 V;
+    varying vec4 surface;
+    varying float glow;
+    float glint(vec3 r,vec3 dir,float power) {
+      return pow(max(dot(r,normalize(dir)),0.),power);
     }
-  }
-  function pushQuad(g, a, b, c, d, n, rgb, sp) {
-    pushTri(g, a, b, c, n, rgb, sp);
-    pushTri(g, a, c, d, n, rgb, sp);
-  }
-  function norm3(v) {
-    var l = Math.hypot(v[0], v[1], v[2]) || 1;
-    return [v[0] / l, v[1] / l, v[2] / l];
-  }
-  function addBox(gi, cx, cy, cz, sx, sy, sz, rgb, sp) {
-    var g = groups[gi], hx = sx / 2, hy = sy / 2, hz = sz / 2;
-    var x0 = cx - hx, x1 = cx + hx, y0 = cy - hy, y1 = cy + hy, z0 = cz - hz, z1 = cz + hz;
-    pushQuad(g, [x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1], [0,0,1], rgb, sp);
-    pushQuad(g, [x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0], [0,0,-1], rgb, sp);
-    pushQuad(g, [x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0], [0,1,0], rgb, sp);
-    pushQuad(g, [x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1], [0,-1,0], rgb, sp);
-    pushQuad(g, [x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1], [1,0,0], rgb, sp);
-    pushQuad(g, [x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0], [-1,0,0], rgb, sp);
-  }
-  // Chamfered box (beveled top & bottom edges for machined enclosure look)
-  function addChamferBox(gi, cx, cy, cz, sx, sy, sz, bev, rgb, sp) {
-    var g = groups[gi], hx = sx / 2, hy = sy / 2, hz = sz / 2;
-    var ix = hx - bev, iy = hy - bev, iz = hz - bev;
-    // Main vertical faces
-    pushQuad(g, [cx-ix,cy-iy,cz+hz],[cx+ix,cy-iy,cz+hz],[cx+ix,cy+iy,cz+hz],[cx-ix,cy+iy,cz+hz], [0,0,1], rgb, sp);
-    pushQuad(g, [cx+ix,cy-iy,cz-hz],[cx-ix,cy-iy,cz-hz],[cx-ix,cy+iy,cz-hz],[cx+ix,cy+iy,cz-hz], [0,0,-1], rgb, sp);
-    pushQuad(g, [cx+hx,cy-iy,cz+iz],[cx+hx,cy-iy,cz-iz],[cx+hx,cy+iy,cz-iz],[cx+hx,cy+iy,cz+iz], [1,0,0], rgb, sp);
-    pushQuad(g, [cx-hx,cy-iy,cz-iz],[cx-hx,cy-iy,cz+iz],[cx-hx,cy+iy,cz+iz],[cx-hx,cy+iy,cz-iz], [-1,0,0], rgb, sp);
-    // Top and bottom flat faces
-    pushQuad(g, [cx-ix,cy+hy,cz+iz],[cx+ix,cy+hy,cz+iz],[cx+ix,cy+hy,cz-iz],[cx-ix,cy+hy,cz-iz], [0,1,0], rgb, sp);
-    pushQuad(g, [cx-ix,cy-hy,cz-iz],[cx+ix,cy-hy,cz-iz],[cx+ix,cy-hy,cz+iz],[cx-ix,cy-hy,cz+iz], [0,-1,0], rgb, sp);
-    // 4 Vertical corner chamfers
-    var s2 = 0.7071;
-    pushQuad(g, [cx+ix,cy-iy,cz+hz],[cx+hx,cy-iy,cz+iz],[cx+hx,cy+iy,cz+iz],[cx+ix,cy+iy,cz+hz], [s2,0,s2], rgb, sp);
-    pushQuad(g, [cx+hx,cy-iy,cz-iz],[cx+ix,cy-iy,cz-hz],[cx+ix,cy+iy,cz-hz],[cx+hx,cy+iy,cz-iz], [s2,0,-s2], rgb, sp);
-    pushQuad(g, [cx-ix,cy-iy,cz-hz],[cx-hx,cy-iy,cz-iz],[cx-hx,cy+iy,cz-iz],[cx-ix,cy+iy,cz-hz], [-s2,0,-s2], rgb, sp);
-    pushQuad(g, [cx-hx,cy-iy,cz+iz],[cx-ix,cy-iy,cz+hz],[cx-ix,cy+iy,cz+hz],[cx-hx,cy+iy,cz+iz], [-s2,0,s2], rgb, sp);
-    // Top edge bevels
-    pushQuad(g, [cx-ix,cy+iy,cz+hz],[cx+ix,cy+iy,cz+hz],[cx+ix,cy+hy,cz+iz],[cx-ix,cy+hy,cz+iz], [0,s2,s2], rgb, sp);
-    pushQuad(g, [cx+ix,cy+iy,cz-hz],[cx-ix,cy+iy,cz-hz],[cx-ix,cy+hy,cz-iz],[cx+ix,cy+hy,cz-iz], [0,s2,-s2], rgb, sp);
-    pushQuad(g, [cx+hx,cy+iy,cz+iz],[cx+hx,cy+iy,cz-iz],[cx+ix,cy+hy,cz-iz],[cx+ix,cy+hy,cz+iz], [s2,s2,0], rgb, sp);
-    pushQuad(g, [cx-hx,cy+iy,cz-iz],[cx-hx,cy+iy,cz+iz],[cx-ix,cy+hy,cz+iz],[cx-ix,cy+hy,cz-iz], [-s2,s2,0], rgb, sp);
-    // Bottom edge bevels
-    pushQuad(g, [cx-ix,cy-hy,cz+iz],[cx+ix,cy-hy,cz+iz],[cx+ix,cy-iy,cz+hz],[cx-ix,cy-iy,cz+hz], [0,-s2,s2], rgb, sp);
-    pushQuad(g, [cx+ix,cy-hy,cz-iz],[cx-ix,cy-hy,cz-iz],[cx-ix,cy-iy,cz-hz],[cx+ix,cy-iy,cz-hz], [0,-s2,-s2], rgb, sp);
-    pushQuad(g, [cx+ix,cy-hy,cz+iz],[cx+ix,cy-hy,cz-iz],[cx+hx,cy-iy,cz-iz],[cx+hx,cy-iy,cz+iz], [s2,-s2,0], rgb, sp);
-    pushQuad(g, [cx-ix,cy-hy,cz-iz],[cx-ix,cy-hy,cz+iz],[cx-hx,cy-iy,cz+iz],[cx-hx,cy-iy,cz-iz], [-s2,-s2,0], rgb, sp);
-    // 8 Corner triangles
-    var s3 = 0.5774;
-    pushTri(g, [cx+ix,cy+iy,cz+hz],[cx+hx,cy+iy,cz+iz],[cx+ix,cy+hy,cz+iz], [s3,s3,s3], rgb, sp);
-    pushTri(g, [cx+hx,cy+iy,cz-iz],[cx+ix,cy+iy,cz-hz],[cx+ix,cy+hy,cz-iz], [s3,s3,-s3], rgb, sp);
-    pushTri(g, [cx-ix,cy+iy,cz-hz],[cx-hx,cy+iy,cz-iz],[cx-ix,cy+hy,cz-iz], [-s3,s3,-s3], rgb, sp);
-    pushTri(g, [cx-hx,cy+iy,cz+iz],[cx-ix,cy+iy,cz+hz],[cx-ix,cy+hy,cz+iz], [-s3,s3,s3], rgb, sp);
-    pushTri(g, [cx+hx,cy-iy,cz+iz],[cx+ix,cy-iy,cz+hz],[cx+ix,cy-hy,cz+iz], [s3,-s3,s3], rgb, sp);
-    pushTri(g, [cx+ix,cy-iy,cz-hz],[cx+hx,cy-iy,cz-iz],[cx+ix,cy-hy,cz-iz], [s3,-s3,-s3], rgb, sp);
-    pushTri(g, [cx-hx,cy-iy,cz-iz],[cx-ix,cy-iy,cz-hz],[cx-ix,cy-hy,cz-iz], [-s3,-s3,-s3], rgb, sp);
-    pushTri(g, [cx-ix,cy-iy,cz+hz],[cx-hx,cy-iy,cz+iz],[cx-ix,cy-hy,cz+iz], [-s3,-s3,s3], rgb, sp);
-  }
-  function addCyl(gi, cx, cy, cz, rad, h, segs, rgb, sp) {
-    var g = groups[gi], y0 = cy - h / 2, y1 = cy + h / 2;
-    for (var i = 0; i < segs; i++) {
-      var a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
-      var c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
-      var n = norm3([c0 + c1, 0, s0 + s1]);
-      var p00 = [cx + c0 * rad, y0, cz + s0 * rad], p10 = [cx + c1 * rad, y0, cz + s1 * rad];
-      var p11 = [cx + c1 * rad, y1, cz + s1 * rad], p01 = [cx + c0 * rad, y1, cz + s0 * rad];
-      pushQuad(g, p00, p10, p11, p01, n, rgb, sp);
-      pushTri(g, [cx, y1, cz], p01, p11, [0, 1, 0], rgb, sp);
-      pushTri(g, [cx, y0, cz], p10, p00, [0, -1, 0], rgb, sp);
-    }
-  }
-
-  // Palette matching HydroWitness v3 matte charcoal + HydroWitness teal + real PCB hardware
-  var BODY = [0.19, 0.21, 0.23];
-  var BODY_DARK = [0.11, 0.13, 0.15];
-  var TEAL = [0.11, 0.53, 0.53];
-  var TEAL_HI = [0.18, 0.64, 0.64];
-  var PCB_ESP = [0.09, 0.36, 0.31];
-  var PCB_MPU = [0.16, 0.38, 0.84];
-  var PCB_MIC = [0.30, 0.24, 0.56];
-  var METAL = [0.64, 0.69, 0.74];
-  var GOLD = [0.80, 0.68, 0.32];
-  var LENS = [0.22, 0.29, 0.35];
-
-  // ---- GROUP 0: Lower Enclosure Base + Internal Electronics ----
-  // Hollow walls + thickened 3.5mm rigid vibration floor
-  var W = 2.36, D = 1.56, BH = 0.54, WT = 0.11;
-  addBox(0, 0, -BH / 2 + 0.055, 0, W - 0.08, 0.11, D - 0.08, BODY, 0.18); // Rigid bottom floor
-  addChamferBox(0, 0, 0, D / 2 - WT / 2, W, BH, WT, 0.03, BODY, 0.2);     // Front wall
-  addChamferBox(0, 0, 0, -D / 2 + WT / 2, W, BH, WT, 0.03, BODY, 0.2);    // Back wall
-  addChamferBox(0, -W / 2 + WT / 2, 0, 0, WT, BH, D - WT * 1.4, 0.03, BODY, 0.2); // Left wall
-  addChamferBox(0, W / 2 - WT / 2, 0, 0, WT, BH, D - WT * 1.4, 0.03, BODY, 0.2);  // Right wall
-  // 4 internal corner M3 screw posts
-  var px = W / 2 - 0.20, pz = D / 2 - 0.20;
-  [[-px,-pz],[px,-pz],[-px,pz],[px,pz]].forEach(function (p) {
-    addCyl(0, p[0], 0.01, p[1], 0.075, BH - 0.06, 14, BODY_DARK, 0.2);
-  });
-  // Internal structural rib separating ESP32 & vibration floor bay
-  addBox(0, -0.02, -0.15, 0, 0.08, 0.14, D - 0.24, BODY_DARK, 0.15);
-  // Front HydroWitness Teal raised badge (clean industrial beveled nameplate)
-  addChamferBox(0, -0.16, -0.02, D / 2 + 0.024, 1.38, 0.27, 0.052, 0.02, TEAL, 0.36);
-  addChamferBox(0, -0.68, -0.02, D / 2 + 0.053, 0.16, 0.15, 0.014, 0.005, TEAL_HI, 0.45);
-  addBox(0, -0.02, 0.01, D / 2 + 0.052, 0.92, 0.032, 0.012, TEAL_HI, 0.45);
-  addBox(0, -0.12, -0.06, D / 2 + 0.052, 0.62, 0.022, 0.012, TEAL_HI, 0.45);
-  // Side USB-C port cutout & acoustic mic port on right wall
-  addBox(0, W / 2 + 0.005, -0.09, -0.26, 0.02, 0.07, 0.20, BODY_DARK, 0.1);
-  addBox(0, W / 2 + 0.005, -0.06, 0.34, 0.02, 0.09, 0.09, BODY_DARK, 0.1);
-
-  // Internal Component 1: ESP32 DevKit V1 (left/front-left bay)
-  addBox(0, -0.26, -0.13, 0.28, 1.18, 0.055, 0.54, PCB_ESP, 0.32);
-  addBox(0, -0.64, -0.07, 0.28, 0.36, 0.065, 0.36, METAL, 0.85);   // RF shield can
-  addBox(0, 0.26, -0.09, 0.28, 0.14, 0.05, 0.16, METAL, 0.85);    // Micro-USB / USB-C
-  addBox(0, -0.26, -0.09, 0.52, 1.06, 0.045, 0.045, BODY_DARK, 0.2); // Header pins
-  addBox(0, -0.26, -0.09, 0.04, 1.06, 0.045, 0.045, BODY_DARK, 0.2);
-
-  // Internal Component 2: 3-axis 1 kHz vibration sensor module (rigidly mounted on floor)
-  addBox(0, 0.32, -0.14, -0.24, 0.46, 0.055, 0.36, PCB_MPU, 0.38);
-  addBox(0, 0.32, -0.10, -0.24, 0.12, 0.03, 0.12, BODY_DARK, 0.25); // QFN MEMS IC
-  addBox(0, 0.52, -0.10, -0.24, 0.04, 0.05, 0.28, GOLD, 0.85);      // I2C pin strip
-
-  // Internal Component 3: 16 kHz digital acoustic sensing module (near right-side acoustic port)
-  addBox(0, 0.86, -0.13, 0.26, 0.28, 0.05, 0.32, PCB_MIC, 0.35);
-  addBox(0, 0.86, -0.09, 0.26, 0.12, 0.03, 0.10, METAL, 0.85);
-
-  // Internal Component 4: Active piezo buzzer (back-left corner, isolated from mic)
-  addCyl(0, -0.82, -0.08, -0.34, 0.17, 0.20, 18, BODY_DARK, 0.3);
-  addCyl(0, -0.82, 0.025, -0.34, 0.04, 0.01, 12, METAL, 0.6);
-
-  // ---- GROUP 1: Removable Top Lid with Hose-Clamp Channel ----
-  var LY = BH / 2 + 0.10;
-  addChamferBox(1, 0, LY, 0, W, 0.20, D, 0.035, BODY, 0.22);
-  // Two parallel hose-clamp guide ribs down center of lid
-  addChamferBox(1, -0.19, LY + 0.12, 0, 0.075, 0.065, D - 0.08, 0.015, BODY, 0.26);
-  addChamferBox(1, 0.19, LY + 0.12, 0, 0.075, 0.065, D - 0.08, 0.015, BODY, 0.26);
-  // Subtle recessed dark hose-clamp strap seat
-  addBox(1, 0, LY + 0.098, 0, 0.28, 0.01, D - 0.08, BODY_DARK, 0.15);
-  // 4 Countersunk M3 corner screw heads on lid
-  [[-px,-pz],[px,-pz],[-px,pz],[px,pz]].forEach(function (p) {
-    addCyl(1, p[0], LY + 0.098, p[1], 0.07, 0.014, 14, BODY_DARK, 0.35);
-    addCyl(1, p[0], LY + 0.104, p[1], 0.04, 0.01, 10, METAL, 0.75);
-  });
-
-  // ---- GROUP 2: Snap-In Teal LED & Button Bezel ----
-  var BY = LY + 0.105;
-  addChamferBox(2, 0.56, BY, -0.04, 0.56, 0.036, 0.44, 0.012, TEAL, 0.38);
-  // 3 Status LED apertures (top row) + 1 central calibration tactile pushbutton
-  addCyl(2, 0.41, BY + 0.02, -0.15, 0.048, 0.022, 14, LENS, 0.75);
-  addCyl(2, 0.56, BY + 0.02, -0.15, 0.048, 0.022, 14, LENS, 0.75);
-  addCyl(2, 0.71, BY + 0.02, -0.15, 0.048, 0.022, 14, LENS, 0.75);
-  addCyl(2, 0.56, BY + 0.028, 0.04, 0.082, 0.036, 18, BODY_DARK, 0.35);
-
-  function upload(g) {
-    function buf(arr) {
-      var b = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, b);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
-      return b;
-    }
-    return {
-      pos: buf(g.pos), norm: buf(g.norm), col: buf(g.col), spec: buf(g.spec),
-      count: g.pos.length / 3
-    };
-  }
-  var meshes = groups.map(upload);
-
-  var aPos = gl.getAttribLocation(prog, "aPos");
-  var aNorm = gl.getAttribLocation(prog, "aNorm");
-  var aCol = gl.getAttribLocation(prog, "aCol");
-  var aSpec = gl.getAttribLocation(prog, "aSpec");
-  var uMvp = gl.getUniformLocation(prog, "uMvp");
-  var uModel = gl.getUniformLocation(prog, "uModel");
-  var uOffset = gl.getUniformLocation(prog, "uOffset");
-  var uEye = gl.getUniformLocation(prog, "uEye");
+    void main() {
+      vec3 n = normalize(N);
+      vec3 v = normalize(V);
+      vec3 r = reflect(-v,n);
+      float s = surface.a;
+      float fr = pow(1. - clamp(dot(n,v),0.,1.),3.);
+      float key = max(dot(normalize(vec3(-.78,.85,.42)),n),0.);
+      float fill = max(dot(normalize(vec3(1.,.4,.3)),n),0.);
+      float hemi = .5+.5*n.y;
+      vec3 light = mix(vec3(.53,.73,.93),vec3(1.),hemi)*(.52+.42*hemi+.38*key+.16*fill);
+      float card = glint(r, vec3(-.88,.8,-.4), 12.)*.53
+                 + glint(r, vec3(.8,1.,.3), 18.)*.33
+                 + glint(r, vec3(-.8,.25,1.), 25.)*.31;
+      float edge = glint(r,vec3(.42,.21,-.9), 5.)*fr;
+      float grain = fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453)-.5;
+      vec3 col = surface.rgb*(light + glow) + s*(card*vec3(.86,.93,1.) + (.48*edge+.09*fr)*vec3(.59,.8,1.));
+      gl_FragColor = vec4(col + grain*.013,1.);
+    }`;
+  // sRGB studio albedo and reflection strength for the 16 mesh materials.
+  const palette = [
+    .20,.24,.29,.48, .04,.34,.82,.41, .76,.53,.25,.8, .12,.17,.22,.3,
+    .053,.069,.087,.07, .035,.28,.285,.22, .097,.136,.18,.25, .65,.73,.80,.74,
+    .033,.092,.126,.7, .64,.72,.80,.24, .074,.082,.108,.09, .016,.027,.038,.025,
+    .043,.535,1.,.21, .28,.67,1.,.2, .90,.95,1.,.06, .06,.42,.47,.57
+  ];
 
   // Minimal 4x4 matrix math
   function mul(a, b) {
@@ -278,19 +104,6 @@
     var f = 1 / Math.tan(fov / 2), nf = 1 / (near - far);
     return new Float32Array([f/asp,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
   }
-  function lookAt(eye, tgt, up) {
-    var z = norm3([eye[0]-tgt[0], eye[1]-tgt[1], eye[2]-tgt[2]]);
-    var x = norm3([up[1]*z[2]-up[2]*z[1], up[2]*z[0]-up[0]*z[2], up[0]*z[1]-up[1]*z[0]]);
-    var y = [z[1]*x[2]-z[2]*x[1], z[2]*x[0]-z[0]*x[2], z[0]*x[1]-z[1]*x[0]];
-    return new Float32Array([
-      x[0], y[0], z[0], 0,
-      x[1], y[1], z[1], 0,
-      x[2], y[2], z[2], 0,
-      -(x[0]*eye[0]+x[1]*eye[1]+x[2]*eye[2]),
-      -(y[0]*eye[0]+y[1]*eye[1]+y[2]*eye[2]),
-      -(z[0]*eye[0]+z[1]*eye[1]+z[2]*eye[2]), 1
-    ]);
-  }
   function rotY(a) {
     var c = Math.cos(a), s = Math.sin(a);
     return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]);
@@ -300,116 +113,292 @@
     return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]);
   }
 
-  var yaw = -0.58, pitch = 0.48, targetYaw = yaw, targetPitch = pitch;
-  var exploded = false, explodeT = 0, autoSpin = !reduce;
-  var dragging = false, lastX = 0, lastY = 0, lastTime = performance.now();
 
-  function resize() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = Math.max(300, Math.round(canvas.clientWidth * dpr));
-    var h = Math.max(220, Math.round(canvas.clientHeight * dpr));
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w; canvas.height = h;
-      gl.viewport(0, 0, w, h);
+  // Two uint32 counts, packed vertices (3 int16 position, 3 int8 normal,
+  // uint8 material) and uint16 triangle indices per group, all little-endian.
+  function upload(gl, bytes) {
+    const groups = [];
+    const view = new DataView(bytes);
+    let p = 0;
+    function buffer(target, length) {
+      const data = new Uint8Array(bytes, p, length);
+      const out = gl.createBuffer();
+      gl.bindBuffer(target, out);
+      gl.bufferData(target, data, gl.STATIC_DRAW);
+      p += length;
+      return out;
     }
+    for (let i = 0; i < 4; i++) {
+      const n = view.getUint32(p, true);
+      const count = view.getUint32(p + 4, true);
+      p += 8;
+      const vertices = buffer(gl.ARRAY_BUFFER, n * 10);
+      const indices = buffer(gl.ELEMENT_ARRAY_BUFFER, count * 2);
+      groups.push({vertices, indices, count});
+    }
+    if (bytes.byteLength !== p) throw Error("Incomplete Witness Node mesh");
+    return groups;
   }
 
-  canvas.addEventListener("pointerdown", function (e) {
-    dragging = true; lastX = e.clientX; lastY = e.clientY;
-    autoSpin = false; syncSpinBtn();
-    if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener("pointermove", function (e) {
-    if (!dragging) return;
-    var dx = e.clientX - lastX, dy = e.clientY - lastY;
-    lastX = e.clientX; lastY = e.clientY;
-    targetYaw += dx * 0.0085;
-    targetPitch = Math.max(-0.35, Math.min(1.22, targetPitch + dy * 0.0075));
-  });
-  function endDrag() { dragging = false; }
-  canvas.addEventListener("pointerup", endDrag);
-  canvas.addEventListener("pointercancel", endDrag);
-
-  var btnExp = wrap.querySelector("[data-act='explode']");
-  var btnSpin = wrap.querySelector("[data-act='spin']");
-  var btnReset = wrap.querySelector("[data-act='reset']");
-  function syncSpinBtn() {
-    if (!btnSpin) return;
-    btnSpin.setAttribute("aria-pressed", String(autoSpin));
-    btnSpin.textContent = autoSpin ? "Pause spin" : "Auto-rotate";
-  }
-  if (btnExp) {
-    btnExp.addEventListener("click", function () {
-      exploded = !exploded;
-      btnExp.setAttribute("aria-pressed", String(exploded));
-      btnExp.textContent = exploded ? "Assemble view" : "Explode view";
+  function pipeline(gl) {
+    const program = gl.createProgram();
+    function attach(type, src) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, src);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+      gl.attachShader(program, shader);
+      gl.deleteShader(shader);
+    }
+    attach(gl.VERTEX_SHADER, vert);
+    attach(gl.FRAGMENT_SHADER, frag);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.CULL_FACE);
+    const uniform = name => gl.getUniformLocation(program, name);
+    gl.uniform4fv(uniform("palette[0]"), palette);
+    const bindings = ["position", "normal", "material"].map(name => {
+      const loc = gl.getAttribLocation(program, name);
+      gl.enableVertexAttribArray(loc);
+      return loc;
     });
-  }
-  if (btnSpin) {
-    btnSpin.addEventListener("click", function () { autoSpin = !autoSpin; syncSpinBtn(); });
-    syncSpinBtn();
-  }
-  if (btnReset) {
-    btnReset.addEventListener("click", function () {
-      targetYaw = -0.58; targetPitch = 0.48; exploded = false;
-      if (btnExp) { btnExp.setAttribute("aria-pressed", "false"); btnExp.textContent = "Explode view"; }
-    });
+    return {
+      bindings,
+      projection: uniform("projection"),
+      rotation: uniform("rotation"),
+      lift: uniform("lift"),
+      distance: uniform("distanceToEye")
+    };
   }
 
-  gl.enable(gl.DEPTH_TEST);
-  gl.enable(gl.CULL_FACE);
+  let active = false;
+  let visible = false;
+  let gl, locations, groups, mesh;
+  let dragging = false;
+  let auto = false;
+  let open = false;
+  let targetYaw = -.56, targetPitch = .52;
+  let yaw = targetYaw, pitch = targetPitch, spread = 0;
+  let pending = 0, prev = 0;
+  const lift = [-1.65, -.18, .963, 1.685];
+  const boardLift = .2;
 
-  function bindAttr(buf, loc, size) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+  // Project the selected component with the same camera that draws the mesh.
+  function locatePart(rotation, projection, distance) {
+    const [x, y, z] = parts[selected].point;
+    const axis = i => rotation[i]*x + rotation[i+4]*(y+boardLift) + rotation[i+8]*z;
+    const depth = distance - axis(2);
+    const left = .5 + .5 * projection[0] * axis(0) / depth;
+    const top = .5 - .5 * projection[5] * axis(1) / depth;
+    const width = canvas.clientWidth;
+    const room = (selected === 0 ? top : 1 - top) * canvas.clientHeight;
+    const labelHeight = markerLabel.offsetHeight;
+    marker.style.left = (100 * left) + "%";
+    marker.style.top = (100 * top) + "%";
+    // Keep labels on the same side during a full rotation and inside the canvas.
+    marker.classList.toggle("below", selected !== 0);
+    marker.style.setProperty("--room", (room - labelHeight - 9) + "px");
+    marker.style.setProperty("--pin-x", (left * width) + "px");
+    marker.style.setProperty("--pin-width", width + "px");
   }
 
-  var visible = true;
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: 0 }).observe(wrap);
+  function changed() {
+    if (active && visible && !pending && !document.hidden) pending = requestAnimationFrame(frame);
   }
-
   function frame(now) {
-    var dt = Math.min(0.05, (now - lastTime) / 1000);
-    lastTime = now;
-    if (visible) {
-      resize();
-      if (autoSpin && !dragging) targetYaw += dt * 0.34;
-      yaw += (targetYaw - yaw) * Math.min(1, dt * 9);
-      pitch += (targetPitch - pitch) * Math.min(1, dt * 9);
-      var goal = exploded ? 1 : 0;
-      explodeT += (goal - explodeT) * Math.min(1, dt * (reduce ? 60 : 6.5));
+    pending = 0;
+    if (!active || !visible || document.hidden) return;
+    const dt = Math.min(.05, Math.max(.001, (now - prev) / 1000));
+    prev = now;
+    if (auto && !dragging) targetYaw += dt * .38;
+    const factor = reduced.matches || dragging ? 1 : 1 - Math.exp(-dt * 11);
+    yaw += (targetYaw - yaw) * factor;
+    pitch += (targetPitch - pitch) * factor;
+    spread += (Number(open) - spread) * (reduced.matches ? 1 : 1 - Math.exp(-dt * 7.7));
 
-      var eye = [0, 0.55 + explodeT * 0.25, 4.35 + explodeT * 0.45];
-      var proj = persp(0.62, canvas.width / canvas.height, 0.1, 30);
-      var view = lookAt(eye, [0, explodeT * 0.22, 0], [0, 1, 0]);
-      var model = mul(rotX(pitch), rotY(yaw));
-      var mvp = mul(mul(proj, view), model);
-
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniformMatrix4fv(uMvp, false, mvp);
-      gl.uniformMatrix4fv(uModel, false, model);
-      gl.uniform3fv(uEye, new Float32Array(eye));
-
-      var offsets = [
-        [0, 0, 0],
-        [0, explodeT * 0.58, 0],
-        [0, explodeT * 0.96, 0]
-      ];
-      for (var i = 0; i < meshes.length; i++) {
-        var m = meshes[i];
-        gl.uniform3fv(uOffset, new Float32Array(offsets[i]));
-        bindAttr(m.pos, aPos, 3);
-        bindAttr(m.norm, aNorm, 3);
-        bindAttr(m.col, aCol, 3);
-        bindAttr(m.spec, aSpec, 1);
-        gl.drawArrays(gl.TRIANGLES, 0, m.count);
-      }
+    const ratio = Math.min(2, devicePixelRatio || 1);
+    const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
+    const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+      gl.viewport(0, 0, width, height);
     }
-    requestAnimationFrame(frame);
+    const aspect = width / height;
+    const fov = .37;
+    const vertical = 5.88 + spread * 2.05 + Math.max(0, pitch - .52) * 1.5;
+    const size = inspecting ? Math.max(4.95, 4.98 / aspect) : Math.max(vertical, 6.94 / aspect);
+    const distance = size / (2 * Math.tan(fov * .5));
+    const projection = persp(fov, aspect, distance - 6, distance + 6);
+    const rotation = mul(rotX(pitch), rotY(yaw));
+    if (inspecting) locatePart(rotation, projection, distance);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix4fv(locations.projection, false, projection);
+    gl.uniformMatrix4fv(locations.rotation, false, rotation);
+    gl.uniform1f(locations.distance, distance);
+    const [pos, normal, material] = locations.bindings;
+    groups.forEach(({vertices, indices, count}, i) => {
+      if (inspecting ? i !== 1 : i === 1 && spread < .001) return;
+      gl.uniform1f(locations.lift, inspecting ? boardLift : spread * lift[i]);
+      gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
+      gl.vertexAttribPointer(pos, 3, gl.SHORT, false, 10, 0);
+      gl.vertexAttribPointer(normal, 3, gl.BYTE, true, 10, 6);
+      gl.vertexAttribPointer(material, 1, gl.UNSIGNED_BYTE, false, 10, 9);
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+    });
+    if (auto || Math.abs(yaw-targetYaw) + Math.abs(pitch-targetPitch) + Math.abs(spread-Number(open)) > .0002) changed();
   }
-  resize();
-  requestAnimationFrame(frame);
+  function setSpin(on) {
+    auto = on;
+    spin.setAttribute("aria-pressed", String(auto));
+    spin.textContent = auto ? "Pause spin" : "Auto-rotate";
+    changed();
+  }
+  function setOpen(on) {
+    open = on;
+    explode.setAttribute("aria-pressed", String(open));
+    explode.textContent = open ? "Assemble view" : "Explode view";
+    changed();
+  }
+  function rotate(dx, dy) {
+    setSpin(false);
+    targetYaw += dx;
+    targetPitch = Math.max(inspecting ? .85 : -.85, Math.min(inspecting ? 1.53 : 1.36, targetPitch + dy));
+    changed();
+  }
+  function selectPart(index) {
+    selected = index;
+    tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === index)));
+    markerLabel.textContent = parts[index].label;
+    guide.querySelector("p").textContent = parts[index].text;
+    changed();
+  }
+  function showBoard(on) {
+    inspecting = on;
+    setSpin(false);
+    guide.hidden = marker.hidden = !on;
+    hint.hidden = on;
+    board.setAttribute("aria-expanded", String(on));
+    board.textContent = on ? "Close guide" : "Board guide";
+    caption.textContent = on ? "Sensing board · Concept layout" : "Witness Node v3 · Concept model";
+    explode.textContent = on ? "Explode view" : open ? "Assemble view" : "Explode view";
+    explode.setAttribute("aria-pressed", String(!on && open));
+    if (on) {
+      yaw = targetYaw = -.21;
+      pitch = targetPitch = 1.14;
+      selectPart(selected);
+    } else {
+      yaw = targetYaw = -.56;
+      pitch = targetPitch = .52;
+    }
+    changed();
+  }
+  tabs.forEach((tab, i) => tab.addEventListener("click", () => selectPart(i)));
+  board.onclick = () => showBoard(!inspecting);
+  document.addEventListener("keydown", event => {
+    // WebKit can leave focus on the page body after a pointer click.
+    if (event.key === "Escape" && inspecting &&
+        (wrap.contains(event.target) || (visible && event.target === document.body))) {
+      showBoard(false);
+      board.focus({preventScroll:true});
+    }
+  });
+  reset.onclick = () => {
+    if (inspecting) showBoard(false);
+    setSpin(false);
+    setOpen(false);
+    targetYaw = Math.round((yaw + .56) / (2*Math.PI)) * 2*Math.PI - .56;
+    targetPitch = .52;
+  };
+  spin.onclick = () => setSpin(!auto);
+  explode.onclick = () => {
+    const next = inspecting || !open;
+    if (inspecting) showBoard(false);
+    setOpen(next);
+  };
+  canvas.addEventListener("keydown", event => {
+    const step = {ArrowLeft:[-.22,0], ArrowRight:[.22,0], ArrowUp:[0,.15], ArrowDown:[0,-.15]}[event.key];
+    if (!step) return;
+    event.preventDefault();
+    rotate(...step);
+  });
+  let x, y;
+  canvas.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    dragging = true;
+    x = event.clientX;
+    y = event.clientY;
+    canvas.setPointerCapture(event.pointerId);
+    setSpin(false);
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (!dragging || !event.isPrimary) return;
+    rotate((event.clientX - x) * .009, (event.clientY - y) * .007);
+    x = event.clientX;
+    y = event.clientY;
+  });
+  canvas.addEventListener("lostpointercapture", () => { dragging = false; });
+  reduced.addEventListener("change", () => setSpin(false));
+  document.addEventListener("visibilitychange", changed);
+  window.addEventListener("pageshow", changed);
+  if (window.ResizeObserver) new ResizeObserver(changed).observe(wrap);
+  else window.addEventListener("resize", changed);
+
+  function fallback() {
+    active = false;
+    if (inspecting) showBoard(false);
+    canvas.hidden = actions.hidden = hint.hidden = true;
+    poster.hidden = false;
+    caption.textContent = "3D view unavailable. Showing the exploded concept.";
+    wrap.setAttribute("aria-busy", "false");
+  }
+  function ready() {
+    locations = pipeline(gl);
+    groups = upload(gl, mesh);
+    active = true;
+    canvas.hidden = actions.hidden = hint.hidden = false;
+    poster.hidden = true;
+    caption.textContent = "Witness Node v3 · Concept model";
+    wrap.setAttribute("aria-busy", "false");
+    changed();
+  }
+  canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); fallback(); });
+  canvas.addEventListener("webglcontextrestored", () => {
+    if (!mesh) return;
+    try { ready(); } catch { fallback(); }
+  });
+  async function start() {
+    try {
+      if (!window.DecompressionStream) return fallback();
+      gl = canvas.getContext("webgl", {alpha:true, antialias:true, powerPreference:"low-power"});
+      if (!gl) return fallback();
+      wrap.setAttribute("aria-busy","true");
+      caption.textContent = "Loading the 3D model…";
+      const response = await fetch("assets/witness.bin");
+      if (!response.ok) return fallback();
+      const data = response.body.pipeThrough(new DecompressionStream("gzip"));
+      mesh = await new Response(data).arrayBuffer();
+      ready();
+    } catch {
+      fallback();
+    }
+  }
+  if ("IntersectionObserver" in window) {
+    const lazy = new IntersectionObserver(entries => {
+      if (!entries[0].isIntersecting) return;
+      lazy.disconnect();
+      start();
+    }, { rootMargin:"500px" });
+    lazy.observe(wrap);
+    new IntersectionObserver(entries => {
+      visible = entries[0].isIntersecting;
+      changed();
+    }).observe(wrap);
+  } else {
+    visible = true;
+    start();
+  }
 })();
