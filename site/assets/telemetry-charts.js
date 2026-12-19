@@ -300,7 +300,8 @@
           lineStyle: { color: AMBER, type: "dashed", width: 1.8 },
           label: {
             formatter: "Low-head threshold (8.0 cm)",
-            position: "insideEndTop",
+            position: "insideStartBottom",
+            distance: 6,
             color: AMBER,
             fontWeight: 600,
             fontSize: 11.5

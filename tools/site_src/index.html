@@ -6,7 +6,6 @@ scripts: assets/replay-logic.js, assets/home.js
 <section class="hero" aria-labelledby="headline">
   <div class="wrap hero-grid">
     <div class="hero-copy seq">
-      <p class="eyebrow">Static Head Labs · Read-Only Water Security</p>
       <h1 id="headline">When SCADA lies,<br><em>the pump still tells the truth.</em></h1>
       <p class="lede">HydroWitness clamps outside existing pump housings with zero PLC wiring and zero write path. It verifies physical vibration and sound against control-room telemetry and counts down minutes left before pressure drops below 20 psi.</p>
       <div class="cta">
@@ -46,14 +45,13 @@ scripts: assets/replay-logic.js, assets/home.js
     <div class="stat-item"><b>100%</b><span>Unit 2 zero-shot hardware (194/194 run, 121/121 stop)</span></div>
     <div class="stat-item"><b>0 / 616</b><span>Physical audio &amp; tap spoofs fooled dual sensors</span></div>
     <div class="stat-item"><b>13 / 13</b><span>Gravity drawdown bounds held (0.0 min late)</span></div>
-    <div class="stat-item"><b>7 / 7</b><span>Unseen BATADAL attacks caught w/ alarms (0 FP / 365 d)</span></div>
+    <div class="stat-item"><b>7 / 7</b><span>Unseen BATADAL attacks caught (0 FP in 365 days)</span></div>
     <div class="stat-item"><b>0 / 446</b><span>{{RIGOR_FALSE_SHORT}}</span></div>
   </div>
 </section>
 
 <section class="sec" id="modes" aria-labelledby="modes-title">
   <div class="wrap">
-    <span class="sec-label">Deterministic verification</span>
     <div class="head rv">
       <h2 id="modes-title">How HydroWitness responds across five failure modes.</h2>
       <p>Select a scenario below to inspect what SCADA displays, what the clamp-on Witness Node measures, which deterministic rule fires, and the exact verified latency.</p>
@@ -78,11 +76,11 @@ scripts: assets/replay-logic.js, assets/home.js
       </div>
       <div class="mode-side">
         <div>
-          <span class="eyebrow">Latched verdict</span>
+          <span class="mode-tag">Latched verdict</span>
           <p class="mode-verdict">Red in 95 seconds</p>
           <p class="fine">Frozen screen reached red in 95 seconds (Amber at 65 s) without waiting for low-level tank switches.</p>
         </div>
-        <p class="mode-proof">VERIFIED · 30/30 simulated runs + live EVT-01 ~2 s shutoff clip</p>
+        <p class="mode-proof">Verified: 30/30 simulated runs + live EVT-01 ~2 s shutoff clip</p>
       </div>
     </div>
 
@@ -97,11 +95,11 @@ scripts: assets/replay-logic.js, assets/home.js
       </div>
       <div class="mode-side">
         <div>
-          <span class="eyebrow">Latched verdict</span>
+          <span class="mode-tag">Latched verdict</span>
           <p class="mode-verdict">Red in 50 seconds</p>
           <p class="fine">Replayed data reached red in 50 seconds. Plain alarm panels stay blind until the tank actually runs dry.</p>
         </div>
-        <p class="mode-proof">VERIFIED · 30/30 simulated runs + BATADAL partial-replay fix</p>
+        <p class="mode-proof">Verified: 30/30 simulated runs + BATADAL partial-replay fix</p>
       </div>
     </div>
 
@@ -116,11 +114,11 @@ scripts: assets/replay-logic.js, assets/home.js
       </div>
       <div class="mode-side">
         <div>
-          <span class="eyebrow">Latched verdict</span>
+          <span class="mode-tag">Latched verdict</span>
           <p class="mode-verdict">Automatic Red (no operator walk needed)</p>
           <p class="fine">Single-pump forgery alerts Amber first to protect 2 a.m. trust; two corroborating nodes auto-latch Red.</p>
         </div>
-        <p class="mode-proof">VERIFIED · Live local Modbus TCP &amp; OPC UA forged-PLC bench</p>
+        <p class="mode-proof">Verified: Live local Modbus TCP &amp; OPC UA forged-PLC bench</p>
       </div>
     </div>
 
@@ -135,11 +133,11 @@ scripts: assets/replay-logic.js, assets/home.js
       </div>
       <div class="mode-side">
         <div>
-          <span class="eyebrow">Hardware anti-spoof</span>
+          <span class="mode-tag">Hardware anti-spoof</span>
           <p class="mode-verdict">0 / 616 windows fooled</p>
           <p class="fine">326/326 audio-only and 290/290 vibration-tap attacks fooled single sensors, yet zero fooled dual-channel confirmation.</p>
         </div>
-        <p class="mode-proof">VERIFIED ON EVT-01 · 95% Clopper-Pearson CI: 0.0%–0.6%</p>
+        <p class="mode-proof">Verified on EVT-01 (95% Clopper-Pearson CI: 0.0% to 0.6%)</p>
       </div>
     </div>
 
@@ -154,11 +152,11 @@ scripts: assets/replay-logic.js, assets/home.js
       </div>
       <div class="mode-side">
         <div>
-          <span class="eyebrow">Adaptive physics</span>
+          <span class="mode-tag">Adaptive physics</span>
           <p class="mode-verdict">13 / 13 physical bounds held</p>
           <p class="fine">Cut extreme-demand late bounds in 310 randomized EPANET systems by 75% (12/40 → 3/40) and held 13/13 physical rig checkpoints.</p>
         </div>
-        <p class="mode-proof">VERIFIED · 0.0 min late across steady, Torricelli &amp; mid-run valve surge</p>
+        <p class="mode-proof">Verified: 0.0 min late across steady, Torricelli &amp; mid-run valve surge</p>
       </div>
     </div>
   </div>
@@ -166,7 +164,6 @@ scripts: assets/replay-logic.js, assets/home.js
 
 <section class="sec alt" id="physical-proof" aria-labelledby="physical-title">
   <div class="wrap">
-    <span class="sec-label">Physical bench proof · EVT-01 verified</span>
     <div class="head rv">
       <h2 id="physical-title">Not just simulation. Verified on real hardware and water.</h2>
       <p>Inspect our physical two-unit cross-equipment recordings, unedited ~2-second hardware escalation clip, 616-window physical anti-spoof suite, and empirical gravity water drawdown results.</p>
@@ -219,9 +216,8 @@ scripts: assets/replay-logic.js, assets/home.js
   <div class="wrap">
     <div class="signal-grid">
       <div class="rv">
-        <span class="sec-label">Live signal comparison</span>
         <h2 id="signal-title">One pump. Two stories.</h2>
-        <p>The control room says Pump 2 is running. Clamped outside the housing, the Witness Node samples 1 kHz vibration and 16 kHz sound and detects the motor has gone silent—without a single wire into the PLC cabinet.</p>
+        <p>The control room says Pump 2 is running. Clamped outside the housing, the Witness Node samples 1 kHz vibration and 16 kHz sound and detects the motor has gone silent, without a single wire into the PLC cabinet.</p>
         <a class="text-link" href="how-it-works.html">See how the platform works <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </div>
       <div class="scope rv" data-state="amber">
@@ -252,9 +248,8 @@ scripts: assets/replay-logic.js, assets/home.js
   <div class="wrap">
     <div class="incident-grid">
       <div class="rv">
-        <span class="sec-label">Market reality</span>
         <h2>Enterprise OT ignores 81% of water utilities.</h2>
-        <p>Over 40,000 U.S. community water systems serve 3,300 or fewer residents—often one operator watching one SCADA screen with zero budget for $50,000+ enterprise network monitors.</p>
+        <p>Over 40,000 U.S. community water systems serve 3,300 or fewer residents, often with one operator watching one SCADA screen and zero budget for $50,000+ enterprise network monitors.</p>
         <p class="fine">More than 70% of surveyed systems in an <a href="https://nextgov.com/cybersecurity/2024/05/more-70-surveyed-water-systems-failed-meet-epa-cyber-standards/396727">EPA review</a> failed baseline cybersecurity standards. A 2-pump HydroWitness starter kit ($598 target) clears municipal micro-purchase limits immediately.</p>
       </div>
       <div class="events rv">
@@ -278,7 +273,6 @@ scripts: assets/replay-logic.js, assets/home.js
         </video>
       </div>
       <div class="rv">
-        <span class="sec-label">38-second overview</span>
         <h2>How much pressure time is left?</h2>
         <p id="film-summary">When a screen freezes at 2:00 a.m., the Time-to-Trouble clock anchors to the last verified tank reading and computes conservative minutes before critical pressure drops below 20 psi.</p>
         <details class="film-notes">
@@ -305,7 +299,6 @@ scripts: assets/replay-logic.js, assets/home.js
 
 <section class="sec alt" id="moat">
   <div class="wrap">
-    <span class="sec-label">Technology moat · Open core + defensible hardware &amp; data</span>
     <div class="head rv">
       <h2>Auditable where utilities demand trust. Defensible where value compounds.</h2>
       <p>Water operators refuse black-box software near critical controls. Our open-core architecture turns auditability into distribution while building four structural commercial moats.</p>
@@ -325,12 +318,12 @@ scripts: assets/replay-logic.js, assets/home.js
       <div class="moat-row">
         <span class="moat-num">03</span>
         <h3>Zero-digital-twin hydraulic bounds</h3>
-        <p>Small utilities rarely own calibrated EPANET models. Our adaptive static-head countdown delivers conservative 20 psi safety margins out of the box—verified across 310 randomized EPANET systems (0/200 unsafe inside assumptions) and 13/13 physical gravity drawdown checkpoints.</p>
+        <p>Small utilities rarely own calibrated EPANET models. Our adaptive static-head countdown delivers conservative 20 psi safety margins out of the box, verified across 310 randomized EPANET systems (0/200 unsafe inside assumptions) and 13/13 physical gravity drawdown checkpoints.</p>
       </div>
       <div class="moat-row">
         <span class="moat-num">04</span>
         <h3>Fleet signature &amp; RWA distribution moat</h3>
-        <p>Closed-source HydroWitness Pro SaaS ($49/mo) aggregates anonymized multi-brand pump acoustic/bearing-wear signatures across deployed stations alongside state Rural Water Association circuit-rider kits—creating a compounding data and channel moat.</p>
+        <p>Closed-source HydroWitness Pro SaaS ($49/mo) aggregates anonymized multi-brand pump acoustic/bearing-wear signatures across deployed stations alongside state Rural Water Association circuit-rider kits, creating a compounding data and channel moat.</p>
       </div>
     </div>
 
@@ -349,7 +342,7 @@ scripts: assets/replay-logic.js, assets/home.js
     <div class="cta">
       <a class="btn primary" href="contact.html">Request 90-Day Shadow Pilot <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       <a class="btn ghost" href="demo.html">Launch Live Demo</a>
-      <a class="text-link" href="https://github.com/Younus0v/hydrowitness/blob/main/docs/TECHNICAL_PAPER.md">Technical Preprint ↗</a>
+      <a class="text-link" href="https://doi.org/10.5281/zenodo.25427979">Preprint (Zenodo DOI) ↗</a>
     </div>
   </div>
 </section>
