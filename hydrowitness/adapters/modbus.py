@@ -35,6 +35,7 @@ class ModbusClient:
         while len(buf) < n:
             chunk = s.recv(n - len(buf))
             if not chunk:
+                self.close()
                 raise AdapterError("Modbus connection closed")
             buf += chunk
         return buf
