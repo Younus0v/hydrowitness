@@ -4,6 +4,7 @@
 
 [![Live Website](https://img.shields.io/badge/Website-hydrowitness.vercel.app-0066CC)](https://hydrowitness.vercel.app)
 [![Interactive Demo](https://img.shields.io/badge/Live%20Demo-Try%20in%20Browser-091320)](https://hydrowitness.vercel.app/demo.html)
+[![Technical Preprint](https://img.shields.io/badge/Paper-Technical%20Preprint-0062D1)](docs/TECHNICAL_PAPER.md)
 [![CI Checks](https://github.com/Younus0v/hydrowitness/actions/workflows/ci.yml/badge.svg)](https://github.com/Younus0v/hydrowitness/actions/workflows/ci.yml)
 [![Instagram](https://img.shields.io/badge/Instagram-%40hydrowitness-E1306C)](https://www.instagram.com/hydrowitness/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-17744A)](LICENSE)
@@ -18,6 +19,19 @@ HydroWitness is a read-only safety net for small water systems. It does two thin
    Drill Mode to practise.
 
 It never writes to the plant. The read-only verification software core is open source under Apache 2.0 so utilities and regulators can audit zero write-back safety; commercial Witness Node hardware ships as a factory-sealed clamp-on vibration and acoustic monitor with no pressure tap and no PLC wiring.
+
+## Verified Physical Hardware & Gravity Water Drawdown (EVT-01 Complete)
+
+HydroWitness is validated across real physical hardware, single-channel physical spoofing, power-loss onboard flash recovery, and empirical gravity tank drawdown — alongside 310 EPANET/WNTR networks and the public BATADAL benchmark.
+
+| Unit 1: Live Cold-Water Inlet Pipe | Unit 2: Unseen Held-Out Motor (Day 2) | Physical Gravity Water Drawdown (5 L Rig) |
+|---|---|---|
+| ![Unit 1 live cold-water inlet pipe hardware mount](site/assets/img/hw-real-pipe.webp) | ![Unit 2 held-out independent motor evaluation](site/assets/img/hw-real-unit2.webp) | ![Empirical gravity water drawdown curves across 3 physical runs](site/assets/img/chart-drawdown.webp) |
+| **99% dual-channel agreement** · **0 / 616** single-channel audio & tap spoofs fooled (`results/physical_spoof.md`) | **100.0% zero-shot accuracy** (`194/194` run, `121/121` stop, `0` errors — `results/measurements.md`) | **13 / 13 worst-case bounds held** (`0.0 min` late, `3.57%` steady APE — `results/drawdown_validation.md`) |
+
+- **Watch the unedited live hardware escalation video (~2 s Red LED + buzzer catch):** [hydrowitness.vercel.app/#physical-proof](https://hydrowitness.vercel.app/#physical-proof)
+- **Read the standalone technical preprint:** [`docs/TECHNICAL_PAPER.md`](docs/TECHNICAL_PAPER.md)
+- **Live power-loss flash recovery:** Survived a full 10-second power unplug with calibration intact and automatically drained queued onboard events on reconnect (`results/measurements.md`).
 
 ## 2-Minute Technical Reviewer Guide
 
@@ -126,7 +140,7 @@ floor.
 
 ## How sure are we, and what is still missing
 
-Every count above has an exact 95% interval in `results/statistics.md` (for example, 0 unsafe in 200 EPANET systems inside the clock's assumptions means the true rate is below 1.8%, not zero). Across all 446 simulated healthy site-days (400 of them in a long study on seeds the tuning never saw, plus 36 across 3 plant profiles in evaluation and 10 in drills) there were 0 false amber and 0 false red, which rules out a false warning more often than about once in 121 site-days, and no further. A wrong typed elevation moves the countdown: under the setup errors we assumed, about 1 site in 10 would start with an optimistic worst case, and the optional `setup_uncertainty_ft` allowance cuts that (`results/sensitivity.md`). Fuzz testing found two real bugs, both fixed. **All of this is simulation.**
+Every count above has an exact 95% interval in `results/statistics.md` (for example, 0 unsafe in 200 EPANET systems inside the clock's assumptions means the true rate is below 1.8%, not zero). Across all 446 simulated healthy site-days (400 of them in a long study on seeds the tuning never saw, plus 36 across 3 plant profiles in evaluation and 10 in drills) there were 0 false amber and 0 false red, which rules out a false warning more often than about once in 121 site-days, and no further. A wrong typed elevation moves the countdown: under the setup errors we assumed, about 1 site in 10 would start with an optimistic worst case, and the optional `setup_uncertainty_ft` allowance cuts that (`results/sensitivity.md`). Fuzz testing found two real bugs, both fixed. **The EPANET, BATADAL, and drill tables above are simulation benchmarks; real EVT-01 two-unit hardware, 616-window physical spoofing, 10 s power-loss backfill, and 13/13 gravity drawdown measurements are archived in `measurements/` and `results/`. Live multi-month municipal utility shadow pilots are our next field milestone.**
 
 | document | what it is |
 |---|---|
