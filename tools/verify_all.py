@@ -77,6 +77,7 @@ def main(argv=None) -> int:
     run("BATADAL benchmark report matches saved data", [PY, "tools/batadal_eval.py", "--check"], results)
     run("live ntfy report matches saved data", [PY, "tools/verify_ntfy_live.py", "--check"], results)
     run("financial model matches saved data", [PY, "tools/financial_model.py", "--check"], results)
+    run("scalability & unit-economics report matches saved data", [PY, "tools/scalability_validation.py", "--check"], results)
     run("component ablation report matches saved data", [PY, "tools/ablation_study.py", "--check"], results)
     run("live protocol & mTLS bench matches saved data", [PY, "tools/live_protocol_bench.py", "--check"], results)
     run("3D-printable enclosure STLs match generator", [PY, "tools/build_enclosure_stl.py", "--check"], results)

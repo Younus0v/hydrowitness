@@ -1,0 +1,564 @@
+{
+ "fleet_benchmark": {
+  "environment": {
+   "cpu_count": 12,
+   "platform": "Windows-11-10.0.26300-SP0",
+   "poll_interval_s": 5.0,
+   "python": "3.12.10",
+   "reference_vps_monthly_usd": 20.0
+  },
+  "headline_1000_stations": {
+   "attacks_caught": "50/50",
+   "false_alarms": 0,
+   "headroom_vs_5s_poll_x": 16.46,
+   "pro_saas_compute_margin_pct": 99.96,
+   "ram_per_station_kb": 40.7,
+   "ram_total_mb": 39.74,
+   "stations": 1000,
+   "total_tick_ms": 303.82,
+   "vps_cost_per_station_mo_usd": 0.02,
+   "witness_nodes": 2000
+  },
+  "label": "MEASURED",
+  "method": "Live single-process Python benchmark instantiating N real HydroWitnessCore engines (2 pumps / 2 HMAC-SHA256 Witness Nodes per station) running full ingest_scada + 2x ingest_node + evaluate() (7 rules, latching trust, adaptive Time-to-Trouble clock, SHA-256 evidence log) with 5% live dual-pump SCADA forgery injection.",
+  "tiers": [
+   {
+    "attacks_caught_red": 1,
+    "false_alarms": 0,
+    "headroom_vs_5s_poll_x": 1506.8,
+    "healthy_stations": 9,
+    "hmac_messages_verified": 20,
+    "injected_attacks": 1,
+    "nodes_per_sec": 6027.2,
+    "per_station_p50_ms": 0.271,
+    "per_station_p95_ms": 0.811,
+    "per_station_p99_ms": 0.811,
+    "ram_4gb_capacity_stations": 72742,
+    "ram_peak_mb": 0.43,
+    "ram_per_station_kb": 43.24,
+    "ram_total_mb": 0.42,
+    "single_core_5s_capacity_stations": 15067,
+    "stations": 10,
+    "stations_per_sec": 3013.6,
+    "total_tick_ms": 3.32,
+    "vps_cost_per_station_mo_usd": 2.0,
+    "witness_nodes": 20
+   },
+   {
+    "attacks_caught_red": 2,
+    "false_alarms": 0,
+    "headroom_vs_5s_poll_x": 313.25,
+    "healthy_stations": 48,
+    "hmac_messages_verified": 100,
+    "injected_attacks": 2,
+    "nodes_per_sec": 6265.0,
+    "per_station_p50_ms": 0.273,
+    "per_station_p95_ms": 0.643,
+    "per_station_p99_ms": 0.91,
+    "ram_4gb_capacity_stations": 76955,
+    "ram_peak_mb": 2.0,
+    "ram_per_station_kb": 40.88,
+    "ram_total_mb": 2.0,
+    "single_core_5s_capacity_stations": 15662,
+    "stations": 50,
+    "stations_per_sec": 3132.5,
+    "total_tick_ms": 15.96,
+    "vps_cost_per_station_mo_usd": 0.4,
+    "witness_nodes": 100
+   },
+   {
+    "attacks_caught_red": 6,
+    "false_alarms": 0,
+    "headroom_vs_5s_poll_x": 130.76,
+    "healthy_stations": 114,
+    "hmac_messages_verified": 240,
+    "injected_attacks": 6,
+    "nodes_per_sec": 6276.5,
+    "per_station_p50_ms": 0.285,
+    "per_station_p95_ms": 0.535,
+    "per_station_p99_ms": 0.738,
+    "ram_4gb_capacity_stations": 77212,
+    "ram_peak_mb": 4.78,
+    "ram_per_station_kb": 40.74,
+    "ram_total_mb": 4.77,
+    "single_core_5s_capacity_stations": 15691,
+    "stations": 120,
+    "stations_per_sec": 3138.3,
+    "total_tick_ms": 38.24,
+    "vps_cost_per_station_mo_usd": 0.1667,
+    "witness_nodes": 240
+   },
+   {
+    "attacks_caught_red": 12,
+    "false_alarms": 0,
+    "headroom_vs_5s_poll_x": 70.83,
+    "healthy_stations": 228,
+    "hmac_messages_verified": 480,
+    "injected_attacks": 12,
+    "nodes_per_sec": 6799.6,
+    "per_station_p50_ms": 0.265,
+    "per_station_p95_ms": 0.519,
+    "per_station_p99_ms": 0.633,
+    "ram_4gb_capacity_stations": 77258,
+    "ram_peak_mb": 9.55,
+    "ram_per_station_kb": 40.72,
+    "ram_total_mb": 9.54,
+    "single_core_5s_capacity_stations": 16998,
+    "stations": 240,
+    "stations_per_sec": 3399.8,
+    "total_tick_ms": 70.59,
+    "vps_cost_per_station_mo_usd": 0.0833,
+    "witness_nodes": 480
+   },
+   {
+    "attacks_caught_red": 25,
+    "false_alarms": 0,
+    "headroom_vs_5s_poll_x": 32.66,
+    "healthy_stations": 475,
+    "hmac_messages_verified": 1000,
+    "injected_attacks": 25,
+    "nodes_per_sec": 6531.5,
+    "per_station_p50_ms": 0.267,
+    "per_station_p95_ms": 0.465,
+    "per_station_p99_ms": 0.745,
+    "ram_4gb_capacity_stations": 77284,
+    "ram_peak_mb": 19.88,
+    "ram_per_station_kb": 40.7,
+    "ram_total_mb": 19.87,
+    "single_core_5s_capacity_stations": 16328,
+    "stations": 500,
+    "stations_per_sec": 3265.8,
+    "total_tick_ms": 153.1,
+    "vps_cost_per_station_mo_usd": 0.04,
+    "witness_nodes": 1000
+   },
+   {
+    "attacks_caught_red": 50,
+    "false_alarms": 0,
+    "headroom_vs_5s_poll_x": 16.46,
+    "healthy_stations": 950,
+    "hmac_messages_verified": 2000,
+    "injected_attacks": 50,
+    "nodes_per_sec": 6582.9,
+    "per_station_p50_ms": 0.263,
+    "per_station_p95_ms": 0.457,
+    "per_station_p99_ms": 0.712,
+    "ram_4gb_capacity_stations": 77294,
+    "ram_peak_mb": 39.75,
+    "ram_per_station_kb": 40.7,
+    "ram_total_mb": 39.74,
+    "single_core_5s_capacity_stations": 16457,
+    "stations": 1000,
+    "stations_per_sec": 3291.5,
+    "total_tick_ms": 303.82,
+    "vps_cost_per_station_mo_usd": 0.02,
+    "witness_nodes": 2000
+   }
+  ]
+ },
+ "market_scale_path": {
+  "milestones": [
+   {
+    "annual_revenue_usd": 4313.0,
+    "label": "FINANCIAL_MODEL_BASE",
+    "pct_of_all_us_cws": 0.01,
+    "pct_of_us_small_cws": 0.012,
+    "recurring_arr_usd": 1323.0,
+    "recurring_share_pct": 30.7,
+    "rwa_plans": 0,
+    "sites": 5,
+    "stage": "Year 1 (Base)"
+   },
+   {
+    "annual_revenue_usd": 25388.0,
+    "label": "FINANCIAL_MODEL_BASE",
+    "pct_of_all_us_cws": 0.059,
+    "pct_of_us_small_cws": 0.073,
+    "recurring_arr_usd": 10438.0,
+    "recurring_share_pct": 41.1,
+    "rwa_plans": 1,
+    "sites": 30,
+    "stage": "Year 2 (Base)"
+   },
+   {
+    "annual_revenue_usd": 93072.0,
+    "label": "FINANCIAL_MODEL_BASE",
+    "pct_of_all_us_cws": 0.235,
+    "pct_of_us_small_cws": 0.29,
+    "recurring_arr_usd": 39252.0,
+    "recurring_share_pct": 42.2,
+    "rwa_plans": 3,
+    "sites": 120,
+    "stage": "Year 3 (Base)"
+   },
+   {
+    "annual_revenue_usd": 178644.0,
+    "label": "FINANCIAL_MODEL_HIGH",
+    "pct_of_all_us_cws": 0.471,
+    "pct_of_us_small_cws": 0.581,
+    "recurring_arr_usd": 71004.0,
+    "recurring_share_pct": 39.7,
+    "rwa_plans": 3,
+    "sites": 240,
+    "stage": "Year 3 (High)"
+   },
+   {
+    "annual_revenue_usd": 363160.0,
+    "label": "ILLUSTRATIVE_SCALE_MODEL",
+    "pct_of_all_us_cws": 1.176,
+    "pct_of_us_small_cws": 1.452,
+    "recurring_arr_usd": 183760.0,
+    "recurring_share_pct": 50.6,
+    "rwa_plans": 10,
+    "sites": 600,
+    "stage": "Year 5 (Illustrative 10-State Expansion)"
+   }
+  ],
+  "small_cws_addressable_yr1_ceiling_usd": 48993660,
+  "us_community_water_systems": 51000,
+  "us_small_cws_under_3300": 41310,
+  "year1_site_value_with_pro_usd": 1186.0
+ },
+ "two_way_stress_matrix": {
+  "attach_grid": [
+   0.2,
+   0.35,
+   0.45,
+   0.6
+  ],
+  "cells": [
+   {
+    "attach_rate": 0.2,
+    "breakeven_year": 3,
+    "hw_gross_margin_pct": 71.9,
+    "loaded_cogs_usd": 75.0,
+    "y3_cumulative_cash_usd": 22528.36,
+    "y3_operating_net_usd": 27929.04,
+    "y3_revenue_usd": 75432.0
+   },
+   {
+    "attach_rate": 0.2,
+    "breakeven_year": 3,
+    "hw_gross_margin_pct": 63.6,
+    "loaded_cogs_usd": 100.0,
+    "y3_cumulative_cash_usd": 16528.36,
+    "y3_operating_net_usd": 23429.04,
+    "y3_revenue_usd": 75432.0
+   },
+   {
+    "attach_rate": 0.2,
+    "breakeven_year": 3,
+    "hw_gross_margin_pct": 55.2,
+    "loaded_cogs_usd": 125.0,
+    "y3_cumulative_cash_usd": 10528.36,
+    "y3_operating_net_usd": 18929.04,
+    "y3_revenue_usd": 75432.0
+   },
+   {
+    "attach_rate": 0.2,
+    "breakeven_year": 3,
+    "hw_gross_margin_pct": 46.8,
+    "loaded_cogs_usd": 150.0,
+    "y3_cumulative_cash_usd": 4528.36,
+    "y3_operating_net_usd": 14429.04,
+    "y3_revenue_usd": 75432.0
+   },
+   {
+    "attach_rate": 0.35,
+    "breakeven_year": 3,
+    "hw_gross_margin_pct": 71.9,
+    "loaded_cogs_usd": 75.0,
+    "y3_cumulative_cash_usd": 34394.23,
+    "y3_operating_net_usd": 37115.52,
+    "y3_revenue_usd": 86016.0
+   },
+   {
+    "attach_rate": 0.35,
+    "breakeven_year": 3,
+    "hw_gross_margin_pct": 63.6,
+    "loaded_cogs_usd": 100.0,
+    "y3_cumulative_cash_usd": 28394.23,
+    "y3_operating_net_usd": 32615.52,
+    "y3_revenue_usd": 86016.0
+   },
+   {
+    "attach_rate": 0.35,
+    "breakeven_year": 3,
+    "hw_gross_margin_pct": 55.2,
+    "loaded_cogs_usd": 125.0,
+    "y3_cumulative_cash_usd": 22394.23,
+    "y3_operating_net_usd": 28115.52,
+    "y3_revenue_usd": 86016.0
+   },
+   {
+    "attach_rate": 0.35,
+    "breakeven_year": 3,
+    "hw_gross_margin_pct": 46.8,
+    "loaded_cogs_usd": 150.0,
+    "y3_cumulative_cash_usd": 16394.23,
+    "y3_operating_net_usd": 23615.52,
+    "y3_revenue_usd": 86016.0
+   },
+   {
+    "attach_rate": 0.45,
+    "breakeven_year": 3,
+    "hw_gross_margin_pct": 71.9,
+    "loaded_cogs_usd": 75.0,
+    "y3_cumulative_cash_usd": 42304.81,
+    "y3_operating_net_usd": 43239.84,
+    "y3_revenue_usd": 93072.0
+   },
+   {
+    "attach_rate": 0.45,
+    "breakeven_year": 3,
+    "hw_gross_margin_pct": 63.6,
+    "loaded_cogs_usd": 100.0,
+    "y3_cumulative_cash_usd": 36304.81,
+    "y3_operating_net_usd": 38739.84,
+    "y3_revenue_usd": 93072.0
+   },
+   {
+    "attach_rate": 0.45,
+    "breakeven_year": 3,
+    "hw_gross_margin_pct": 55.2,
+    "loaded_cogs_usd": 125.0,
+    "y3_cumulative_cash_usd": 30304.81,
+    "y3_operating_net_usd": 34239.84,
+    "y3_revenue_usd": 93072.0
+   },
+   {
+    "attach_rate": 0.45,
+    "breakeven_year": 3,
+    "hw_gross_margin_pct": 46.8,
+    "loaded_cogs_usd": 150.0,
+    "y3_cumulative_cash_usd": 24304.81,
+    "y3_operating_net_usd": 29739.84,
+    "y3_revenue_usd": 93072.0
+   },
+   {
+    "attach_rate": 0.6,
+    "breakeven_year": 2,
+    "hw_gross_margin_pct": 71.9,
+    "loaded_cogs_usd": 75.0,
+    "y3_cumulative_cash_usd": 54170.68,
+    "y3_operating_net_usd": 52426.32,
+    "y3_revenue_usd": 103656.0
+   },
+   {
+    "attach_rate": 0.6,
+    "breakeven_year": 2,
+    "hw_gross_margin_pct": 63.6,
+    "loaded_cogs_usd": 100.0,
+    "y3_cumulative_cash_usd": 48170.68,
+    "y3_operating_net_usd": 47926.32,
+    "y3_revenue_usd": 103656.0
+   },
+   {
+    "attach_rate": 0.6,
+    "breakeven_year": 3,
+    "hw_gross_margin_pct": 55.2,
+    "loaded_cogs_usd": 125.0,
+    "y3_cumulative_cash_usd": 42170.68,
+    "y3_operating_net_usd": 43426.32,
+    "y3_revenue_usd": 103656.0
+   },
+   {
+    "attach_rate": 0.6,
+    "breakeven_year": 3,
+    "hw_gross_margin_pct": 46.8,
+    "loaded_cogs_usd": 150.0,
+    "y3_cumulative_cash_usd": 36170.68,
+    "y3_operating_net_usd": 38926.32,
+    "y3_revenue_usd": 103656.0
+   }
+  ],
+  "cogs_grid": [
+   75.0,
+   100.0,
+   125.0,
+   150.0
+  ],
+  "label": "DERIVED_FROM_FINANCIAL_MODEL",
+  "severe_combined_downside": {
+   "assumptions": "0.5x sites (3 -> 15 -> 60), $120 loaded COGS, 30% Pro SaaS attach, $250 CAC (+67%)",
+   "first_site_contribution_usd": 90.06,
+   "y1_net_usd": -3270.5,
+   "y2_net_usd": -2377.66,
+   "y3_cumulative_cash_usd": -8533.98,
+   "y3_net_usd": 4614.18,
+   "y3_revenue_usd": 44994.0
+  },
+  "summary": {
+   "total_cells": 16,
+   "y3_cumulative_cash_positive_cells": 16,
+   "y3_operating_profitable_cells": 16
+  }
+ },
+ "unit_economics": {
+  "channels": [
+   {
+    "cac_payback_months": 0.0,
+    "channel": "Direct Cold Outreach (1-to-1 Small Town)",
+    "day1_hw_surplus_usd": 60.06,
+    "estimated_cac_usd": 320.0,
+    "label": "ASSUMPTION",
+    "ltv_3yr_10pct_churn_to_cac": 2.81,
+    "scalability_note": "Still Day-1 hardware-profitable (+$60.06 surplus), but slow founder bandwidth.",
+    "sites_per_partner_event": 1
+   },
+   {
+    "cac_payback_months": 0.0,
+    "channel": "Blended Financial Model Target",
+    "day1_hw_surplus_usd": 230.06,
+    "estimated_cac_usd": 150.0,
+    "label": "FINANCIAL_MODEL_BASE",
+    "ltv_3yr_10pct_churn_to_cac": 6.0,
+    "scalability_note": "Mix of direct micro-purchase card sales and RWA circuit-rider workshops.",
+    "sites_per_partner_event": 5
+   },
+   {
+    "cac_payback_months": 0.0,
+    "channel": "State RWA Circuit-Rider Channel (1 Partner -> 20 Towns)",
+    "day1_hw_surplus_usd": 285.06,
+    "estimated_cac_usd": 95.0,
+    "label": "ASSUMPTION",
+    "ltv_3yr_10pct_churn_to_cac": 9.47,
+    "scalability_note": "1 RWA demo kit + trade-show booth ($1,900) reaches 20+ member towns; cuts CAC 70% vs. direct.",
+    "sites_per_partner_event": 20
+   }
+  ],
+  "cohorts": {
+   "blended_3yr_10pct_churn_stress": {
+    "annual_churn": 0.1,
+    "attach_rate": 0.45,
+    "cac_payback_months": 0.0,
+    "cac_usd": 150.0,
+    "horizon_years": 3,
+    "label": "ASSUMPTION_STRESS",
+    "ltv_to_cac": 6.0,
+    "ltv_usd": 899.84
+   },
+   "blended_5yr_10pct_churn_stress": {
+    "annual_churn": 0.1,
+    "attach_rate": 0.45,
+    "cac_payback_months": 0.0,
+    "cac_usd": 150.0,
+    "horizon_years": 5,
+    "label": "ASSUMPTION_STRESS",
+    "ltv_to_cac": 7.57,
+    "ltv_usd": 1134.84
+   },
+   "blended_base_3yr_0pct_churn": {
+    "annual_churn": 0.0,
+    "attach_rate": 0.45,
+    "cac_payback_months": 0.0,
+    "cac_usd": 150.0,
+    "horizon_years": 3,
+    "label": "FINANCIAL_MODEL_PARITY",
+    "ltv_to_cac": 6.33,
+    "ltv_usd": 949.05
+   },
+   "hardware_only_3yr": {
+    "annual_churn": 0.0,
+    "attach_rate": 0.0,
+    "cac_payback_months": 0.0,
+    "cac_usd": 150.0,
+    "horizon_years": 3,
+    "label": "FINANCIAL_MODEL_PARITY",
+    "ltv_to_cac": 1.73,
+    "ltv_usd": 260.06
+   },
+   "pro_saas_3yr_0pct_churn": {
+    "annual_churn": 0.0,
+    "attach_rate": 1.0,
+    "cac_payback_months": 0.0,
+    "cac_usd": 150.0,
+    "horizon_years": 3,
+    "label": "FINANCIAL_MODEL_PARITY",
+    "ltv_to_cac": 11.94,
+    "ltv_usd": 1791.14
+   }
+  },
+  "pro_saas_annual_net_contribution_usd": 510.36,
+  "pro_saas_gross_margin_pre_fee_pct": 89.8,
+  "pro_saas_net_margin_post_fee_pct": 86.8,
+  "site_hardware_gross_profit_usd": 380.06
+ },
+ "volume_bom_curve": {
+  "payment_fee_rate": 0.03,
+  "rwa_grant_discount_price_usd": 199.0,
+  "target_list_price_usd": 299.0,
+  "tiers": [
+   {
+    "basis": "Exact base inputs in tools/financial_model.py ($20-$36/node buffer above dated 100u catalog roll-up)",
+    "gross_margin_at_199_rwa_grant_pct": 46.7,
+    "gross_margin_at_299_pct": 63.6,
+    "gross_profit_at_199_rwa_grant_usd": 93.03,
+    "gross_profit_at_299_usd": 190.03,
+    "label": "FINANCIAL_MODEL_BASE",
+    "loaded_cogs_usd": 100.0,
+    "parts_usd": 40.0,
+    "pcba_enclosure_usd": 35.0,
+    "ship_warranty_usd": 25.0,
+    "units": 100,
+    "volume_tier": "100 units (Model Conservative)"
+   },
+   {
+    "basis": "Dated Dec 17, 2026 DigiKey/Polycase/Bud/JLCPCB upper roll-up in docs/MANUFACTURING_BOM_QUOTES.md",
+    "gross_margin_at_199_rwa_grant_pct": 56.8,
+    "gross_margin_at_299_pct": 70.3,
+    "gross_profit_at_199_rwa_grant_usd": 113.07,
+    "gross_profit_at_299_usd": 210.07,
+    "label": "SOURCED_CATALOG",
+    "loaded_cogs_usd": 79.96,
+    "parts_usd": 25.96,
+    "pcba_enclosure_usd": 29.0,
+    "ship_warranty_usd": 25.0,
+    "units": 100,
+    "volume_tier": "100 units (Dated Catalog Upper)"
+   },
+   {
+    "basis": "Cut-tape -> partial reel IC breaks (~13%), SMT setup amortized over 500 boards, bulk Polycase CNC",
+    "gross_margin_at_199_rwa_grant_pct": 63.6,
+    "gross_margin_at_299_pct": 74.8,
+    "gross_profit_at_199_rwa_grant_usd": 126.53,
+    "gross_profit_at_299_usd": 223.53,
+    "label": "ASSUMPTION",
+    "loaded_cogs_usd": 66.5,
+    "parts_usd": 22.5,
+    "pcba_enclosure_usd": 23.0,
+    "ship_warranty_usd": 21.0,
+    "units": 500,
+    "volume_tier": "500 units (Regional Pilot Scale)"
+   },
+   {
+    "basis": "Full-reel silicon pricing, automated bed-of-nails calibration jig, bulk enclosure & fulfillment rates",
+    "gross_margin_at_199_rwa_grant_pct": 68.4,
+    "gross_margin_at_299_pct": 77.9,
+    "gross_profit_at_199_rwa_grant_usd": 136.03,
+    "gross_profit_at_299_usd": 233.03,
+    "label": "ASSUMPTION",
+    "loaded_cogs_usd": 57.0,
+    "parts_usd": 19.5,
+    "pcba_enclosure_usd": 19.5,
+    "ship_warranty_usd": 18.0,
+    "units": 1000,
+    "volume_tier": "1,000 units (Multi-State Scale)"
+   },
+   {
+    "basis": "Amortized custom IP65 ABS injection mold ($15k tooling / 5k = $3/u included), tier-2 CM assembly",
+    "gross_margin_at_199_rwa_grant_pct": 73.4,
+    "gross_margin_at_299_pct": 81.3,
+    "gross_profit_at_199_rwa_grant_usd": 146.03,
+    "gross_profit_at_299_usd": 243.03,
+    "label": "ASSUMPTION",
+    "loaded_cogs_usd": 47.0,
+    "parts_usd": 16.5,
+    "pcba_enclosure_usd": 15.5,
+    "ship_warranty_usd": 15.0,
+    "units": 5000,
+    "volume_tier": "5,000 units (National Scale)"
+   }
+  ]
+ }
+}
