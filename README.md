@@ -4,6 +4,7 @@
 
 [![Live Website](https://img.shields.io/badge/Website-hydrowitness.vercel.app-0066CC)](https://hydrowitness.vercel.app)
 [![Interactive Demo](https://img.shields.io/badge/Live%20Demo-Try%20in%20Browser-091320)](https://hydrowitness.vercel.app/demo.html)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25427979.svg)](https://doi.org/10.5281/zenodo.25427979)
 [![Technical Preprint](https://img.shields.io/badge/Paper-Technical%20Preprint-0062D1)](docs/TECHNICAL_PAPER.md)
 [![CI Checks](https://github.com/Younus0v/hydrowitness/actions/workflows/ci.yml/badge.svg)](https://github.com/Younus0v/hydrowitness/actions/workflows/ci.yml)
 [![Instagram](https://img.shields.io/badge/Instagram-%40hydrowitness-E1306C)](https://www.instagram.com/hydrowitness/)
@@ -30,7 +31,7 @@ HydroWitness is validated across real physical hardware, single-channel physical
 | **99% dual-channel agreement** · **0 / 616** single-channel audio & tap spoofs fooled (`results/physical_spoof.md`) | **100.0% zero-shot accuracy** (`194/194` run, `121/121` stop, `0` errors — `results/measurements.md`) | **13 / 13 worst-case bounds held** (`0.0 min` late, `3.57%` steady APE — `results/drawdown_validation.md`) |
 
 - **Watch the unedited live hardware escalation video (~2 s Red LED + buzzer catch):** [hydrowitness.vercel.app/#physical-proof](https://hydrowitness.vercel.app/#physical-proof)
-- **Read the standalone technical preprint:** [`docs/TECHNICAL_PAPER.md`](docs/TECHNICAL_PAPER.md)
+- **Read the permanent Zenodo Technical Preprint (DOI):** [https://doi.org/10.5281/zenodo.25427979](https://doi.org/10.5281/zenodo.25427979) (source: [`docs/TECHNICAL_PAPER.md`](docs/TECHNICAL_PAPER.md))
 - **Live power-loss flash recovery:** Survived a full 10-second power unplug with calibration intact and automatically drained queued onboard events on reconnect (`results/measurements.md`).
 
 ## 2-Minute Technical Reviewer Guide

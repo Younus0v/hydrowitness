@@ -88,6 +88,7 @@ def test_the_only_outside_links_are_cited_sources_and_our_own_repository():
         "https://www.sensaphone.com/pdf/subscriptions/Sentinel2.pdf",
         "https://www.python.org/downloads/",
         "https://www.instagram.com/hydrowitness/",
+        "https://doi.org/10.5281/zenodo.25427979",
     }
 
 

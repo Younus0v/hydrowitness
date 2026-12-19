@@ -3,6 +3,7 @@
 **Authors:** Younus Abdulkadir (Al Etehaad International School, Jeddah, Saudi Arabia) and Arnat Dauletuly (Nazarbayev Intellectual School, Karaganda, Kazakhstan)  
 **Faculty Advisor / Supervision:** Kaiyrzhan Karibayev (NIS Karaganda, Kazakhstan)  
 **Affiliation:** Static Head Labs  
+**Permanent DOI (Zenodo Open Archive):** `https://doi.org/10.5281/zenodo.25427979`  
 **Repository & Reproducible Artifacts (Apache 2.0 Core):** `https://github.com/Younus0v/hydrowitness`  
 **Live Interactive Sandbox:** `https://hydrowitness.vercel.app/demo.html`  
 **Date:** December 19, 2026 (Technical Preprint v1.1)
