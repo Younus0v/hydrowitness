@@ -74,7 +74,8 @@ def test_the_only_outside_links_are_cited_sources_and_our_own_repository():
         "docs/THREAT_MODEL.md", "docs/NOVELTY.md", "docs/MANUFACTURING_BOM_QUOTES.md", "docs/TECHNICAL_PAPER.md",
         "docs/industry/EXTERNAL_REVIEWS.md",
         "results/evaluation.md", "results/batadal.md", "results/soak.md", "results/financial_model.md", "results/ablation.md",
-        "results/measurements.md", "results/physical_spoof.md", "results/drawdown_validation.md", "results/protocol_bench.md"}
+        "results/measurements.md", "results/physical_spoof.md", "results/drawdown_validation.md", "results/protocol_bench.md",
+        "results/scalability_validation.md"}
     assert f"{REPO}/archive/refs/heads/main.zip" in ours and REPO in ours
     assert urls - ours == {
         "https://waterworld.com/residential-commercial/news/14306876/hacker-altered-chemicals-in-oldsmar-florida-water-supply",

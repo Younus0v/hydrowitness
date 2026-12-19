@@ -854,6 +854,35 @@ html:not(.js) .turntable{cursor:auto}
   .exp-wide-head>*{min-width:0}
 }
 
+/* Interactive ECharts Validation Workbench */
+.chart-bench{margin:28px 0 36px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--white);box-shadow:var(--shadow);overflow:hidden}
+.cb-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;border-bottom:1px solid var(--line);background:var(--surface)}
+.cb-title h3{margin:0;font-size:1.05rem}
+.cb-title p{margin:3px 0 0;font-size:.86rem;color:var(--muted)}
+.cb-tabs{display:inline-flex;flex-wrap:wrap;gap:6px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--white)}
+.cb-tabs [role="tab"]{padding:8px 13px;border-radius:7px;font-size:.84rem;font-weight:560;color:var(--body);transition:background .18s,color .18s}
+.cb-tabs [role="tab"]:hover{color:var(--ink)}
+.cb-tabs [role="tab"][aria-selected="true"]{background:var(--ink);color:var(--white)}
+.cb-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.cb-kpi{background:var(--white);padding:14px 18px}
+.cb-kpi-val{display:block;font:650 1.28rem/1.15 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:-.025em}
+.cb-kpi-lbl{display:block;margin-top:4px;font-size:.78rem;line-height:1.35;color:var(--muted)}
+.cb-stage{padding:16px 18px 10px;background:var(--white)}
+.cb-canvas{width:100%;height:370px}
+.cb-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 22px 16px;border-top:1px solid var(--line);background:var(--surface);font-size:.82rem;color:var(--muted)}
+.cb-foot p{margin:0;max-width:74ch}
+@media(max-width:840px){
+  .cb-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cb-canvas{height:330px}
+}
+@media(max-width:520px){
+  .cb-head{padding:14px}
+  .cb-tabs{width:100%}
+  .cb-tabs [role="tab"]{flex:1 1 auto;text-align:center;padding:8px 8px;font-size:.8rem}
+  .cb-kpis{grid-template-columns:1fr}
+  .cb-canvas{height:300px}
+}
+
 /* Motion is optional. Unenhanced content stays visible. */
 @keyframes appear{from{opacity:0}}
 @media(prefers-reduced-motion:no-preference){

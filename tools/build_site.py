@@ -31,6 +31,8 @@ FINANCIAL = ROOT / "results" / "financial_model.json"
 ABLATION = ROOT / "results" / "ablation.json"
 PHYSICAL_SPOOF = ROOT / "results" / "physical_spoof.json"
 DRAWDOWN = ROOT / "results" / "drawdown_validation.json"
+SCALABILITY = ROOT / "results" / "scalability_validation.json"
+DRAWDOWN_DIR = ROOT / "measurements" / "drawdown"
 
 # The team's public contact address. To change it, edit this line, then run `python tools/build_site.py`.
 EMAIL = "hydrowitness@gmail.com"
@@ -498,6 +500,49 @@ def ablation_fields() -> dict[str, str]:
     return {"ABLATION_TEXT": html.escape(txt)}
 
 
+def telemetry_chart_fields() -> dict[str, str]:
+    """Serialize verified scalability & physical drawdown datasets for technology.html interactive ECharts."""
+    sv = json.loads(SCALABILITY.read_text(encoding="utf-8"))
+    dd = json.loads(DRAWDOWN.read_text(encoding="utf-8"))
+    sm = sv["two_way_stress_matrix"]
+
+    run_specs = [
+        ("run1_steady.csv", "Run 1: Steady drain (0.37 L/min · 3.57% APE)"),
+        ("run2_full_open.csv", "Run 2: Wide-open Torricelli surge (1.25 L/min)"),
+        ("run3_valve_opened_midrun.csv", "Run 3: Valve opened mid-run at 90 s"),
+    ]
+    dd_runs = []
+    for fname, label in run_specs:
+        pts = []
+        csv_p = DRAWDOWN_DIR / fname
+        if csv_p.is_file():
+            for line in csv_p.read_text(encoding="utf-8").splitlines()[1:]:
+                parts = [x.strip() for x in line.split(",")]
+                if len(parts) >= 3:
+                    pts.append([float(parts[0]), float(parts[2])])
+        dd_runs.append({"label": label, "points": pts})
+
+    payload = {
+        "fleet": sv["fleet_benchmark"]["tiers"],
+        "stress": {
+            "attach_grid": sm["attach_grid"],
+            "cogs_grid": sm["cogs_grid"],
+            "cells": sm["cells"],
+            "total_cells": sm["summary"]["total_cells"],
+            "profitable_cells": sm["summary"]["y3_cumulative_cash_positive_cells"],
+            "severe": sm["severe_combined_downside"],
+        },
+        "drawdown": {
+            "held": dd["total_worst_bound_held"],
+            "total": dd["total_checkpoints"],
+            "min_head_cm": dd["rig_meta"]["min_head_cm"],
+            "runs": dd_runs,
+        },
+    }
+    raw_json = json.dumps(payload, separators=(",", ":"), sort_keys=True).replace("</", "<\\/")
+    return {"TELEMETRY_CHART_JSON": raw_json}
+
+
 def parse(text: str) -> tuple[dict[str, str], str]:
     head, sep, body = text.partition("\n---\n")
     assert sep, "page source needs a line with --- after its settings"
@@ -531,6 +576,7 @@ def build() -> dict[str, str]:
         **ablation_fields(),
         **physical_spoof_fields(),
         **drawdown_fields(),
+        **telemetry_chart_fields(),
     }
     HW_STATUS = hardware_status()
     out: dict[str, str] = {}

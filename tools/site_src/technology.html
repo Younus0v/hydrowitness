@@ -1,7 +1,7 @@
 title: Technology & Validation · HydroWitness
 description: Read-only OT architecture, cryptographic security, 3D enclosure target, EVT-01 physical hardware validation, EPANET & BATADAL benchmarks, and statistical confidence intervals.
 body_class: tech
-scripts: assets/node3d.js?v=20261219d
+scripts: assets/node3d.js?v=20261219d, assets/vendor/echarts.min.js, assets/telemetry-charts.js?v=20261219e
 ---
 <section class="page-head">
   <div class="wrap">
@@ -274,6 +274,30 @@ scripts: assets/node3d.js?v=20261219d
     </div>
 
     <div class="rv" id="graphs" style="margin-top:36px">
+      <div class="chart-bench" id="interactive-telemetry" aria-label="Interactive validation telemetry charts">
+        <div class="cb-head">
+          <div class="cb-title">
+            <h3>Interactive validation explorer</h3>
+            <p>Hover any data point or heatmap cell to inspect live benchmark and physical rig metrics.</p>
+          </div>
+          <div class="cb-tabs" id="hw-chart-tabs" role="tablist" aria-label="Select validation dataset">
+            <button type="button" role="tab" aria-selected="true" tabindex="0" data-chart="fleet">1,000-Station Fleet</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-chart="stress">16-Cell Stress Grid</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-chart="drawdown">Physical Drawdown</button>
+          </div>
+        </div>
+        <div class="cb-kpis" id="hw-chart-kpis" aria-live="polite"></div>
+        <div class="cb-stage">
+          <div class="cb-canvas" id="hw-chart-canvas" role="img" aria-label="Interactive HydroWitness validation chart"></div>
+          <noscript><p class="fine">Enable JavaScript to interact with the live scalability, stress-grid, and physical drawdown plots, or inspect the full reports on GitHub.</p></noscript>
+        </div>
+        <div class="cb-foot">
+          <p id="hw-chart-note"></p>
+          <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/scalability_validation.md">Full Scalability Report ↗</a>
+        </div>
+        <script type="application/json" id="hw-telemetry-data">{{TELEMETRY_CHART_JSON}}</script>
+      </div>
+
       <div class="exhibit-list">
         <article class="exhibit-card rv">
           <figure class="exhibit-plot">
