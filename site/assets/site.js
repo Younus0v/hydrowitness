@@ -94,18 +94,31 @@
     markSection();
   }
 
-  // nav scrolled elevation and thin reading-progress bar
+  // Subtle nav shadow on scroll (no moving progress line)
   var nav = d.querySelector(".nav");
   if (nav) {
     var onScroll = function () {
-      var y = window.scrollY || 0;
-      nav.classList.toggle("scrolled", y > 8);
-      var max = Math.max(1, d.documentElement.scrollHeight - window.innerHeight);
-      nav.style.setProperty("--scroll", Math.min(1, Math.max(0, y / max)).toFixed(4));
+      nav.classList.toggle("scrolled", (window.scrollY || 0) > 8);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
     onScroll();
+  }
+
+  // Homepage Defense Modes segmented switcher (inspired by deterministic mode verification)
+  var modeTabs = d.querySelectorAll("[data-mode-btn]");
+  var modePanels = d.querySelectorAll("[data-mode-panel]");
+  if (modeTabs.length && modePanels.length) {
+    Array.prototype.forEach.call(modeTabs, function (tab) {
+      tab.addEventListener("click", function () {
+        var id = tab.getAttribute("data-mode-btn");
+        Array.prototype.forEach.call(modeTabs, function (t) {
+          t.setAttribute("aria-pressed", String(t === tab));
+        });
+        Array.prototype.forEach.call(modePanels, function (p) {
+          p.hidden = p.getAttribute("data-mode-panel") !== id;
+        });
+      });
+    });
   }
 
   var copy = d.querySelector("[data-copy]");

@@ -334,26 +334,31 @@ scripts: assets/explorer.js, assets/cutaway.js
 
 <section class="sec alt" id="novelty">
   <div class="wrap">
-    <div class="chapter rv"><span>06</span> Defensibility &amp; prior art <i></i> Technical moat</div>
+    <span class="sec-label">Defensibility &amp; open-core IP boundary</span>
     <div class="head rv">
-      <h2>Built on peer-reviewed foundations, differentiated for rural scale.</h2>
-      <p>Our architecture synthesizes an external zero-wiring physical pump witness, a latching freshness-weighted trust light, and a non-digital-twin adaptive pressure clock—mapped against academic literature and 7 published U.S. patents in our <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/NOVELTY.md">Prior-Art &amp; Novelty Analysis ↗</a>.</p>
+      <h2>Auditable core. Defensible hardware, physics, and fleet moat.</h2>
+      <p>Water utilities demand open inspection of anything reading SCADA data. We separate our Apache 2.0 single-station core from proprietary hardware provisioning, closed-source fleet intelligence, and mapped prior-art claims (<a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/NOVELTY.md">Prior-Art &amp; 7-Patent Review ↗</a>).</p>
     </div>
-    <div class="cards rv">
-      <div class="card">
-        <span class="num-step">01 · Literature &amp; patents</span>
-        <h3>Explicit prior-art mapping</h3>
-        <p>Credits Urbina et al. (ACM CCS 2016) on physics-based stealthy attacks, SIGA on Level-0 electrical independence, BATADAL (Taormina et al., 2018), and 7 U.S. patents across industrial vibration monitoring and water CPS detection.</p>
+    <div class="moat-list rv">
+      <div class="moat-row">
+        <span class="moat-num">01</span>
+        <h3>Hardware root-of-trust (DVT-01)</h3>
+        <p>Production Witness Nodes move from open-source ESP32 reference firmware to a custom 4-layer PCB with hardware-enforced secure boot, flash encryption, and factory-provisioned per-unit HMAC keys sealed inside a potted IP65 clamp housing.</p>
       </div>
-      <div class="card">
-        <span class="num-step">02 · System synthesis</span>
-        <h3>Zero-digital-twin protection</h3>
-        <p>Small towns under 3,300 residents almost never own calibrated EPANET models or OT security teams. HydroWitness delivers physical verification and 20 psi drawdown bounds out of the box.</p>
+      <div class="moat-row">
+        <span class="moat-num">02</span>
+        <h3>System-level synthesis</h3>
+        <p>Combines an external zero-PLC-wiring dual-channel pump witness (0/616 physical spoofs), a freshness-weighted latching trust engine, and a non-digital-twin adaptive 20 psi clock—differentiated explicitly from Urbina et al. (ACM CCS 2016), SIGA, BATADAL (Taormina et al., 2018), and 7 mapped U.S. patents.</p>
       </div>
-      <div class="card">
-        <span class="num-step">03 · Deliberate trade-offs</span>
-        <h3>Human-in-the-loop safety</h3>
-        <p>Strictly read-only (no automated pump shutoff), single-tank hydraulic focus for v1, and Amber-first single-pump alerts that protect on-call operator trust at 2:00 a.m.</p>
+      <div class="moat-row">
+        <span class="moat-num">03</span>
+        <h3>Compounding fleet signature library</h3>
+        <p>Closed-source HydroWitness Pro SaaS ($49/mo) builds a cross-utility acoustic and bearing-wear signature dataset across municipal pump families—delivering predictive maintenance and multi-station anomaly correlation no standalone open-source fork can match.</p>
+      </div>
+      <div class="moat-row">
+        <span class="moat-num">04</span>
+        <h3>Deliberate safety boundaries</h3>
+        <p>Strictly read-only (zero automated shutoff risk), single-tank v1 scope tailored for utilities under 3,300 residents without EPANET digital twins, and Amber-first single-pump alerts that protect on-call operator trust at 2:00 a.m.</p>
       </div>
     </div>
   </div>

@@ -43,7 +43,8 @@ def test_every_local_file_a_page_or_the_stylesheet_uses_exists():
         if not r.startswith(("data:", "http")):
             assert (SITE / "assets" / r).is_file(), r
     assert {"assets/site.css", "assets/site.js", "assets/replay-logic.js", "assets/replay.js", "assets/demo.js",
-            "assets/img/dash_red.webp", "demo/app.html"} <= set(re.findall(r'(?:src|href)="([^"#:?]+)', ALL))
+            "assets/img/logo-mark.png", "assets/img/logo-full.webp", "assets/img/dash_red.webp",
+            "demo/app.html"} <= set(re.findall(r'(?:src|href)="([^"#:?]+)', ALL))
     # reduced motion: gentle fades stay (nothing slides or scales), the reveals are never switched off, smooth scrolling is
     rm = css[css.index("@media (prefers-reduced-motion:reduce)"):]
     assert "translate" not in rm and "scale" not in rm
