@@ -158,7 +158,7 @@ html.lenis,html.lenis body{height:auto}
 .mode-bar button:hover{color:var(--ink)}
 .mode-bar button[aria-pressed="true"]{background:var(--white);color:var(--ink);box-shadow:0 1px 4px rgb(11 18 32/.1)}
 .mode-panel{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;padding:26px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--white)}
-@media(min-width:861px){.mode-panel{min-height:296px}}
+@media(min-width:861px){.mode-panel{min-height:370px}}
 .mode-panel[hidden]{display:none}
 .mode-rows{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
 .mode-row{display:grid;grid-template-columns:138px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:.88rem}

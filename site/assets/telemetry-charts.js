@@ -299,7 +299,7 @@
           symbol: ["none", "none"],
           lineStyle: { color: AMBER, type: "dashed", width: 1.8 },
           label: {
-            formatter: "Low-head threshold (8.0 cm)",
+            formatter: "8.0 cm threshold",
             position: "insideStartBottom",
             distance: 6,
             color: AMBER,
@@ -339,7 +339,7 @@
         type: window.innerWidth < 680 ? "scroll" : "plain",
         textStyle: { color: INK, fontSize: 11.5 }
       },
-      grid: { left: 56, right: 24, top: window.innerWidth < 520 ? 74 : 66, bottom: 44 },
+      grid: { left: 56, right: 24, top: window.innerWidth < 520 ? 88 : 82, bottom: 44 },
       xAxis: {
         type: "value",
         name: "Elapsed drain time (seconds)",
