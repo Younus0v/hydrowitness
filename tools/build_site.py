@@ -348,7 +348,7 @@ def hardware_status() -> str:
         ms_k, ms_n = round(m["stopped_correct"] * m["evaluation_stopped"]), m["evaluation_stopped"]
         return (
             f"We have {c['development']} development and {c['evaluation']} held-out evaluation recording(s) across two independent physical units "
-            f"(plus {c['bench']} bench logs including 10-second full power-loss LittleFS flash backfill). "
+            f"(plus {c['bench']} bench logs including 10-second full power-loss onboard flash backfill). "
             f"Fitted strictly on Unit 1 (water inlet pipe) and scored zero-shot on Unit 2 (separate electric blower motor on Day 2): "
             f"accelerometer {ar_k}/{ar_n} running ({a['running_correct']:.1%}, 95% CI {a['running_correct_ci95'][0]:.1%} to {a['running_correct_ci95'][1]:.1%}) and "
             f"{as_k}/{as_n} stopped ({a['stopped_correct']:.1%}, 95% CI {a['stopped_correct_ci95'][0]:.1%} to {a['stopped_correct_ci95'][1]:.1%}); "
@@ -370,7 +370,7 @@ def physical_spoof_fields() -> dict[str, str]:
     aud = runs.get("audio_replay", {})
     vib = runs.get("vibration_tap", {})
     txt = (
-        f"Physical single-channel spoofing on the calibrated ESP32 (pump physically OFF): "
+        f"Physical single-channel spoofing on the calibrated Witness Node (pump physically OFF): "
         f"combined dual-channel fooled {sp['total_dual_fooled']} of {sp['total_paired_windows']} paired windows "
         f"(95% Clopper-Pearson CI {ci[0]:.1%} to {ci[1]:.1%}), with 0 live false RUNNING emissions. "
         f"Audio replay alone fooled the mic ({aud.get('mic_only_fooled', 0)}/{aud.get('paired_windows', 0)}) but {aud.get('dual_channel_fooled', 0)}/{aud.get('paired_windows', 0)} dual-channel "

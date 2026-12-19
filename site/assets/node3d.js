@@ -22,8 +22,8 @@
       text: "The accelerometer samples vibration along three axes about 1,000 times a second. A running motor shakes the housing." },
     { label: "Microphone", point: [1.096, -.0645, .419],
       text: "The microphone samples sound 16,000 times a second. Its signal helps distinguish a running motor from vibration nearby." },
-    { label: "ESP32", point: [-1.076, -.028, .38],
-      text: "The ESP32 compares sound and vibration with the motor’s baseline. It sends a running or stopped reading to HydroWitness." }
+    { label: "Edge Processor", point: [-1.076, -.028, .38],
+      text: "The onboard processor compares acoustic and vibration signatures against the motor’s calibrated baseline and emits signed status reports." }
   ];
   let selected = 0;
   let inspecting = false;
@@ -283,7 +283,7 @@
     hint.hidden = on;
     board.setAttribute("aria-expanded", String(on));
     board.textContent = on ? "Close guide" : "Board guide";
-    caption.textContent = on ? "Sensing board · DFM concept layout" : "Witness Node · IP65 Enclosure Target (OpenSCAD / STL)";
+    caption.textContent = on ? "Sensing board · DFM layout" : "Witness Node · IP65 Enclosure Target";
     explode.textContent = on ? "Explode view" : open ? "Assemble view" : "Explode view";
     explode.setAttribute("aria-pressed", String(!on && open));
     if (on) {

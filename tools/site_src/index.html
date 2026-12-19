@@ -130,7 +130,7 @@ scripts: assets/replay-logic.js, assets/home.js
           <div class="mode-row"><dt>Physical attack</dt><dd>Speaker replays recorded pump hum OR attacker taps pipe housing</dd></div>
           <div class="mode-row"><dt>Witness Node</dt><dd>One sensor shifts while the second channel stays quiet/still</dd></div>
           <div class="mode-row"><dt>Firmware logic</dt><dd>Dual-channel agreement gate vetoes single-channel spoofs to UNKNOWN</dd></div>
-          <div class="mode-row"><dt>Audit record</dt><dd>Logged locally in LittleFS; never emits false RUNNING confirmation</dd></div>
+          <div class="mode-row"><dt>Audit record</dt><dd>Buffered in onboard non-volatile flash; never emits false RUNNING confirmation</dd></div>
         </dl>
       </div>
       <div class="mode-side">

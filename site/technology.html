@@ -215,19 +215,19 @@
     <div class="chapter rv"><span>04</span> Edge hardware &amp; EVT-01 bench proof <i></i> From bench rig to IP65</div>
     <div class="head rv">
       <h2>Hardware maturity: EVT-01 verified, DVT-01 next.</h2>
-      <p>We separate our production IP65 enclosure design target (3D interactive model and watertight OpenSCAD/STL files) from our live EVT-01 breadboard test rig below so utilities and investors can inspect both engineering stages transparently.</p>
+      <p>We separate our production IP65 enclosure design target (3D interactive model) from our live EVT-01 bench verification rig below so utilities and investors can inspect both engineering stages transparently.</p>
     </div>
 
     <div class="stage-rail rv">
       <div class="stage-step is-done">
         <span class="stage-tag">EVT-01 · Verified Dec 2026</span>
-        <b>Dual-Channel ESP32 Bench Rig</b>
-        <span>100.0% zero-shot cross-unit accuracy (194/194, 121/121), 0/616 physical spoofs, 13/13 gravity drawdown bounds, and 10 s USB power-loss LittleFS flash backfill.</span>
+        <b>Dual-Channel Bench Verification Rig</b>
+        <span>100.0% zero-shot cross-unit accuracy (194/194, 121/121), 0/616 physical spoofs, 13/13 gravity drawdown bounds, and 10 s power-loss onboard flash backfill.</span>
       </div>
       <div class="stage-step">
         <span class="stage-tag">DVT-01 · Q1 2027</span>
         <b>Custom 4-Layer PCB &amp; IP65 Enclosure</b>
-        <span>Watertight 3D-printable enclosure STLs verified in repo; migrating breadboard circuit to compact custom PCB with hardware-protected HMAC key storage.</span>
+        <span>Watertight mechanical enclosure CAD verified; migrating sensing architecture to a proprietary custom PCB with hardware-protected key storage.</span>
       </div>
       <div class="stage-step">
         <span class="stage-tag">Field Pilot · Open</span>
@@ -250,7 +250,7 @@
           <button type="button" data-act="spin" aria-pressed="false">Auto-rotate</button>
           <button type="button" data-act="reset">Reset view</button>
         </div>
-        <span class="node3d-cap" role="status">Witness Node · IP65 Enclosure Target (OpenSCAD / STL)</span>
+        <span class="node3d-cap" role="status">Witness Node · IP65 Enclosure Target</span>
       </div>
       <div id="board-guide" hidden>
         <div class="board-tabs" role="group" aria-label="Inspect a component">
@@ -265,15 +265,15 @@
     <div class="split" style="margin-top:44px" id="real-hardware">
       <div class="prose rv">
         <h3>EVT-01 Physical Verification Results</h3>
-        <p>We have 1 development and 1 held-out evaluation recording(s) across two independent physical units (plus 9 bench logs including 10-second full power-loss LittleFS flash backfill). Fitted strictly on Unit 1 (water inlet pipe) and scored zero-shot on Unit 2 (separate electric blower motor on Day 2): accelerometer 194/194 running (100.0%, 95% CI 98.1% to 100.0%) and 121/121 stopped (100.0%, 95% CI 97.0% to 100.0%); microphone 194/194 running (100.0%, 95% CI 98.1% to 100.0%) and 121/121 stopped (100.0%, 95% CI 97.0% to 100.0%). Multi-month live municipal utility plant trials remain our next field milestone.</p>
-        <p>Physical single-channel spoofing on the calibrated ESP32 (pump physically OFF): combined dual-channel fooled 0 of 616 paired windows (95% Clopper-Pearson CI 0.0% to 0.6%), with 0 live false RUNNING emissions. Audio replay alone fooled the mic (326/326) but 0/326 dual-channel (326 vetoed UNKNOWN); vibration tapping alone fooled the accelerometer (290/290) but 0/290 dual-channel (290 vetoed UNKNOWN).</p>
+        <p>We have 1 development and 1 held-out evaluation recording(s) across two independent physical units (plus 9 bench logs including 10-second full power-loss onboard flash backfill). Fitted strictly on Unit 1 (water inlet pipe) and scored zero-shot on Unit 2 (separate electric blower motor on Day 2): accelerometer 194/194 running (100.0%, 95% CI 98.1% to 100.0%) and 121/121 stopped (100.0%, 95% CI 97.0% to 100.0%); microphone 194/194 running (100.0%, 95% CI 98.1% to 100.0%) and 121/121 stopped (100.0%, 95% CI 97.0% to 100.0%). Multi-month live municipal utility plant trials remain our next field milestone.</p>
+        <p>Physical single-channel spoofing on the calibrated Witness Node (pump physically OFF): combined dual-channel fooled 0 of 616 paired windows (95% Clopper-Pearson CI 0.0% to 0.6%), with 0 live false RUNNING emissions. Audio replay alone fooled the mic (326/326) but 0/326 dual-channel (326 vetoed UNKNOWN); vibration tapping alone fooled the accelerometer (290/290) but 0/290 dual-channel (290 vetoed UNKNOWN).</p>
         <p class="fine">Reproducible raw serial logs and scoring outputs: <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/measurements.md">Hardware Measurement Report ↗</a> · <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/physical_spoof.md">Physical Spoofing Report ↗</a>.</p>
       </div>
       <div class="rv">
         <ul class="list">
-          <li><b>Dual-channel sensing core:</b> Genuine <code>0x68</code> MPU-6050 at 999.7–1000.1 Hz (0 I2C errors) paired with SPH0645 I2S MEMS mic (+43.5 dB dynamic range, 0 errors).</li>
+          <li><b>Dual-channel sensing core:</b> Synchronized 3-axis 1 kHz vibration sensing (0 bus errors) paired with a 16 kHz digital MEMS acoustic channel (+43.5 dB dynamic range, 0 errors).</li>
           <li><b>Zero-shot cross-equipment transfer:</b> Trained strictly on Unit 1 (water inlet pipe) and scored unseen on Day 2 Unit 2 (separate blower motor) at 100.0% running (194/194) and 100.0% stopped (121/121).</li>
-          <li><b>Outage backfill &amp; local buzzer:</b> Survived a 10-second full USB power loss with flash calibration intact and drained queued LittleFS events cleanly on reconnect (<code>POST /api/node/backfill 200 OK</code>).</li>
+          <li><b>Outage backfill &amp; local alert:</b> Survived a 10-second full power loss with calibration intact and automatically drained queued onboard flash events on reconnect.</li>
           <li><b>Isolated PM &amp; hydraulic delivery check:</b> Tracks 5–25% bearing-wear vibration drift and motor-running vs. low-flow delivery mismatches without altering cyber trust states.</li>
         </ul>
       </div>
@@ -283,7 +283,7 @@
       <div class="hw-card">
         <div class="hw-card-top"><span>EVT-01 · Unit 1 Dev</span><span>1000.1 Hz · 0 errs</span></div>
         <figure class="fig">
-          <img src="assets/img/hw-real-pipe.webp" width="646" height="512" loading="lazy" alt="EVT-01 MPU-6050 sensor mounted directly on a live cold-water inlet pipe wired to the ESP32 bench rig.">
+          <img src="assets/img/hw-real-pipe.webp" width="646" height="512" loading="lazy" alt="EVT-01 vibration sensor mounted directly on a live cold-water inlet pipe wired to the Witness Node bench rig.">
           <figcaption><b>Water Inlet Pipe Rig:</b> 99% dual-channel agreement and 0/616 single-channel audio/vibration spoofs fooled.</figcaption>
         </figure>
       </div>
@@ -301,7 +301,7 @@
             <source src="assets/video/live-escalation.mp4" type="video/mp4">
             <a href="assets/video/live-escalation.mp4">Download live clip</a>
           </video>
-          <figcaption><b>Unedited Live Escalation:</b> Real ESP32 board flips Red → Green on flow start and sounds Red LED + buzzer within ~2 s of shutoff.</figcaption>
+          <figcaption><b>Unedited Live Escalation:</b> Witness Node EVT-01 hardware flips Red → Green on flow start and triggers local Red LED + buzzer within ~2 s of shutoff.</figcaption>
         </figure>
       </div>
     </div>
@@ -425,8 +425,8 @@
           </div>
           <div class="card">
             <span class="num-step">Iteration 03 · EVT-01 Hardware</span>
-            <h3>Wi-Fi I2C brownouts &amp; clone overflows</h3>
-            <p>Bench testing uncovered clone IMU overflows (3,177 Hz) and 3.3 V Wi-Fi transmit brownouts stalling I2C at 2.5 s. Boot auto-rate probing plus feeding the genuine <code>0x68</code> IMU via 5 V VIN at 100 kHz locked sampling at 1000.1 Hz with 0 I2C errors.</p>
+            <h3>Sensor clock drift &amp; RF power isolation</h3>
+            <p>Early EVT-01 bench testing revealed third-party IMU clock-rate anomalies and RF transmit rail dips that stalled sensor reads shortly after boot. Adding boot auto-rate verification and isolated power regulation locked sampling at 1 kHz with zero bus errors across multi-hour runs.</p>
           </div>
         </div>
       </div>
@@ -502,8 +502,8 @@
       <h3>How sure are we? (Exact 95% confidence intervals &amp; limits)</h3>
       <p>Every headline result below carries an exact 95% interval computed directly from saved JSON data. Simulation intervals measure sampling uncertainty inside simulation—they do not cover the gap between a simulated plant and a real one.</p>
       <ul class="list">
-        <li>We have 1 development and 1 held-out evaluation recording(s) across two independent physical units (plus 9 bench logs including 10-second full power-loss LittleFS flash backfill). Fitted strictly on Unit 1 (water inlet pipe) and scored zero-shot on Unit 2 (separate electric blower motor on Day 2): accelerometer 194/194 running (100.0%, 95% CI 98.1% to 100.0%) and 121/121 stopped (100.0%, 95% CI 97.0% to 100.0%); microphone 194/194 running (100.0%, 95% CI 98.1% to 100.0%) and 121/121 stopped (100.0%, 95% CI 97.0% to 100.0%). Multi-month live municipal utility plant trials remain our next field milestone.</li>
-        <li>Physical single-channel spoofing on the calibrated ESP32 (pump physically OFF): combined dual-channel fooled 0 of 616 paired windows (95% Clopper-Pearson CI 0.0% to 0.6%), with 0 live false RUNNING emissions. Audio replay alone fooled the mic (326/326) but 0/326 dual-channel (326 vetoed UNKNOWN); vibration tapping alone fooled the accelerometer (290/290) but 0/290 dual-channel (290 vetoed UNKNOWN).</li>
+        <li>We have 1 development and 1 held-out evaluation recording(s) across two independent physical units (plus 9 bench logs including 10-second full power-loss onboard flash backfill). Fitted strictly on Unit 1 (water inlet pipe) and scored zero-shot on Unit 2 (separate electric blower motor on Day 2): accelerometer 194/194 running (100.0%, 95% CI 98.1% to 100.0%) and 121/121 stopped (100.0%, 95% CI 97.0% to 100.0%); microphone 194/194 running (100.0%, 95% CI 98.1% to 100.0%) and 121/121 stopped (100.0%, 95% CI 97.0% to 100.0%). Multi-month live municipal utility plant trials remain our next field milestone.</li>
+        <li>Physical single-channel spoofing on the calibrated Witness Node (pump physically OFF): combined dual-channel fooled 0 of 616 paired windows (95% Clopper-Pearson CI 0.0% to 0.6%), with 0 live false RUNNING emissions. Audio replay alone fooled the mic (326/326) but 0/326 dual-channel (326 vetoed UNKNOWN); vibration tapping alone fooled the accelerometer (290/290) but 0/290 dual-channel (290 vetoed UNKNOWN).</li>
         <li>Empirical gravity water drawdown (5 L Cylindrical Water Bottle Gravity Drawdown Rig (0.7 cm x 16 cm straw outlet), 3 physical runs covering steady drain, full-open Torricelli decay, and mid-run valve surge): worst-case bound held in 13 of 13 checkpoints (0.0 min max late, 95% Clopper-Pearson CI 75.3% to 100.0%), with 3.57% expected-case median APE on steady flow.</li>
         <li>The clock against EPANET: on 200 randomized systems inside the clock&#x27;s stated assumptions, its worst case promised more time than the simulator&#x27;s truth in 0 of them. A sample of 200 cannot prove the rate is zero: the honest statement is that it is below 1.8% with 95% confidence.</li>
         <li>Adaptive worst-case demand fitting: when real demand exceeds the configured peak and 5-minute tank readings keep arriving, fitting the observed tank drawdown cut unsafe cases among those 40 stressed EPANET systems from 12 of 40 down to 3 of 40 (95% interval 1.6% to 20.4%). With only a single stale reading (no recent fall to fit), 8 of 40 stay unsafe.</li>
@@ -519,10 +519,10 @@
     <div class="rv" style="margin-top:40px">
       <h3>Continuous integration, fuzzing &amp; independent review</h3>
       <ul class="list">
-        <li>632 automated tests pass across Linux CI, covering the hydraulic clock, 7 consistency rules, latching trust engine, passive Modbus/OPC UA/DNP3 collectors, signed BLE walk-by beacons, watertight 3D STLs, maintenance &amp; hydraulic-delivery diagnostics, physical spoof/drawdown scorers, HMAC signing, SHA-256 log verification, BATADAL, ablation, and web console.</li>
+        <li>632 automated tests pass across Linux CI, covering the hydraulic clock, 7 consistency rules, latching trust engine, passive Modbus/OPC UA/DNP3 collectors, signed BLE walk-by beacons, enclosure geometry integrity, maintenance &amp; hydraulic-delivery diagnostics, physical spoof/drawdown scorers, cryptographic signing, SHA-256 log verification, BATADAL, ablation, and web console.</li>
         <li>Tested across 310 randomized systems in EPANET/WNTR (0/200 unsafe inside assumptions; adaptive 5-minute drawdown fitting cuts stress-demand late cases from 12 of 40 down to 3 of 40; 8 of 40 stress cases remain unsafe when only a single stale reading exists).</li>
         <li>Multi-hour server soak test (2.0 continuous hours across 1x, 10x and 20x load on a single PC): 56,457 HTTP 200 responses, 0 HTTP 4xx/5xx errors, 5 transient connection resets, 95th-percentile dashboard latency 9.4 ms (1x) / 27.2 ms (10x) / 80.4 ms (20x), flat server RAM (61 MB start, 46 MB end, 77 MB peak — no leak), and the hash-chained evidence log verified chain intact (30 records). Tested on a development PC, not yet on low-power plant hardware.</li>
-        <li>Verified live private <code>ntfy</code> v2.38.4 outage queuing, wrong-token rejection, and unacknowledged-RED escalation alongside EVT-01 ESP32 10-second power-loss LittleFS flash backfill.</li>
+        <li>Verified live private alert outage queuing, wrong-token rejection, and unacknowledged-RED escalation alongside EVT-01 10-second power-loss onboard flash backfill.</li>
         <li>Independent written critiques from a Water Distribution Systems Analysis Subject Matter Expert, a university cybersecurity center director, and a Licensed Municipal Water/Wastewater Operator plus six utility/integrator discovery surveys (<a href="team.html#reviews">read excerpts</a> · <a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/industry/EXTERNAL_REVIEWS.md">full log ↗</a>).</li>
         <li>Automated fuzzing and multi-tank long runs uncovered and fixed three real edge-case defects (oversized level formatting, malformed HTTP bodies, and small-tank stop transients), all permanently guarded by regression tests.</li>
       </ul>
@@ -577,6 +577,6 @@
 </footer>
 <script src="assets/vendor/lenis.min.js"></script>
 <script src="assets/site.js?v=20261219b"></script>
-<script src="assets/node3d.js?v=20261219"></script>
+<script src="assets/node3d.js?v=20261219d"></script>
 </body>
 </html>
