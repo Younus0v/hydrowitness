@@ -38,7 +38,8 @@
     "#compare li:first-child{border-top:0}#compare .k{color:var(--muted);font-size:.85rem;display:block}" +
     "#compare .bad{color:var(--alarm);font-weight:700}#compare .ok{color:var(--ok);font-weight:700}" +
     "#compare .big{font-weight:800;font-size:1.25rem;letter-spacing:-.01em}" +
-    "#compare .cmp-bottom{margin-top:.8rem;padding:.6rem .9rem;border-left:6px solid var(--drill);background:color-mix(in srgb,var(--drill) 12%,var(--panel));max-width:90ch}";
+    "#compare .cmp-bottom{margin-top:.8rem;padding:.6rem .9rem;border-left:6px solid var(--drill);background:color-mix(in srgb,var(--drill) 12%,var(--panel));max-width:90ch}" +
+    "@media(max-width:979px){main#main{display:flex;flex-direction:column}#verdict{order:1}.layout{order:2}#compare{order:3;margin:1.5rem 0 0}}";
 
   function ensure() {
     if (host) return host;
@@ -87,7 +88,10 @@
     });
     if (calls.length) wit.push("<b>Customers:</b> " + calls.length + " call" + (calls.length === 1 ? "" : "s") + " about low pressure");
     // 3 HydroWitness
-    var label = { green: "Green: screen and witnesses agree", amber: "Amber: check the screen against the pump", red: "Red: do not trust the screen" }[st];
+    var backupPower = (s.trust.flags || []).indexOf("all_nodes_backup_power") >= 0;
+    var label = (st === "red" && backupPower)
+      ? "Red: likely power outage (screen untrusted)"
+      : { green: "Green: screen and witnesses agree", amber: "Amber: check the screen against the pump", red: "Red: do not trust the screen" }[st];
     var hw = ['<span class="big">' + esc(label) + "</span>"];
     if (s.trust.cards && s.trust.cards[0]) hw.push('<span class="k">Main reason</span>' + esc(s.trust.cards[0].title));
     hw.push('<span class="k">Countdown (worst / expected)</span>' + esc(c.worst_text) + " / " + esc(c.expected_text) + (c.quality_text ? '<span class="k">' + esc(String(c.quality_text).split(". ")[0]) + ".</span>" : ""));
