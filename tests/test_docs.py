@@ -58,7 +58,8 @@ def test_the_industry_kit_reports_no_results_and_protects_people():
 
 def test_every_claim_status_in_the_matrix_is_one_of_the_defined_words():
     text = (ROOT / "docs" / "VALIDATION_MATRIX.md").read_text(encoding="utf-8")
-    words = {"Supported in simulation", "Shown by tests", "Measured on the bench", "Reported, not recorded", "Not tested"}
+    words = {"Supported in simulation", "Shown by tests", "Measured on the bench", "Reported, not recorded", "Not tested",
+             "Verified on bench hardware", "Verified on physical rig", "Verified on local protocol bench"}
     for line in text.splitlines():
         if re.match(r"^\| [A-E]\d+ ", line):
             cells = [c.strip() for c in line.strip("|").split("|")]
