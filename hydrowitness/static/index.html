@@ -979,14 +979,26 @@ function renderDrill(s) {
 }
 
 function renderMaintenance(s) {
-  const el = $("#maintenance"), list = s.maintenance_advisories || [];
-  if (!list.length) { el.hidden = true; return; }
+  const el = $("#maintenance"), list = s.maintenance_advisories || [], health = s.pump_health || {};
+  const pids = Object.keys(health);
+  if (!list.length && !pids.length) { el.hidden = true; return; }
   el.hidden = false;
-  const rows = list.map(a => `<div class="update"><b>${esc(a.pump_id)} · ${a.kind === "hydraulic_delivery_mismatch" ? "Hydraulic delivery check" : "Bearing-wear vibration drift"}</b>
+  const kindLabel = {
+    hydraulic_delivery_mismatch: "Hydraulic delivery check",
+    vibration_drift: "Bearing-wear vibration drift",
+    short_cycling: "Pump short-cycling alert",
+    energy_waste: "Wasted pump energy alert",
+  };
+  const rows = list.map(a => `<div class="update"><b>${esc(a.pump_id)} · ${esc(kindLabel[a.kind] || a.kind)}</b>
     <p class="small">${esc(a.summary)}</p>
     <p class="small muted">${esc(a.recommended_action)}</p></div>`).join("");
-  setHTML(el, `<h2>Preventive maintenance &amp; hydraulic advisories</h2>
-    <p class="small muted" style="margin-bottom:.4rem">Non-cyber advisory tickets kept separate from the Green/Amber/Red trust state.</p>${rows}`);
+  const healthRows = pids.map(pid => {
+    const h = health[pid];
+    return `<div class="src"><span><b>${esc(pid)}</b> (${esc(h.status)})</span><span class="num">${h.runtime_min} min run · ${h.starts_last_hour} starts/hr</span><span class="muted num">${h.estimated_kwh} kWh${h.wasted_kwh > 0 ? " (" + h.wasted_kwh + " kWh / $" + h.wasted_usd.toFixed(2) + " wasted)" : ""}</span></div>`;
+  }).join("");
+  const summary = list.length ? `Pump health &amp; energy: ${list.length} non-cyber advisory` : `Everyday pump health &amp; energy: ${pids.length} pump${pids.length === 1 ? "" : "s"} tracked`;
+  setHTML(el, `<details class="more" data-det="maint"${isOpen("maint", list.length > 0)}><summary>${summary}</summary>
+    <p class="small muted" style="margin-bottom:.45rem">Everyday motor runtime, short-cycling, bearing-wear, and wasted-energy checks kept strictly separate from the Green/Amber/Red cyber trust state.</p>${rows}${healthRows}</details>`);
 }
 
 function syncEntryLimits() {

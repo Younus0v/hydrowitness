@@ -19,6 +19,7 @@ from hydrowitness.adapters.modbus_rtu_passive import (
 from hydrowitness.demo import DEMO_SECRETS, demo_profile
 from hydrowitness.engine.maintenance import (
     MaintenanceAdvisory,
+    PumpEnergyAndCycleMonitor,
     VibrationDriftMonitor,
     check_hydraulic_delivery,
 )
@@ -374,3 +375,44 @@ def test_maintenance_wired_into_core_and_api_never_alters_cyber_trust():
     assert rr.status_code == 200
     st2 = client.get("/api/state", headers=hdr).json()
     assert [a["kind"] for a in st2["maintenance_advisories"]] == ["hydraulic_delivery_mismatch"]
+
+
+def test_pump_energy_and_cycle_monitor_flags_short_cycling_and_wasted_energy():
+    mon = PumpEnergyAndCycleMonitor(rated_kw=10.0, tariff_usd_per_kwh=0.15, max_starts_per_hour=4, wasted_advisory_s=300.0)
+    t = 1000.0
+    # 4 rapid STOPPED -> RUNNING cycles within one hour trigger non-cyber short_cycling
+    last_advs = []
+    for _ in range(4):
+        mon.observe("P1", running=False, t=t)
+        t += 60.0
+        last_advs = mon.observe("P1", running=True, t=t, delivering_water=True)
+        t += 60.0
+    assert any(a.kind == "short_cycling" and a.affects_cyber_trust is False for a in last_advs)
+
+    # Sustained dead-head spin (6 minutes = 360 s with zero water delivery) triggers energy_waste
+    t -= 60.0  # align cleanly to last observe timestamp so each step below is exactly 60 s
+    advs = []
+    for _ in range(6):
+        t += 60.0
+        advs = mon.observe("P1", running=True, t=t, delivering_water=False)
+    ew = next(a for a in advs if a.kind == "energy_waste")
+    assert ew.affects_cyber_trust is False
+    assert "kWh" in ew.summary and "$" in ew.summary
+
+    s = mon.summary(t)["P1"]
+    assert s["status"] == "watch"
+    assert s["starts_last_hour"] == 4
+    assert s["wasted_kwh"] == pytest.approx(1.0, abs=0.05)   # 6 min = 0.1 h * 10 kW = 1.0 kWh
+    assert s["wasted_usd"] == pytest.approx(0.15, abs=0.01)
+
+
+def test_core_exposes_pump_health_summary_without_altering_cyber_trust():
+    from hydrowitness.sim.drills import DrillRunner
+
+    r = DrillRunner("frozen_screen", seed=1)
+    v = r.last_view
+    assert v["trust"]["state"] == "green"
+    assert "pump_health" in v and "P2" in v["pump_health"]
+    assert v["pump_health"]["P2"]["runtime_min"] > 0
+    assert v["pump_health"]["P2"]["wasted_kwh"] == 0.0
+    assert v["pump_health"]["P2"]["status"] == "normal"

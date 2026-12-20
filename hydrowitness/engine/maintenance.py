@@ -23,6 +23,10 @@ MIN_DRIFT_BAND_PCT = 5.0
 MAX_DRIFT_BAND_PCT = 25.0
 DEFAULT_DRIFT_BAND_PCT = 8.0
 DEFAULT_BASELINE_RUNTIME_S = 7.0 * 86400.0  # 1 week of running observations
+DEFAULT_MAX_STARTS_PER_HOUR = 6
+DEFAULT_PUMP_RATED_KW = 11.2               # typical 15 HP small-utility booster motor
+DEFAULT_TARIFF_USD_PER_KWH = 0.14
+DEFAULT_WASTED_ADVISORY_S = 300.0          # 5 min of dead-head / zero-delivery spin
 
 
 @dataclass
@@ -30,7 +34,7 @@ class MaintenanceAdvisory:
     """Strictly non-urgent preventive-maintenance ticket; never alters cyber trust state."""
 
     pump_id: str
-    kind: Literal["vibration_drift", "hydraulic_delivery_mismatch"]
+    kind: Literal["vibration_drift", "hydraulic_delivery_mismatch", "short_cycling", "energy_waste"]
     severity: Literal["maintenance_advisory", "hydraulic_check"]
     affects_cyber_trust: Literal[False] = False
     drift_pct: Optional[float] = None
@@ -233,3 +237,125 @@ def check_hydraulic_delivery(
         ),
         t=t,
     )
+
+
+@dataclass
+class _PumpEnergyState:
+    last_running: Optional[bool] = None
+    last_t: Optional[float] = None
+    total_runtime_s: float = 0.0
+    wasted_runtime_s: float = 0.0
+    start_times: list[float] = field(default_factory=list)
+
+
+class PumpEnergyAndCycleMonitor:
+    """Tracks everyday pump runtime, short-cycling motor stress, and dead-head energy waste.
+
+    Strictly non-cyber: gives small utilities everyday operational savings (catching motor
+    short-cycling and zero-delivery wasted electricity) without ever altering cyber trust.
+    """
+
+    def __init__(
+        self,
+        *,
+        rated_kw: float = DEFAULT_PUMP_RATED_KW,
+        tariff_usd_per_kwh: float = DEFAULT_TARIFF_USD_PER_KWH,
+        max_starts_per_hour: int = DEFAULT_MAX_STARTS_PER_HOUR,
+        wasted_advisory_s: float = DEFAULT_WASTED_ADVISORY_S,
+    ):
+        self.rated_kw = max(0.1, float(rated_kw))
+        self.tariff_usd_per_kwh = max(0.01, float(tariff_usd_per_kwh))
+        self.max_starts_per_hour = max(2, int(max_starts_per_hour))
+        self.wasted_advisory_s = max(30.0, float(wasted_advisory_s))
+        self._pumps: dict[str, _PumpEnergyState] = {}
+
+    def _state(self, pump_id: str) -> _PumpEnergyState:
+        st = self._pumps.get(pump_id)
+        if st is None:
+            st = _PumpEnergyState()
+            self._pumps[pump_id] = st
+        return st
+
+    def observe(
+        self,
+        pump_id: str,
+        *,
+        running: bool,
+        t: float,
+        delivering_water: bool = True,
+    ) -> list[MaintenanceAdvisory]:
+        """Record verified physical motor state and return any non-cyber health/energy advisories."""
+        st = self._state(pump_id)
+        now = float(t)
+        if st.last_t is not None and now > st.last_t:
+            dt = min(now - st.last_t, 300.0)
+            if st.last_running and running:
+                st.total_runtime_s += dt
+                if not delivering_water:
+                    st.wasted_runtime_s += dt
+        if st.last_running is False and running:
+            st.start_times.append(now)
+        st.start_times = [ts for ts in st.start_times if now - ts <= 3600.0]
+        st.last_running = running
+        st.last_t = now
+
+        advisories: list[MaintenanceAdvisory] = []
+        if len(st.start_times) >= self.max_starts_per_hour:
+            advisories.append(
+                MaintenanceAdvisory(
+                    pump_id=pump_id,
+                    kind="short_cycling",
+                    severity="maintenance_advisory",
+                    affects_cyber_trust=False,
+                    summary=(
+                        f"{pump_id} started {len(st.start_times)} times in the last hour "
+                        f"(limit {self.max_starts_per_hour}/hr), risking motor overheating and peak demand fees."
+                    ),
+                    recommended_action=(
+                        "Check tank level float/pressure switch deadband and pressure tank air charge "
+                        "to stop rapid pump short-cycling."
+                    ),
+                    t=now,
+                )
+            )
+        if st.wasted_runtime_s >= self.wasted_advisory_s:
+            wasted_kwh = (st.wasted_runtime_s / 3600.0) * self.rated_kw
+            wasted_usd = wasted_kwh * self.tariff_usd_per_kwh
+            advisories.append(
+                MaintenanceAdvisory(
+                    pump_id=pump_id,
+                    kind="energy_waste",
+                    severity="maintenance_advisory",
+                    affects_cyber_trust=False,
+                    summary=(
+                        f"{pump_id} ran {st.wasted_runtime_s / 60.0:.1f} min without normal water delivery "
+                        f"(est. {wasted_kwh:.2f} kWh / ${wasted_usd:.2f} wasted at {self.rated_kw:.1f} kW)."
+                    ),
+                    recommended_action=(
+                        "Check for a partially closed discharge valve, worn impeller, or air lock to cut "
+                        "wasted pump electricity and prevent motor damage."
+                    ),
+                    t=now,
+                )
+            )
+        return advisories
+
+    def summary(self, now: float) -> dict[str, dict]:
+        out: dict[str, dict] = {}
+        for pid, st in sorted(self._pumps.items()):
+            starts = sum(1 for ts in st.start_times if now - ts <= 3600.0)
+            est_kwh = (st.total_runtime_s / 3600.0) * self.rated_kw
+            wasted_kwh = (st.wasted_runtime_s / 3600.0) * self.rated_kw
+            wasted_usd = wasted_kwh * self.tariff_usd_per_kwh
+            watch = starts >= self.max_starts_per_hour or st.wasted_runtime_s >= self.wasted_advisory_s
+            out[pid] = {
+                "runtime_min": round(st.total_runtime_s / 60.0, 1),
+                "starts_last_hour": starts,
+                "estimated_kwh": round(est_kwh, 2),
+                "wasted_kwh": round(wasted_kwh, 2),
+                "wasted_usd": round(wasted_usd, 2),
+                "rated_kw": self.rated_kw,
+                "tariff_usd_per_kwh": self.tariff_usd_per_kwh,
+                "status": "watch" if watch else "normal",
+            }
+        return out

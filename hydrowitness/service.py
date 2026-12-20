@@ -15,7 +15,12 @@ from . import config as C
 from .alerts import AlertManager
 from .engine import evidence_checks, next_check, quantities
 from .engine.consistency import ConsistencyChecker
-from .engine.maintenance import MaintenanceAdvisory, VibrationDriftMonitor, check_hydraulic_delivery
+from .engine.maintenance import (
+    MaintenanceAdvisory,
+    PumpEnergyAndCycleMonitor,
+    VibrationDriftMonitor,
+    check_hydraulic_delivery,
+)
 from .engine.time_to_trouble import (ClockResult, CreditedFlow, LevelReading, clock_text, compute_clock, observed_demand_gpm,
                                      l_min_ft)
 from .engine.setup_checks import setup_checks
@@ -42,6 +47,7 @@ class HydroWitnessCore:
         self.playbook = Playbook()
         self.alerts = AlertManager(alert_sinks or [], deferred=deferred_alerts)
         self.maintenance = VibrationDriftMonitor()
+        self.energy_monitor = PumpEnergyAndCycleMonitor()
         self._maint_advisories: dict[tuple[str, str], MaintenanceAdvisory] = {}
         self.manual: list[ManualReading] = []
         self.snaps: deque[ScadaSnapshot] = deque(maxlen=7200)
@@ -284,6 +290,42 @@ class HydroWitnessCore:
             else:
                 self._maint_advisories.pop(key, None)
 
+    def _update_pump_health_and_energy(self, now: float, latest: Optional[ScadaSnapshot], scada_stale: bool) -> None:
+        """Track everyday motor runtime, short-cycling, and zero-delivery wasted energy (strictly non-cyber)."""
+        for pump in self.profile.pumps:
+            if not pump.node_id:
+                continue
+            st = self.registry.nodes.get(pump.node_id)
+            m = st.last_msg if st else None
+            if st is None or m is None or self.registry.silent(pump.node_id, now) or m.confidence < 0.70:
+                continue
+            if m.state not in ("RUNNING", "STOPPED"):
+                continue
+            running = m.state == "RUNNING"
+            delivering = True
+            if (
+                running
+                and latest is not None
+                and not scada_stale
+                and self.state == "green"
+                and pump.id in latest.pump_flow_gpm
+                and latest.pump_status.get(pump.id) is True
+                and st.state_since is not None
+                and (now - st.state_since) >= 25.0
+            ):
+                delivering = float(latest.pump_flow_gpm[pump.id]) >= max(1.0, 0.10 * pump.rated_gpm)
+            advs = self.energy_monitor.observe(pump.id, running=running, t=now, delivering_water=delivering)
+            active_kinds = {a.kind for a in advs}
+            for adv in advs:
+                key = (pump.id, adv.kind)
+                is_new = key not in self._maint_advisories
+                self._maint_advisories[key] = adv
+                if is_new:
+                    self.log.append(f"maintenance:{pump.id}", "pump_health_advisory", adv.as_dict(), now)
+            for kind in ("short_cycling", "energy_waste"):
+                if kind not in active_kinds:
+                    self._maint_advisories.pop((pump.id, kind), None)
+
     def acknowledge(self, operator: str = "operator", now: Optional[float] = None) -> bool:
         with self.lock:
             now = self.clock() if now is None else now
@@ -412,6 +454,7 @@ class HydroWitnessCore:
                     self.log.anchor(now, "red")
             self.log.maybe_daily_anchor(now)
             self._auto_hydraulic_delivery_check(now, latest, tr.stale)
+            self._update_pump_health_and_energy(now, latest, tr.stale)
 
             level = self._choose_level(now, self.state)
             credits = self._credits(now)
@@ -565,4 +608,5 @@ class HydroWitnessCore:
             "alert_delivery": self.alerts.delivery(now),
             "maintenance_advisories": [a.as_dict() for a in self._maint_advisories.values()],
             "maintenance_thresholds": {pump.id: self.maintenance.get_threshold(pump.id) for pump in p.pumps},
+            "pump_health": self.energy_monitor.summary(now),
         }
