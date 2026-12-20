@@ -231,30 +231,21 @@ scripts: assets/node3d.js?v=20261219d, assets/vendor/echarts.min.js, assets/tele
       </div>
     </div>
 
-    <div class="hw-gallery rv">
-      <div class="hw-card">
-        <div class="hw-card-top"><span>EVT-01 · Unit 1 Dev</span><span>1000.1 Hz · 0 errs</span></div>
-        <figure class="fig">
-          <img src="assets/img/hw-real-pipe.webp" width="646" height="512" loading="lazy" alt="EVT-01 vibration sensor mounted directly on a live cold-water inlet pipe wired to the Witness Node bench rig.">
-          <figcaption><b>Water Inlet Pipe Rig:</b> 99% dual-channel agreement and 0/616 single-channel audio/vibration spoofs fooled.</figcaption>
-        </figure>
+    <div class="cards rv" style="margin-top:24px">
+      <div class="card">
+        <span class="num-step">EVT-01 · Unit 1 Dev</span>
+        <h3>1,000.1 Hz · 0 Bus Errors</h3>
+        <p>Cold-water inlet pipe recording verified 99% dual-channel agreement and 0/616 single-channel audio or vibration spoofs fooled (<a href="https://github.com/Younus0v/hydrowitness/blob/main/results/physical_spoof.md">Spoof Report ↗</a>).</p>
       </div>
-      <div class="hw-card">
-        <div class="hw-card-top"><span>EVT-01 · Unit 2 Eval</span><span>100% Zero-Shot</span></div>
-        <figure class="fig">
-          <img src="assets/img/hw-real-unit2.webp" width="722" height="738" loading="lazy" alt="EVT-01 bench rig mounted on an independent second blower motor on Day 2 showing red status LED.">
-          <figcaption><b>Held-Out Independent Motor (Day 2):</b> 194/194 running &amp; 121/121 stopped across both ACC and MIC channels.</figcaption>
-        </figure>
+      <div class="card">
+        <span class="num-step">EVT-01 · Unit 2 Eval</span>
+        <h3>100.0% Zero-Shot Motor Transfer</h3>
+        <p>Trained strictly on Unit 1 and evaluated blind on Day 2 on a separate blower motor: 194/194 running and 121/121 stopped across both channels (<a href="https://github.com/Younus0v/hydrowitness/blob/main/results/measurements.md">Measurements ↗</a>).</p>
       </div>
-      <div class="hw-card">
-        <div class="hw-card-top"><span>EVT-01 · Live Clip</span><span>~2 s Escalation</span></div>
-        <figure>
-          <video controls playsinline preload="none" poster="assets/img/hw-real-bench.webp?v=20261219" aria-label="Unedited EVT-01 hardware escalation video showing LED flip Red to Green on flow start and Red LED plus buzzer alert within 2 seconds of shutoff">
-            <source src="assets/video/live-escalation.mp4" type="video/mp4">
-            <a href="assets/video/live-escalation.mp4">Download live clip</a>
-          </video>
-          <figcaption><b>Unedited Live Escalation:</b> Witness Node EVT-01 hardware flips Red → Green on flow start and triggers local Red LED + buzzer within ~2 s of shutoff.</figcaption>
-        </figure>
+      <div class="card">
+        <span class="num-step">EVT-01 · Power Loss &amp; Escalation</span>
+        <h3>~2 s Shutoff + 10 s Power-Cut Recovery</h3>
+        <p>Local LED and audible buzzer escalate within ~2 seconds of shutoff; calibration and queued events persist across a 10-second full power disconnect and backfill automatically on reconnect.</p>
       </div>
     </div>
   </div>

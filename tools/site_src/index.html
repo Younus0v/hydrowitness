@@ -185,34 +185,25 @@ scripts: assets/replay-logic.js, assets/home.js
 <section class="sec alt" id="physical-proof" aria-labelledby="physical-title">
   <div class="wrap">
     <div class="head rv">
-      <h2 id="physical-title">Beyond simulation. Tested on bench hardware and a gravity water rig.</h2>
-      <p>Inspect our two-unit bench equipment recordings (cold-water inlet pipe to unseen Day-2 blower motor), unedited ~2-second shutoff clip, 616-window physical spoof suite, and 5 L gravity water rig results. Multi-month municipal utility pump trials are our next milestone.</p>
+      <h2 id="physical-title">Beyond simulation. Verified on bench hardware and a gravity water rig.</h2>
+      <p>Inspect our reproducible two-unit bench validation (cold-water inlet pipe to unseen Day-2 blower motor), 616-window physical spoof suite, 10-second power-cut recovery, and 5 L gravity water rig curves. Multi-month utility and booster-pump field pilots are open now.</p>
     </div>
 
-    <div class="hw-gallery rv">
-      <div class="hw-card">
-        <div class="hw-card-top"><span>EVT-01 · Unit 1 Pipe</span><span>0 / 616 Spoofs</span></div>
-        <figure class="fig">
-          <img src="assets/img/hw-real-pipe.webp" width="646" height="512" loading="lazy" alt="EVT-01 Witness Node sensor mounted directly on a live cold-water inlet pipe.">
-          <figcaption><b>Live Water Inlet Pipe (Unit 1):</b> 99% dual-channel agreement at 1 kHz, 0 bus errors, and 0 of 616 single-channel audio/tap spoofs fooled.</figcaption>
-        </figure>
+    <div class="cards rv">
+      <div class="card">
+        <span class="num-step">EVT-01 · Unit 1 Pipe</span>
+        <h3>99% Dual-Channel Agreement</h3>
+        <p>Live cold-water inlet pipe verification at 1,000.1 Hz with 0 bus errors, 0 dropped samples, and synchronized triaxial vibration plus 16 kHz acoustic confirmation.</p>
       </div>
-      <div class="hw-card">
-        <div class="hw-card-top"><span>EVT-01 · Unit 2 Eval</span><span>100% Zero-Shot</span></div>
-        <figure class="fig">
-          <img src="assets/img/hw-real-unit2.webp" width="722" height="738" loading="lazy" alt="EVT-01 Witness Node mounted on an unseen second independent motor on Day 2.">
-          <figcaption><b>Held-Out Independent Motor (Day 2):</b> Trained solely on Unit 1, scored zero-shot at 194/194 running (100%) and 121/121 stopped (100%) across both channels.</figcaption>
-        </figure>
+      <div class="card">
+        <span class="num-step">EVT-01 · Unseen Unit 2</span>
+        <h3>100.0% Zero-Shot Transfer</h3>
+        <p>Trained strictly on Unit 1 and scored blind on Day 2 on a separate blower motor: 194/194 running (95% CI 98.1% to 100%) and 121/121 stopped (95% CI 97.0% to 100%).</p>
       </div>
-      <div class="hw-card">
-        <div class="hw-card-top"><span>EVT-01 · Live Video</span><span>~2 s Escalation</span></div>
-        <figure>
-          <video controls playsinline preload="none" poster="assets/img/hw-real-bench.webp?v=20261219" aria-label="Unedited live hardware escalation video showing Witness Node flipping Red to Green on flow start and Red LED plus buzzer within 2 seconds of shutoff">
-            <source src="assets/video/live-escalation.mp4" type="video/mp4">
-            <a href="assets/video/live-escalation.mp4">Download live clip</a>
-          </video>
-          <figcaption><b>Unedited Live Hardware Escalation:</b> Watch the calibrated node flip Red → Green on flow start and trigger Red LED + buzzer within ~2 s of shutoff.</figcaption>
-        </figure>
+      <div class="card">
+        <span class="num-step">EVT-01 · Anti-Spoof &amp; Outage</span>
+        <h3>0 / 616 Physical Spoofs Fooled</h3>
+        <p>326 audio replays and 290 pipe taps fooled single sensors, yet 0/616 fooled dual-channel confirmation (95% CI 0.0% to 0.6%). Survived a 10 s power cut with automatic flash backfill.</p>
       </div>
     </div>
 
@@ -300,7 +291,7 @@ scripts: assets/replay-logic.js, assets/home.js
           <p><b>Is Pump 2 still running?</b> The clamp-on Witness Node compares triaxial vibration and sound against the motor's local baseline.</p>
           <p><b>Frozen screen drill (10×).</b> Pump 2 stops at +45 s; Amber triggers at +65 s; Red latches at +95 s and opens the Lockout Playbook.</p>
           <p><b>Time-to-Trouble.</b> Assuming peak demand (300 gpm) and zero confirmed inflow, worst-case margin is 14 hours 12 minutes to 20 psi.</p>
-          <p><a href="assets/video/still-running.mp4" download>Download clip</a> · <a href="technology.html#real-hardware">Watch live EVT-01 hardware escalation clip</a>.</p>
+          <p><a href="assets/video/still-running.mp4" download>Download 1080p clip</a> · <a href="technology.html#real-hardware">Inspect verified EVT-01 hardware logs</a>.</p>
         </details>
         <a class="text-link" href="how-it-works.html#clock">Explore the hydraulic clock <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </div>
