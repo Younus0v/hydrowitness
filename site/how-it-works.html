@@ -55,7 +55,7 @@
     <div class="intro">
       <div class="seq">
         <h1>Independent physical proof, <em>zero PLC wiring.</em></h1>
-        <p class="lede">Every pump motor vibrates and hums when it runs. HydroWitness clamps outside the housing, verifies real pump state against read-only SCADA data, and counts down exact minutes left before water pressure drops below 20 psi.</p>
+        <p class="lede">Every pump motor vibrates and hums when it runs. HydroWitness clamps outside the housing to track everyday pump wear and wasted electricity (5 to 12 month payback) while verifying real pump state against read-only SCADA data and counting down minutes left to 20 psi.</p>
         <div class="cta">
           <a class="btn primary" href="demo.html">Launch Live Demo <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           <a class="btn ghost" href="#cost">View Pricing &amp; ROI</a>
@@ -87,9 +87,9 @@
     <div class="chapter rv"><span>01</span> Adaptive hydraulic countdown <i></i> Time-to-Trouble clock</div>
     <div class="split">
       <div class="prose rv">
-        <h2>Know your real margin to 20 psi—even on a frozen screen.</h2>
+        <h2>Know your real margin to 20 psi, even on a frozen screen.</h2>
         <p>When SCADA freezes or is forged, HydroWitness anchors to the last verified tank reading (or an operator's manual sight-glass entry) and computes conservative worst-case minutes until the highest customer drops below the 20 psi safety floor.</p>
-        <p>No pump inflow is credited unless an independent Witness Node confirms the pump is running. When live tank readings continue arriving during a main break or fire flow, 5-minute adaptive drawdown fitting automatically overrides configured peak demand—cutting extreme-demand late estimates by 75% in EPANET and holding 13/13 physical gravity drawdown bounds.</p>
+        <p>No pump inflow is credited unless an independent Witness Node confirms the pump is running. When live tank readings continue arriving during a main break or fire flow, 5-minute adaptive drawdown fitting automatically overrides configured peak demand, cutting extreme-demand late estimates by 75% in EPANET and holding 13/13 physical gravity drawdown bounds.</p>
       </div>
       <figure class="fig rv">
         <img src="assets/img/dash_red.webp?v=20261219" width="1290" height="1000" alt="HydroWitness alert dashboard during frozen-screen attack: red banner reading Do not trust the screen and a worst-case 14 h 10 min countdown to 20 psi.">
@@ -126,13 +126,13 @@
   <div class="wrap">
     <div class="chapter rv"><span>02</span> Multi-source corroboration <i></i> Witnesses &amp; latching trust states</div>
     <div class="head rv">
-      <h2>Deterministic evidence weighting—built to protect 2:00 a.m. trust.</h2>
+      <h2>Deterministic evidence weighting built to protect 2:00 a.m. trust.</h2>
       <p>Physical inspections, independent Witness Nodes, and customer reports contribute transparent points toward three clear operational states. Once Red latches, only an authenticated human operator can clear it.</p>
     </div>
     <div class="cards">
       <div class="card rv"><span class="num-step">Weight 3.0 · Instant confirmation</span><h3>Field operator</h3><p>Direct gauge, sight-glass, or pump-house check entered in seconds. Carries full authority to confirm an incident or re-anchor the hydraulic clock.</p></div>
       <div class="card rv"><span class="num-step">Weight 2.0 (1.0 single channel)</span><h3>Clamp-on Witness Node</h3><p>Samples 1 kHz vibration and 16 kHz acoustics outside the motor housing. Reports over HMAC-SHA256 HTTP plus a signed read-only BLE walk-by beacon, completely bypassing the PLC.</p></div>
-      <div class="card rv"><span class="num-step">Weight 0.5 each · Cap 1.5</span><h3>Customer reports</h3><p>Three or more distinct addresses reporting low pressure inside 30 minutes raise Amber—never Red alone—preventing prank call floods from forcing false lockouts.</p></div>
+      <div class="card rv"><span class="num-step">Weight 0.5 each · Cap 1.5</span><h3>Customer reports</h3><p>Two callers prompt a valve check while staying Green; three or more distinct addresses reporting low pressure inside 30 minutes raise Amber (never Red alone), preventing prank call floods from forcing false lockouts.</p></div>
     </div>
 
     <div class="cards" id="states" style="margin-top:24px">
@@ -152,11 +152,11 @@
     <div class="cutaway">
       <div class="prose rv">
         <h2>Clamps on in 15 minutes. Never touches a live wire.</h2>
-        <p>Inspect the production IP65 enclosure design below—a sealed clamp housing engineered around our verified EVT-01 dual-channel sensing architecture.</p>
+        <p>Inspect the production IP65 enclosure design below: a sealed clamp housing engineered around our verified EVT-01 dual-channel sensing architecture.</p>
         <ol class="parts-list">
           <li><b>Stainless hose-clamp channel</b> Straps rigidly onto any pump casing or steel pipe fitting with zero pressure tapping and zero PLC cabinet modification.</li>
           <li><b>One-button on-device calibration</b> Learns each motor's running and stopped baseline locally in 4 minutes and persists thresholds to non-volatile flash across outages.</li>
-          <li><b>Dual-channel anti-spoof core</b> Requires simultaneous agreement between 1 kHz triaxial vibration and 16 kHz MEMS acoustics—blocking 616/616 single-channel physical spoofs.</li>
+          <li><b>Dual-channel anti-spoof core</b> Requires simultaneous agreement between 1 kHz triaxial vibration and 16 kHz MEMS acoustics, blocking 616/616 single-channel physical spoofs.</li>
         </ol>
         <a class="text-link" href="technology.html#hardware">Inspect 3D model &amp; EVT-01 hardware tests <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </div>
@@ -198,13 +198,13 @@
     </div>
     <div class="cards">
       <div class="card rv"><h3>Lockout Playbook</h3><p>Four-phase checklist (Confirm, Contain, Prepare, Recover) tied directly to the live 20 psi countdown, recording every operator sign-off while deferring to local utility SOPs.</p></div>
-      <div class="card rv"><h3>Self-hosted private alerts</h3><p>Token-authenticated private push notifications with automatic outage queuing and unacknowledged-RED escalation—never routed through third-party public channels.</p></div>
+      <div class="card rv"><h3>Self-hosted private alerts</h3><p>Token-authenticated private push notifications with automatic outage queuing and unacknowledged-RED escalation, never routed through third-party public channels.</p></div>
       <div class="card rv"><h3>Tamper-evident audit log</h3><p>Every reading, alert, and playbook step is SHA-256 hash-chained with external head-hash anchoring and Syslog/CEF export for regulatory and forensic review.</p></div>
     </div>
     <div class="feedback-bar rv" style="margin-top:28px">
       <div>
         <h2>Rehearse seven real-world attack drills.</h2>
-        <p>Run the full operator console right in your browser—no installation, no account, and zero risk to production controls.</p>
+        <p>Run the full operator console right in your browser with no installation, no account, and zero risk to production controls.</p>
       </div>
       <div class="cta"><a class="btn primary" href="demo.html">Open Interactive Sandbox</a></div>
     </div>
@@ -215,30 +215,30 @@
   <div class="wrap">
     <div class="chapter rv"><span>05</span> Commercial model &amp; ROI <i></i> Micro-purchase pricing</div>
     <div class="head rv">
-      <h2>Priced for small utilities—not Fortune 500 SOC budgets.</h2>
-      <p>Our verification core is Apache 2.0 open source so utilities can inspect read-only safety freely. Commercial hardware and fleet plans are pre-commercial (no commercial sales yet; every price below is proposed for our 2027 launch).</p>
+      <h2>Priced for small utilities, not Fortune 500 SOC budgets.</h2>
+      <p>Our verification core is Apache 2.0 open source so utilities can inspect read-only safety freely. Commercial hardware and fleet plans are pre-commercial (no commercial sales yet; every price below is proposed for our 2027 launch). Everyday pump health and energy savings pay back a $1,186 Year-1 two-pump package in 5 to 12 months based on U.S. DOE, Hydraulic Institute, and EIA ($0.13/kWh) benchmarks.</p>
     </div>
 
     <div class="pricing-grid rv">
       <div class="price-card">
         <span class="price-tier">Open-Source Core · Built</span>
-        <h3>Verification Software</h3>
+        <h3>Verification &amp; Pump Health Core</h3>
         <div class="price-amt">Free</div>
         <p class="price-sub">Apache 2.0 · Single-station self-hosted</p>
         <ul class="price-feats">
           <li>7 deterministic SCADA consistency rules</li>
           <li>Adaptive Time-to-Trouble 20 psi clock</li>
-          <li>Read-only Modbus, OPC UA, passive DNP3 &amp; CSV</li>
-          <li>SHA-256 hash-chained evidence log &amp; playbook</li>
+          <li>Everyday runtime, short-cycling &amp; dead-head energy monitor</li>
+          <li>SHA-256 hash-chained evidence log &amp; field-pilot analyzer</li>
         </ul>
-        <p class="price-note">Available today on GitHub with 632 automated tests.</p>
+        <p class="price-note">Available today on GitHub with 630+ automated tests ($0.20/resident/yr hardware-only over 3 years for 1,000 residents).</p>
       </div>
 
       <div class="price-card featured">
         <span class="price-tier">Flagship Hardware · Target Price</span>
         <h3>Factory-Sealed Industrial Witness Node</h3>
         <div class="price-amt">$299 / node</div>
-        <p class="price-sub">One-time hardware · Below $350–$600 survey band</p>
+        <p class="price-sub">One-time hardware · Below $350 to $600 survey band</p>
         <ul class="price-feats">
           <li>Pre-calibrated IP65 clamp-on enclosure</li>
           <li>Custom PCB with hardware-protected HMAC keys</li>
@@ -254,12 +254,12 @@
         <div class="price-amt">$588 a year</div>
         <p class="price-sub">$49/mo Pro SaaS · $2,500 a year Rural Water Association Fleet Plan</p>
         <ul class="price-feats">
+          <li>Everyday bearing-wear drift &amp; wasted-kWh energy reports</li>
           <li>Multi-station fleet dashboard &amp; signed OTA updates</li>
           <li>Managed private alerting &amp; encrypted log anchoring</li>
-          <li>Bearing-wear vibration drift trend analytics</li>
           <li>RWA circuit-rider demo kits &amp; bulk pricing (Proposed, not built)</li>
         </ul>
-        <p class="price-note">Optional commercial tier; single-site core remains free forever.</p>
+        <p class="price-note">5 to 12 month DOE/EIA payback ($0.79/resident/yr for 1,000 residents over 3 years); single-site core stays free forever.</p>
       </div>
     </div>
 
@@ -356,17 +356,24 @@
             </tr>
             <tr>
               <td>Cabinet wiring or network tap?</td>
-              <td class="hl">None — external hose-clamp mount (&lt;15 min install)</td>
+              <td class="hl">None, external hose-clamp mount (&lt;15 min install)</td>
               <td>Requires switch SPAN mirror port or network TAP</td>
               <td>SIGA: cabinet electrical taps; Augury/Monnit: external puck + gateway</td>
               <td>Wired directly into plant control signals</td>
             </tr>
             <tr>
+              <td>Everyday pump health &amp; energy ROI?</td>
+              <td class="hl">Yes, tracks runtime, short-cycling, bearing drift &amp; dead-head wasted kWh (5 to 12 mo DOE/EIA payback)</td>
+              <td>No, network packet monitoring only</td>
+              <td>Augury/Monnit: bearing wear only, no SCADA cross-check</td>
+              <td>No, wired alarm pass-through only</td>
+            </tr>
+            <tr>
               <td>Catches forged SCADA + 20 psi clock?</td>
-              <td class="hl">Yes — physical pump witness + 7 rules + adaptive 20 psi countdown (0/616 physical spoofs)</td>
+              <td class="hl">Yes, physical pump witness + 7 rules + adaptive 20 psi countdown (0/616 physical spoofs)</td>
               <td>Watches network packets, not physical pumps or hydraulic drawdown</td>
               <td>SIGA: electrical level-0; Augury/Monnit: bearing wear only, no SCADA cross-check or hydraulic clock</td>
-              <td>No — passes through compromised wired/SCADA signals</td>
+              <td>No, passes through compromised wired/SCADA signals</td>
             </tr>
             <tr>
               <td>Deployment stage</td>
@@ -398,12 +405,12 @@
       <div class="moat-row">
         <span class="moat-num">02</span>
         <h3>System-level synthesis</h3>
-        <p>Combines an external zero-PLC-wiring dual-channel pump witness (0/616 physical spoofs), a freshness-weighted latching trust engine, and a non-digital-twin adaptive 20 psi clock—differentiated explicitly from Urbina et al. (ACM CCS 2016), SIGA, BATADAL (Taormina et al., 2018), and 7 mapped U.S. patents.</p>
+        <p>Combines an external zero-PLC-wiring dual-channel pump witness (0/616 physical spoofs), a freshness-weighted latching trust engine, and a non-digital-twin adaptive 20 psi clock, differentiated explicitly from Urbina et al. (ACM CCS 2016), SIGA, BATADAL (Taormina et al., 2018), and 7 mapped U.S. patents.</p>
       </div>
       <div class="moat-row">
         <span class="moat-num">03</span>
         <h3>Compounding fleet signature library</h3>
-        <p>Closed-source HydroWitness Pro SaaS ($49/mo) builds a cross-utility acoustic and bearing-wear signature dataset across municipal pump families—delivering predictive maintenance and multi-station anomaly correlation no standalone open-source fork can match.</p>
+        <p>Closed-source HydroWitness Pro SaaS ($49/mo) builds a cross-utility acoustic and bearing-wear signature dataset across municipal pump families, delivering predictive maintenance and multi-station anomaly correlation no standalone open-source fork can match.</p>
       </div>
       <div class="moat-row">
         <span class="moat-num">04</span>

@@ -7,16 +7,16 @@ scripts: assets/replay-logic.js, assets/home.js
   <div class="wrap hero-grid">
     <div class="hero-copy seq">
       <h1 id="headline">When SCADA lies,<br><em>the pump still tells the truth.</em></h1>
-      <p class="lede">HydroWitness clamps outside existing pump housings with zero PLC wiring and zero write path. It verifies physical vibration and sound against control-room telemetry and counts down minutes left before pressure drops below 20 psi.</p>
+      <p class="lede">A $299 clamp-on pump sensor that saves small water utilities wasted electricity and premature repairs every day (5 to 12 month payback) and catches frozen or spoofed SCADA screens on the worst day, with zero PLC wiring and a conservative 20 psi pressure countdown.</p>
       <div class="cta">
         <a class="btn primary" href="demo.html">Launch Live Demo <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-        <a class="btn ghost" href="contact.html">Request 90-Day Pilot</a>
+        <a class="btn ghost" href="contact.html">Request Shadow Pilot</a>
         <a class="film-link" href="#film"><span class="play-ring"><svg viewBox="0 0 18 18" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M5 3.5q0-1.2 1.1-.6l9 5.4q1 .7 0 1.4l-9 5.4Q5 15.7 5 14.5Z"/></svg></span>38s overview</a>
       </div>
       <div class="hero-meta" aria-label="Core architecture guarantees">
         <span>Zero PLC wiring</span>
+        <span>Everyday pump health &amp; energy</span>
         <span>Read-only Modbus / OPC UA / DNP3</span>
-        <span>HMAC-SHA256 &amp; BLE beacon</span>
       </div>
     </div>
     <div class="product" role="group" aria-label="Witness Node enclosure target views">
@@ -53,16 +53,17 @@ scripts: assets/replay-logic.js, assets/home.js
 <section class="sec" id="modes" aria-labelledby="modes-title">
   <div class="wrap">
     <div class="head rv">
-      <h2 id="modes-title">How HydroWitness responds across five failure modes.</h2>
-      <p>Select a scenario below to inspect what SCADA displays, what the clamp-on Witness Node measures, which deterministic rule fires, and the exact verified latency.</p>
+      <h2 id="modes-title">How HydroWitness works every day and across five attack modes.</h2>
+      <p>Select a mode below to inspect everyday pump energy and wear savings alongside what happens when SCADA freezes, loops, or lies.</p>
     </div>
 
-    <div class="mode-bar rv" role="group" aria-label="Attack and fault modes">
+    <div class="mode-bar rv" role="group" aria-label="Everyday and attack modes">
       <button type="button" data-mode-btn="frozen" aria-pressed="true">Frozen screen</button>
       <button type="button" data-mode-btn="replay" aria-pressed="false">Replayed data</button>
       <button type="button" data-mode-btn="dual" aria-pressed="false">Dual-pump forgery</button>
       <button type="button" data-mode-btn="spoof" aria-pressed="false">Physical audio / tap spoof</button>
       <button type="button" data-mode-btn="surge" aria-pressed="false">Main break surge</button>
+      <button type="button" data-mode-btn="energy" aria-pressed="false">Everyday energy &amp; wear</button>
     </div>
 
     <div class="mode-panel rv" data-mode-panel="frozen">
@@ -157,6 +158,25 @@ scripts: assets/replay-logic.js, assets/home.js
           <p class="fine">Cut extreme-demand late bounds in 310 randomized EPANET systems by 75% (12/40 → 3/40) and held 13/13 physical rig checkpoints.</p>
         </div>
         <p class="mode-proof">Verified: 0.0 min late across steady, Torricelli &amp; mid-run valve surge</p>
+      </div>
+    </div>
+
+    <div class="mode-panel" data-mode-panel="energy" hidden>
+      <div>
+        <dl class="mode-rows">
+          <div class="mode-row"><dt>Daily monitoring</dt><dd>Verified motor runtime, bearing vibration drift, and rapid short cycling (6+ starts/hr)</dd></div>
+          <div class="mode-row"><dt>Energy waste</dt><dd>Flags dead-head running against closed valves or zero delivery in estimated kWh &amp; USD</dd></div>
+          <div class="mode-row"><dt>Cyber isolation</dt><dd>Strictly separated from cyber trust (never raises false security alarms)</dd></div>
+          <div class="mode-row"><dt>Sourced ROI</dt><dd>U.S. DOE / Hydraulic Institute &amp; EIA $0.13/kWh ($1,200 to $2,500/yr station savings)</dd></div>
+        </dl>
+      </div>
+      <div class="mode-side">
+        <div>
+          <span class="mode-tag">Everyday value</span>
+          <p class="mode-verdict">5 to 12 month payback</p>
+          <p class="fine">Saves wasted pump electricity and catches early wear every day, paying back a $1,186 Year-1 two-pump package even if an attack never occurs.</p>
+        </div>
+        <p class="mode-proof">Live in open-source console &amp; field-pilot analyzer · <a href="how-it-works.html#cost">See pricing &amp; ROI</a></p>
       </div>
     </div>
   </div>
@@ -322,15 +342,15 @@ scripts: assets/replay-logic.js, assets/home.js
       </div>
       <div class="moat-row">
         <span class="moat-num">04</span>
-        <h3>Fleet signature &amp; RWA distribution moat</h3>
-        <p>Closed-source HydroWitness Pro SaaS ($49/mo) aggregates anonymized multi-brand pump acoustic/bearing-wear signatures across deployed stations alongside state Rural Water Association circuit-rider kits, creating a compounding data and channel moat.</p>
+        <h3>Everyday energy ROI &amp; RWA distribution</h3>
+        <p>Closed-source HydroWitness Pro SaaS ($49/mo, $588/yr) delivers everyday bearing-wear and dead-head energy savings (5 to 12 month DOE/EIA payback) plus multi-station fleet analytics ($0.20/resident/yr free open core to $0.79/resident/yr full Pro for a 1,000-resident town), sold through State Rural Water Associations.</p>
       </div>
     </div>
 
     <div class="rv" style="margin-top:34px" id="external-validation">{{HOME_SCI_GRAPH}}</div>
     <div class="scope-note" id="impact">
-      <p>Aligned with UN SDG 6 (Safe Drinking Water) and UN SDG 9 (Resilient Infrastructure). EVT-01 hardware &amp; drawdown complete; 90-day read-only shadow pilots open.</p>
-      <a class="text-link" href="technology.html#real-hardware">Inspect hardware logs &amp; preprint <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+      <p>Aligned with UN SDG 6 (Safe Drinking Water) and UN SDG 9 (Resilient Infrastructure). EVT-01 bench hardware &amp; 5 L gravity rig complete; free 30 to 90 day shadow pilots open.</p>
+      <a class="text-link" href="how-it-works.html#cost">Inspect pricing, payback &amp; competitive matrix <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
     </div>
   </div>
 </section>
@@ -338,9 +358,9 @@ scripts: assets/replay-logic.js, assets/home.js
 <section class="closing">
   <div class="wrap rv">
     <h2>Verify your pump stations without touching a single PLC wire.</h2>
-    <p>Run all seven attack drills in the browser console, read our standalone technical preprint, or schedule a zero-cost 90-day read-only shadow pilot.</p>
+    <p>Run all seven attack drills in the browser console, compare unit economics and payback, or start a zero-cost 30 to 90 day read-only shadow pilot.</p>
     <div class="cta">
-      <a class="btn primary" href="contact.html">Request 90-Day Shadow Pilot <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+      <a class="btn primary" href="contact.html">Request Shadow Pilot <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       <a class="btn ghost" href="demo.html">Launch Live Demo</a>
       <a class="text-link" href="https://doi.org/10.5281/zenodo.25427979">Preprint (Zenodo DOI) ↗</a>
     </div>
