@@ -5,6 +5,7 @@ It is READ-ONLY toward the plant: no code path writes to a pump, valve or PLC.
 """
 from __future__ import annotations
 
+import math
 import threading
 import time
 from collections import deque
@@ -146,8 +147,26 @@ class HydroWitnessCore:
                 best = (s.t, v)
         return None if best is None else bool(best[1])
 
+    @staticmethod
+    def validate_manual_reading(profile: SiteProfile, reading: ManualReading) -> None:
+        """Reject physically impossible manual gauge or sight-glass values before logging them permanently."""
+        if reading.kind == "tank_level_ft":
+            if reading.value is None or isinstance(reading.value, bool):
+                raise ValueError("tank_level_ft requires a numeric value")
+            val = float(reading.value)
+            max_ft = float(profile.tank_height_ft) if (profile.tank_height_ft is not None and profile.tank_height_ft > 0) else 200.0
+            if not math.isfinite(val) or val < 0.0 or val > max_ft:
+                raise ValueError(f"tank_level_ft must be between 0 and {max_ft:g} ft (tank height)")
+        elif reading.kind == "gauge_psi":
+            if reading.value is None or isinstance(reading.value, bool):
+                raise ValueError("gauge_psi requires a numeric value")
+            val = float(reading.value)
+            if not math.isfinite(val) or val < 0.0 or val > 300.0:
+                raise ValueError("gauge_psi must be between 0 and 300 psi")
+
     def ingest_manual(self, reading: ManualReading) -> None:
         with self.lock:
+            self.validate_manual_reading(self.profile, reading)
             self.manual.append(reading)
             self._new_readings.append(reading)
             if len(self.manual) > 2000:
@@ -512,7 +531,7 @@ class HydroWitnessCore:
                                credits=credits or [], clock=clock, scada_near=self._scada_near,
                                scada_stale=tr.stale, trust_state=tr.state)
         nxt = next_check.choose(profile=p, now=now, clock=clock, trust_state=tr.state, quantities=qty,
-                                nodes=nodes, level=level, credits=credits or [], cards=tr.cards)
+                                nodes=nodes, level=level, credits=credits or [], cards=tr.cards, manual=self.manual)
         update = self._track_update(now, {
             "worst_text": clock_d["worst_text"], "expected_text": clock_d["expected_text"],
             "level_source_text": clock.level_source_text, "state": tr.state,

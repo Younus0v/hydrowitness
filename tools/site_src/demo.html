@@ -1,12 +1,12 @@
 title: Live Demo · HydroWitness Operator Console
 description: Run seven cyberattack drills in the live HydroWitness browser console. Test sight-glass entries, the Lockout Playbook, and SHA-256 log verification.
 body_class: demo-page
-scripts: assets/demo.js?v=20261219, assets/replay-logic.js, assets/replay.js
+scripts: assets/demo.js?v=20261220, assets/replay-logic.js, assets/replay.js
 ---
 <section class="page-head">
   <div class="wrap seq">
     <h1>Test the <em>operator console.</em></h1>
-    <p class="lede">Select any of seven attack drills below to run the real HydroWitness console in your browser. Log a physical sight-glass reading, step through the Lockout Playbook, and verify the SHA-256 hash chain live—or jump to the <a href="#quick-replay">10× signal comparison</a>.</p>
+    <p class="lede">Select any of seven attack drills below to run the real HydroWitness console in your browser. Log a physical sight-glass reading, step through the Lockout Playbook, and verify the SHA-256 hash chain live, or jump to the <a href="#quick-replay">10× signal comparison</a>.</p>
   </div>
 </section>
 
@@ -33,11 +33,16 @@ scripts: assets/demo.js?v=20261219, assets/replay-logic.js, assets/replay.js
       </div>
     </details>
 
+    <div class="mobile-launch">
+      <a id="full-mobile" class="btn primary" href="demo/app.html?scenario=frozen_screen">Open full-screen console ↗</a>
+      <p class="fine">Recommended on phones: opens the full interactive console without nested scrolling, with manual readings right under the verdict.</p>
+    </div>
+
     <div class="frame" id="dashboard">
       <div class="frame-head">
         <span class="frame-title" id="frame-label">Frozen screen</span>
         <span class="frame-badge">Live browser sandbox</span>
-        <a id="full" href="demo/app.html?scenario=frozen_screen">Open full screen ↗</a>
+        <a id="full" class="frame-open" href="demo/app.html?scenario=frozen_screen">Open full screen ↗</a>
       </div>
       <iframe id="app" title="HydroWitness live operator console replaying an attack drill" src="demo/app.html?scenario=frozen_screen" loading="lazy"></iframe>
       <div class="frame-bar">

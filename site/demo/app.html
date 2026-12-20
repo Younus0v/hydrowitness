@@ -103,6 +103,23 @@ a.linkish, button.linkish { background: none; border: 0; padding: 0; color: var(
 .rail { background: var(--panel); padding: 1.1rem 1.1rem 1.4rem; align-self: start; }
 .rail > section { padding-bottom: 1.4rem; margin-bottom: 1.4rem; border-bottom: 1px solid var(--line); }
 .rail > section:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+@media (max-width: 979px) {
+  .layout { gap: 1.2rem; }
+  .read, .rail { display: contents; }
+  .read > section, .rail > section { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; min-width: 0; }
+  #emergency { order: 1; }
+  #nextcheck { order: 2; }
+  #enter { order: 3; background: var(--panel); padding: 1rem 1.05rem 1.15rem; border: 2px solid var(--line-strong); border-radius: 8px; }
+  #clock { order: 4; }
+  #playbook { order: 5; background: var(--panel); padding: 1rem 1.05rem 1.15rem; border: 1px solid var(--line); border-radius: 8px; }
+  #witness { order: 6; }
+  #maintenance { order: 7; }
+  #gaps { order: 8; }
+  #checks { order: 9; }
+  #why { order: 10; }
+  #timeline { order: 11; }
+  #drill { order: 12; background: var(--panel); padding: 1rem 1.05rem 1.15rem; border: 1px solid var(--line); border-radius: 8px; }
+}
 
 /* the clock */
 .clock { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 1.25rem; align-items: start; }
@@ -166,7 +183,7 @@ details.rules summary { cursor: pointer; padding: .4rem 0; font-weight: 600; }
   html:root:root:root { --bg: #fff; --panel: #fff; --panel-2: #fff; --line: #999; --line-strong: #000; --text: #000; --muted: #333;
     --ok: #0b7a58; --warn: #a86a00; --alarm: #b3261e; --on-state: #fff; }
   body { background: #fff; color: #000; }
-  .skip, #lost, #drillbar, #livebar, header.top, #verdict, #announce, .rail, .read > section:not(#emergency), #toast, .em-noprint { display: none !important; }
+  .skip, #lost, #drillbar, #livebar, header.top, #verdict, #announce, .rail, #playbook, #enter, #drill, .read > section:not(#emergency), #toast, .em-noprint { display: none !important; }
   .layout { display: block; }
   body.lost main { filter: none; opacity: 1; }
   main { padding: 0; }
@@ -320,13 +337,17 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
           <label for="opname" style="font-weight:600">Your name</label>
           <input id="opname" type="text" maxlength="40" autocomplete="name" placeholder="Name for the log">
         </div>
-        <form class="entry" data-form="level">
+        <form class="entry" data-form="level" novalidate>
           <label for="lvl">Tank level at the sight glass (ft)</label>
-          <div class="row"><input id="lvl" type="number" step="0.01" inputmode="decimal" required><button class="btn" type="submit">Record tank level</button></div>
+          <div class="row"><input id="lvl" type="number" min="0" max="200" step="0.01" inputmode="decimal" required><button class="btn" type="submit">Record tank level</button></div>
+          <span id="lvl-hint" class="muted small">Valid range: 0 to 30 ft (tank height).</span>
+          <div id="lvl-warn" class="callout" role="alert" hidden></div>
         </form>
-        <form class="entry" data-form="gauge">
+        <form class="entry" data-form="gauge" novalidate>
           <label for="psi">Pressure on the gauge (psi)</label>
-          <div class="row"><input id="psi" type="number" step="0.1" inputmode="decimal" required><button class="btn" type="submit">Record gauge reading</button></div>
+          <div class="row"><input id="psi" type="number" min="0" max="300" step="0.1" inputmode="decimal" required><button class="btn" type="submit">Record gauge reading</button></div>
+          <span id="psi-hint" class="muted small">Valid range: 0 to 300 psi.</span>
+          <div id="psi-warn" class="callout" role="alert" hidden></div>
         </form>
         <form class="entry" data-form="pump">
           <label for="pumpsel">Pump you are looking at</label>
@@ -381,7 +402,7 @@ let token = ""; try { token = sessionStorage.getItem("hw_token") || ""; } catch 
 { const m = /^#token=([A-Za-z0-9_-]+)$/.exec(location.hash);
   if (m) { token = m[1]; try { sessionStorage.setItem("hw_token", token); } catch { /* ignore */ }
     try { history.replaceState(null, "", location.pathname + location.search); } catch { /* ignore */ } } }
-const S = { s: null, profile: null, ok: 0, fails: 0, prevState: null, scenarios: null, polls: 0, em: null, open: {} };
+const S = { s: null, profile: null, ok: 0, fails: 0, prevState: null, scenarios: null, polls: 0, em: null, open: {}, confirmLvl: null, confirmPsi: null };
 /* which collapsible sections the person has opened, so a refresh never closes them */
 document.addEventListener("toggle", ev => { const d = ev.target; if (d && d.dataset && d.dataset.det) S.open[d.dataset.det] = d.open; }, true);
 const isOpen = (id, dflt) => ((S.open[id] ?? dflt) ? " open" : "");
@@ -443,6 +464,7 @@ const hhmm = t => new Date(t).toLocaleTimeString([], { hour12: false });
 const FLAG = {
   scada_stale: "SCADA has stopped updating.", no_scada_data: "HydroWitness has no SCADA data yet.",
   messages_rejected: "Messages to the system failed security checks.", operator_contradiction: "An operator's own reading disagrees with the screen.",
+  all_nodes_backup_power: "All Witness Nodes are on backup power (likely utility power outage; confirm site power before assuming cyber lockout).",
 };
 function flagText(f) {
   if (f.startsWith("node_silent:")) return "Witness Node " + f.split(":")[1] + " has gone quiet.";
@@ -498,11 +520,20 @@ function renderChrome(s) {
 
 function renderVerdict(s) {
   const t = s.trust, st = t.state, el = $("#verdict");
-  const headline = { green: "Screen and witnesses agree", amber: "Check the screen against the pump", red: "Do not trust the screen" }[st];
+  const backupPower = (t.flags || []).includes("all_nodes_backup_power");
+  const baseHeadline = { green: "Screen and witnesses agree", amber: "Check the screen against the pump", red: "Do not trust the screen" }[st];
+  const headline = (st === "red" && backupPower) ? "Likely power outage (screen untrusted)" : baseHeadline;
   const why = t.cards[0] ? t.cards[0].title + "." : "";
   const flags = t.flags.map(flagText).join(" ");
   let sub;
   if (st === "green") sub = "Every independent reading matches what SCADA reports.";
+  else if (st === "red" && backupPower) {
+    const c = s.clock;
+    const clk = !c ? "" : !c.ok ? "There is no countdown until the tank is read."
+      : c.quality === "model_only" ? "The clock below is a model built from the last trusted tank level."
+      : c.level_source_text ? `The clock below uses ${c.level_source_text}.` : "";
+    sub = `All Witness Nodes are on backup power, which fits a utility power outage. The state still goes Red because SCADA no longer matches physical reality and cannot be trusted until power is verified at the site. Confirm utility mains, breakers, and transfer switch first before assuming cyber lockout. ${clk}`;
+  }
   else if (st === "red") {
     const c = s.clock;
     const clk = !c ? "" : !c.ok ? "There is no countdown until the tank is read."
@@ -795,8 +826,10 @@ function renderPlaybook(s) {
       ${ph.steps.map(x => `<div class="step ${x.status}">${iconFor(x)}<div><div class="tx">${esc(x.text)}</div>
         <div class="meta">${esc(x.owner)}${x.status === "done" ? ", done by " + esc(x.done_by) : x.target ? ", " + esc(x.target) : ""}${x.status === "overdue" ? " (overdue)" : ""}</div></div>
         ${x.status === "done" ? "" : `<button class="btn small" type="button" data-act="pb-step" data-id="${esc(x.id)}" data-focus="step-${esc(x.id)}">Mark done</button>`}</div>`).join("")}</div>`).join("");
+  const outageNote = (s.trust.flags || []).includes("all_nodes_backup_power")
+    ? `<div class="callout" style="margin-bottom:.8rem"><strong>Outage check first:</strong> All Witness Nodes are running on backup power. Confirm utility mains power, main breakers, transfer switch, and generator at the pump station before disconnecting network links or running cyber containment steps.</div>` : "";
   setHTML(el, `<h2 id="h-pb">Lockout playbook</h2><p class="small muted" style="margin-bottom:.8rem">Started ${Math.floor(pb.elapsed_min)} min ago ${pb.started_by === "automatic" ? "automatically" : "by " + esc(pb.started_by)}. Targets follow the countdown clock.</p>
-    ${pb.start_note ? `<div class="callout" style="margin-bottom:.8rem">${esc(pb.start_note)}</div>` : ""}
+    ${outageNote}${pb.start_note ? `<div class="callout" style="margin-bottom:.8rem">${esc(pb.start_note)}</div>` : ""}
     ${phases}<p class="small muted">${esc(pb.disclaimer)}</p>`);
 }
 
@@ -822,7 +855,9 @@ function renderEmergency(s) {
   el.hidden = !open;
   if (!open) return;
   const st = s.trust.state, ad = s.alert_delivery, c = s.clock, sc = s.scada, pb = s.playbook;
-  const headline = { green: "Screen and witnesses agree", amber: "Check the screen against the pump", red: "Do not trust the screen" }[st];
+  const backupPower = (s.trust.flags || []).includes("all_nodes_backup_power");
+  const headline = (st === "red" && backupPower) ? "Likely power outage (screen untrusted)"
+    : { green: "Screen and witnesses agree", amber: "Check the screen against the pump", red: "Do not trust the screen" }[st];
   const gone = S.fails >= 3;
   const lostNote = gone ? `<div class="em-note bad"><b>Lost contact with the HydroWitness server.</b> This is the last update, from ${S.ok ? hhmm(S.ok) : "an unknown time"}. The readings below may be out of date. Save them now, then check that the HydroWitness computer is on and on the same network.</div>` : "";
 
@@ -958,7 +993,15 @@ function renderMaintenance(s) {
     <p class="small muted" style="margin-bottom:.4rem">Non-cyber advisory tickets kept separate from the Green/Amber/Red trust state.</p>${rows}`);
 }
 
+function syncEntryLimits() {
+  const maxFt = (S.profile && S.profile.tank_height_ft > 0) ? Number(S.profile.tank_height_ft) : 200;
+  const lvl = $("#lvl"), hint = $("#lvl-hint");
+  if (lvl) lvl.max = String(maxFt);
+  if (hint) hint.textContent = `Valid range: 0 to ${maxFt} ft (tank height).`;
+}
+
 function render(s) {
+  syncEntryLimits();
   renderChrome(s); renderVerdict(s); renderEmergency(s); renderNext(s); renderClock(s); renderWitness(s); renderMaintenance(s); renderGaps(s); renderChecks(s); renderWhy(s); renderTimeline(s); renderPlaybook(s); renderDrill(s);
 }
 
@@ -1037,11 +1080,25 @@ document.addEventListener("click", ev => {
     toast("Saved what this screen last received.");
   } else if (a === "print") {
     window.print();
+  } else if (a === "confirm-lvl") {
+    const f = $('[data-form="level"]');
+    if (f && S.confirmLvl != null) { f.dataset.confirmed = String(S.confirmLvl); f.requestSubmit(); }
+  } else if (a === "cancel-lvl") {
+    S.confirmLvl = null; const w = $("#lvl-warn"); if (w) { w.hidden = true; w.innerHTML = ""; }
+    $("#lvl")?.focus();
+  } else if (a === "confirm-psi") {
+    const f = $('[data-form="gauge"]');
+    if (f && S.confirmPsi != null) { f.dataset.confirmed = String(S.confirmPsi); f.requestSubmit(); }
+  } else if (a === "cancel-psi") {
+    S.confirmPsi = null; const w = $("#psi-warn"); if (w) { w.hidden = true; w.innerHTML = ""; }
+    $("#psi")?.focus();
   }
 });
 document.addEventListener("change", ev => {
   if (ev.target.id === "speedsel") act("Speed set to " + ev.target.value + "x.", () => api("/api/drill/control", { method: "POST", body: { speed: Number(ev.target.value) } }));
 });
+$("#lvl")?.addEventListener("input", () => { S.confirmLvl = null; const w = $("#lvl-warn"); if (w) { w.hidden = true; w.innerHTML = ""; } });
+$("#psi")?.addEventListener("input", () => { S.confirmPsi = null; const w = $("#psi-warn"); if (w) { w.hidden = true; w.innerHTML = ""; } });
 $("#opname").value = store.get("hw_op"); $("#opname").addEventListener("input", e => store.set("hw_op", e.target.value));
 document.addEventListener("submit", ev => {
   const f = ev.target.closest("[data-form]"); if (!f) return;
@@ -1050,8 +1107,62 @@ document.addEventListener("submit", ev => {
   ev.preventDefault();
   const base = { operator: opname() };
   let body, label;
-  if (kind === "level") { body = { ...base, kind: "tank_level_ft", value: Number($("#lvl").value) }; label = `Recorded tank level ${body.value} ft.`; }
-  else if (kind === "gauge") { body = { ...base, kind: "gauge_psi", value: Number($("#psi").value) }; label = `Recorded gauge reading ${body.value} psi.`; }
+  if (kind === "level") {
+    const raw = $("#lvl").value.trim();
+    const val = Number(raw);
+    const maxFt = (S.profile && S.profile.tank_height_ft > 0) ? Number(S.profile.tank_height_ft) : 200;
+    const warn = $("#lvl-warn");
+    if (!raw || !Number.isFinite(val) || val < 0 || val > maxFt) {
+      const msg = `Tank level must be between 0 and ${maxFt} ft (tank height). Nothing was written to the audit log.`;
+      if (warn) { warn.hidden = false; warn.innerHTML = `<strong>Out of range:</strong> ${esc(msg)}`; }
+      toast(msg, true);
+      return;
+    }
+    const ref = S.s?.clock?.level_ft ?? S.s?.scada?.tank_level_ft;
+    const jumpLimit = Math.max(5.0, 0.25 * maxFt);
+    const confirmed = f.dataset.confirmed === String(val);
+    delete f.dataset.confirmed;
+    if (ref != null && Math.abs(val - Number(ref)) >= jumpLimit && !confirmed) {
+      S.confirmLvl = val;
+      if (warn) {
+        warn.hidden = false;
+        warn.innerHTML = `<strong>Large jump check:</strong> ${val.toFixed(2)} ft differs by ${Math.abs(val - Number(ref)).toFixed(1)} ft from the last trusted reading (${Number(ref).toFixed(2)} ft). Check for a typo before logging permanently.`
+          + `<div class="row" style="margin-top:.5rem"><button class="btn small primary" type="button" data-act="confirm-lvl">Confirm and log ${val.toFixed(2)} ft</button>`
+          + `<button class="btn small quiet" type="button" data-act="cancel-lvl">Cancel</button></div>`;
+      }
+      return;
+    }
+    S.confirmLvl = null;
+    if (warn) { warn.hidden = true; warn.innerHTML = ""; }
+    body = { ...base, kind: "tank_level_ft", value: val }; label = `Recorded tank level ${body.value} ft.`;
+  }
+  else if (kind === "gauge") {
+    const raw = $("#psi").value.trim();
+    const val = Number(raw);
+    const warn = $("#psi-warn");
+    if (!raw || !Number.isFinite(val) || val < 0 || val > 300) {
+      const msg = "Gauge pressure must be between 0 and 300 psi. Nothing was written to the audit log.";
+      if (warn) { warn.hidden = false; warn.innerHTML = `<strong>Out of range:</strong> ${esc(msg)}`; }
+      toast(msg, true);
+      return;
+    }
+    const refPsi = S.s?.scada?.pressure_psi;
+    const confirmed = f.dataset.confirmed === String(val);
+    delete f.dataset.confirmed;
+    if (refPsi != null && Math.abs(val - Number(refPsi)) >= 25.0 && !confirmed) {
+      S.confirmPsi = val;
+      if (warn) {
+        warn.hidden = false;
+        warn.innerHTML = `<strong>Large jump check:</strong> ${val.toFixed(1)} psi differs by ${Math.abs(val - Number(refPsi)).toFixed(1)} psi from SCADA (${Number(refPsi).toFixed(1)} psi). Check for a typo before logging permanently.`
+          + `<div class="row" style="margin-top:.5rem"><button class="btn small primary" type="button" data-act="confirm-psi">Confirm and log ${val.toFixed(1)} psi</button>`
+          + `<button class="btn small quiet" type="button" data-act="cancel-psi">Cancel</button></div>`;
+      }
+      return;
+    }
+    S.confirmPsi = null;
+    if (warn) { warn.hidden = true; warn.innerHTML = ""; }
+    body = { ...base, kind: "gauge_psi", value: val }; label = `Recorded gauge reading ${body.value} psi.`;
+  }
   else if (kind === "pump") { const v = ev.submitter?.dataset.value === "true"; body = { ...base, kind: "pump_running", pump_id: $("#pumpsel").value, value: v }; label = `Recorded ${body.pump_id} ${RUNNING(v)}.`; }
   else if (kind === "flow") { body = { ...base, kind: "flow_confirmed", pump_id: $("#flowsel").value, value: true }; label = `Confirmed flow from ${body.pump_id}.`; }
   else if (kind === "call") { body = { ...base, kind: "customer_call", value: true, address: $("#addr").value.trim() }; label = "Added customer call."; }

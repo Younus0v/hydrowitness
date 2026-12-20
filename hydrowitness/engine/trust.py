@@ -200,6 +200,28 @@ class TrustEngine:
                         t=r.t))
         return out
 
+    def _customer_watch_info(self, inp: TrustInputs) -> Optional[dict]:
+        """Repeated low-pressure calls below the Amber threshold still deserve an explicit watch notice."""
+        calls = [r for r in inp.manual if r.kind == "customer_call" and inp.now - r.t <= C.CUSTOMER_WINDOW_S]
+        if not calls:
+            return None
+        distinct = {(r.address or f"anon{int(r.t)}") for r in calls}
+        if not (2 <= len(distinct) < C.CUSTOMER_MIN_DISTINCT):
+            return None
+        s = inp.scada_latest
+        if s is not None and s.pressure_psi is not None and s.pressure_psi < self.profile.min_pressure_psi + 5:
+            return None
+        newest = max(r.t for r in calls)
+        return {
+            "id": "customers_watch",
+            "title": f"{len(distinct)} customers report low pressure (check valves and gauges)",
+            "text": (f"{len(distinct)} different addresses called about low pressure while SCADA still shows normal "
+                     "pressure. Repeated calls are often the only early sign of a closed isolation valve. Check "
+                     f"isolation valves and a downstream pressure gauge; {C.CUSTOMER_MIN_DISTINCT} distinct addresses "
+                     "raise Amber automatically."),
+            "t": newest,
+        }
+
     def _customer_contribution(self, inp: TrustInputs) -> Optional[Contribution]:
         calls = [r for r in inp.manual if r.kind == "customer_call" and inp.now - r.t <= C.CUSTOMER_WINDOW_S]
         if not calls:
@@ -250,6 +272,9 @@ class TrustEngine:
         node_c, info = self._node_contributions(inp)
         op_c = self._operator_contributions(inp)
         cust = self._customer_contribution(inp)
+        cust_watch = self._customer_watch_info(inp)
+        if cust_watch is not None:
+            info.append(cust_watch)
         rule_c = self._rule_contributions(inp)
         integ = self._integrity_contribution(inp)
 
@@ -268,6 +293,13 @@ class TrustEngine:
             flags.append("scada_stale")
         if silent:
             flags.append("node_silent:" + ",".join(silent))
+        reporting_nodes = [
+            inp.node_msgs[p.node_id]
+            for p in self.profile.pumps
+            if p.node_id and inp.node_msgs.get(p.node_id) is not None and not inp.node_silent.get(p.node_id)
+        ]
+        if reporting_nodes and all(m.mains_ok is False for m in reporting_nodes):
+            flags.append("all_nodes_backup_power")
         if integ:
             flags.append("messages_rejected")
 

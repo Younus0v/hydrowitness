@@ -57,6 +57,25 @@ This log records written critiques from independent external practitioners and t
 
 ---
 
+## Review 4: Live Operator Console, Limitations Parity & Mobile UX (Dec 20, 2026)
+
+- **Reviewer:** Independent Software Builder and Engineer (name and contact withheld pending explicit written permission)
+- **Scope reviewed:** Public website (`hydrowitness.vercel.app`), `docs/LIMITATIONS.md`, and live browser operator console across power outage, closed valve, manual sight-glass entry, and mobile viewport flows
+- **Attribution / quoting permission:** Pending written response (no endorsement implied)
+- **Overall assessment (paraphrased):** Noted that watching a spoofed SCADA screen get caught in seconds is convincing, and identified five concrete operational, trust, and mobile usability gaps below.
+
+### Technical & UX critiques raised and engineering actions taken
+
+| # | Critique / Issue Raised | Concrete Change Made in HydroWitness |
+|---|---|---|
+| 1 | **Power outage drill looked like an unexplained cyber lockout:** In `power_loss_lookalike`, both Witness Nodes reported backup power, yet the console went Red and started the Lockout Playbook without explaining why an outage still leaves the screen untrusted or prioritizing a power check first. | Added the `all_nodes_backup_power` flag in `hydrowitness/engine/trust.py`, a top-priority `check_mains_power` check in `hydrowitness/engine/next_check.py`, an explicit `"Likely power outage (screen untrusted)"` Red verdict explaining why a disagreeing screen remains untrusted until site power is confirmed, and an `"Outage check first"` callout at the top of the Lockout Playbook (`hydrowitness/static/index.html`). |
+| 2 | **Homepage hardware claims conflicted with stale `docs/LIMITATIONS.md`:** `LIMITATIONS.md` (L1/L2) still stated every number was from simulation with no recorded real-pump test while the homepage reported EVT-01 hardware metrics without per-metric provenance tags. | Updated L1, L2, L3, L11, L14, L23, and L25 in `docs/LIMITATIONS.md` (preserving prior history per register policy) to separate completed EVT-01 bench hardware and physical drawdown tests from open industrial municipal trials, and added explicit provenance badges (`Bench hardware`, `Physical rig`, `Public benchmark`, `Simulated`) to every metric in the homepage `.stat-strip` (`tools/site_src/index.html`). |
+| 3 | **Closed valve drill said "Nothing needs checking" after 2 customer calls:** With 2 distinct customer low-pressure calls, trust stayed Green (3-caller Amber threshold) and Next Check still reported nothing needed checking. | Added `customers_watch` info cards (`hydrowitness/engine/trust.py`) and the `customer_calls_watch` Next Check advisory (`hydrowitness/engine/next_check.py`, mirrored in `site/demo/shim.js`) so 2 repeated low-pressure calls prompt the operator to inspect isolation valves and check a downstream pressure gauge while keeping the 3-caller Amber threshold intact. |
+| 4 | **Negative tank level accepted and permanently chained into the SHA-256 log:** Typing a negative sight-glass value pushed the evidence score to Red and stayed in the append-only audit chain permanently. | Enforced physical bounds (`0 <= tank_level_ft <= tank_height_ft`, `0 <= gauge_psi <= 300`) in `HydroWitnessCore.validate_manual_reading` (`hydrowitness/service.py`), HTTP `422` validation in `hydrowitness/api.py` and `site/demo/shim.js`, plus inline range hints and a two-step large-jump confirmation guard (`>= max(5 ft, 25% of tank height)` or `>= 25 psi`) in `hydrowitness/static/index.html` before writing to the SHA-256 chain. |
+| 5 | **Phone layout buried manual entry inside a nested scroll box:** On narrow mobile viewports, the embedded demo iframe required deep scrolling and `#enter` sat near the bottom. | Added a prominent mobile-primary `"Open full-screen console"` CTA above the embedded frame on `tools/site_src/demo.html` (synced in `site/assets/demo.js`), and reordered the narrow-screen grid in `hydrowitness/static/index.html` so `#enter` sits directly beneath `#verdict` and `#nextcheck` on screens under 980 px while preserving the 2-column desktop console. |
+
+---
+
 ## Operator Field Survey Log (Anonymous Responses Received — 6 Verified)
 
 *Note: Optional follow-up email addresses submitted on Question 11 are kept strictly private outside this repository. Unverified spam/test submissions are excluded.*

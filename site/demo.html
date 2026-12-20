@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/img/favicon-64.png" type="image/png" sizes="64x64">
 <link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=20261219f">
+<link rel="stylesheet" href="assets/site.css?v=20261220a">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Static Head Labs","url":"https://hydrowitness.vercel.app","sameAs":["https://github.com/Younus0v/hydrowitness","https://www.instagram.com/hydrowitness/"]}</script>
 <script>document.documentElement.className += " js";(function(){function quiet(e){var t=e.viewTransition;if(!t)return;["ready","finished","updateCallbackDone"].forEach(function(k){if(t[k]&&t[k].catch)t[k].catch(function(){})})}addEventListener("pagereveal",function(e){if(e.viewTransition)document.documentElement.classList.add("vt");quiet(e)});addEventListener("pageswap",quiet)})();</script>
 </head>
@@ -53,7 +53,7 @@
 <section class="page-head">
   <div class="wrap seq">
     <h1>Test the <em>operator console.</em></h1>
-    <p class="lede">Select any of seven attack drills below to run the real HydroWitness console in your browser. Log a physical sight-glass reading, step through the Lockout Playbook, and verify the SHA-256 hash chain live—or jump to the <a href="#quick-replay">10× signal comparison</a>.</p>
+    <p class="lede">Select any of seven attack drills below to run the real HydroWitness console in your browser. Log a physical sight-glass reading, step through the Lockout Playbook, and verify the SHA-256 hash chain live, or jump to the <a href="#quick-replay">10× signal comparison</a>.</p>
   </div>
 </section>
 
@@ -80,11 +80,16 @@
       </div>
     </details>
 
+    <div class="mobile-launch">
+      <a id="full-mobile" class="btn primary" href="demo/app.html?scenario=frozen_screen">Open full-screen console ↗</a>
+      <p class="fine">Recommended on phones: opens the full interactive console without nested scrolling, with manual readings right under the verdict.</p>
+    </div>
+
     <div class="frame" id="dashboard">
       <div class="frame-head">
         <span class="frame-title" id="frame-label">Frozen screen</span>
         <span class="frame-badge">Live browser sandbox</span>
-        <a id="full" href="demo/app.html?scenario=frozen_screen">Open full screen ↗</a>
+        <a id="full" class="frame-open" href="demo/app.html?scenario=frozen_screen">Open full screen ↗</a>
       </div>
       <iframe id="app" title="HydroWitness live operator console replaying an attack drill" src="demo/app.html?scenario=frozen_screen" loading="lazy"></iframe>
       <div class="frame-bar">
@@ -234,7 +239,7 @@
 </footer>
 <script src="assets/vendor/lenis.min.js"></script>
 <script src="assets/site.js?v=20261219b"></script>
-<script src="assets/demo.js?v=20261219"></script>
+<script src="assets/demo.js?v=20261220"></script>
 <script src="assets/replay-logic.js"></script>
 <script src="assets/replay.js"></script>
 </body>

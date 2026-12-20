@@ -34,7 +34,7 @@ def _item(cid: str, title: str, who: str, what: str, why: str, effect: str, ente
 
 def choose(*, profile: SiteProfile, now: float, clock: ClockResult, trust_state: str, quantities: dict,
            nodes: list[dict], level: Optional[LevelReading], credits: list[CreditedFlow],
-           cards: Optional[list[dict]] = None) -> dict[str, Any]:
+           cards: Optional[list[dict]] = None, manual: Optional[list] = None) -> dict[str, Any]:
     cands: list[dict] = []
     tank_enter = {"kind": "tank_level_ft", "pump_id": None}
 
@@ -45,6 +45,16 @@ def choose(*, profile: SiteProfile, now: float, clock: ClockResult, trust_state:
             "Read the tank sight glass (or the local level gauge) and enter the level in feet.",
             "There is no tank level from any source, so the countdown cannot be worked out. Nothing is guessed.",
             "You get a countdown the moment the reading is in.", tank_enter, "critical", 0))
+
+    # 1b. all online Witness Nodes report backup power while trust is degraded: check mains power at site first
+    online_nodes = [n for n in nodes if not n.get("silent") and n.get("mains_ok") is not None]
+    if trust_state != "green" and online_nodes and all(n.get("mains_ok") is False for n in online_nodes):
+        cands.append(_item(
+            "check_mains_power", "Confirm utility power and breakers at the pump station", "Operator",
+            "Check utility mains power, main breakers, transfer switch, and backup generator at the pump station before running cyber lockout steps, then enter pump status.",
+            "All online Witness Nodes are on backup power while SCADA stopped matching physical reality. A utility outage still makes the screen untrusted until site power is verified, because an attacker could also cut power or telemetry.",
+            "Confirms whether an ordinary power outage caused the pump stop and SCADA loss, or whether cyber network isolation is needed.",
+            {"kind": "pump_running", "pump_id": online_nodes[0]["pump_id"]}, "critical", 1))
 
     # 2. the screen and a witness disagree about a pump, and nobody has looked
     for it in quantities["pumps"]:
@@ -144,6 +154,20 @@ def choose(*, profile: SiteProfile, now: float, clock: ClockResult, trust_state:
                 "The pressure shown is the screen's or the model's. Nobody has measured it since this started.",
                 "A real gauge reading is the strongest evidence about pressure. It replaces the model, and it contradicts the "
                 "screen if they differ.", {"kind": "gauge_psi", "pump_id": None}, "medium", 6))
+
+    # 6b. repeated low-pressure calls while still Green (below the 3-caller Amber threshold)
+    if trust_state == "green" and manual:
+        recent_calls = [r for r in manual if getattr(r, "kind", None) == "customer_call" and now - getattr(r, "t", 0.0) <= C.CUSTOMER_WINDOW_S]
+        distinct_addrs = {(getattr(r, "address", None) or f"anon{int(getattr(r, 't', 0.0))}") for r in recent_calls}
+        if 2 <= len(distinct_addrs) < C.CUSTOMER_MIN_DISTINCT:
+            cands.append(_item(
+                "customer_calls_watch",
+                f"Check isolation valves and downstream pressure ({len(distinct_addrs)} customer calls)",
+                "Operator",
+                "Check isolation valves along the main and read a downstream hydrant or customer tap pressure gauge near the callers, then enter the reading in psi.",
+                f"{len(distinct_addrs)} different addresses reported low pressure while SCADA still shows normal tank and pump readings. Repeated calls are often the only sign of a closed valve.",
+                f"A downstream gauge reading below SCADA confirms a real pressure drop immediately; a {C.CUSTOMER_MIN_DISTINCT}rd distinct caller raises Amber automatically.",
+                {"kind": "gauge_psi", "pump_id": None}, "medium", 2))
 
     # 7. routine: aging reading while all is well
     if trust_state == "green" and clock.ok and clock.quality == "aging":

@@ -410,8 +410,12 @@ def create_app(profile: Optional[SiteProfile] = None, node_secrets: Optional[dic
         if m.pump_id and core.profile.pump(m.pump_id) is None:
             raise HTTPException(422, f"unknown pump {m.pump_id}")
         t = core.clock() if m.t is None else m.t
-        core.ingest_manual(ManualReading(t=t, kind=m.kind, value=m.value, pump_id=m.pump_id, operator=acting(who, m.operator),
-                                         address=m.address, note=m.note))
+        reading = ManualReading(t=t, kind=m.kind, value=m.value, pump_id=m.pump_id, operator=acting(who, m.operator),
+                                address=m.address, note=m.note)
+        try:
+            core.ingest_manual(reading)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
         return {"ok": True, "t": t}
 
     @app.post("/api/ack")

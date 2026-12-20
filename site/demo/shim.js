@@ -264,6 +264,34 @@
         }
       });
       var nCust = Object.keys(custAddrs).length;
+      if (nCust >= 2 && nCust < 3 && f.trust.state === "green") {
+        f.trust.info_cards = f.trust.info_cards || [];
+        if (!f.trust.info_cards.some(function (c) { return c.id === "customers_watch"; })) {
+          f.trust.info_cards.push({
+            id: "customers_watch",
+            title: nCust + " customers report low pressure (check valves and gauges)",
+            text: nCust + " different addresses called about low pressure while SCADA still shows normal pressure. Repeated calls are often the only early sign of a closed isolation valve. Check isolation valves and a downstream pressure gauge; 3 distinct addresses raise Amber automatically.",
+            t: now
+          });
+        }
+        if (f.next_check && !f.next_check.primary) {
+          f.next_check = {
+            primary: {
+              id: "customer_calls_watch",
+              title: "Check isolation valves and downstream pressure (" + nCust + " customer calls)",
+              who: "Operator",
+              what: "Check isolation valves along the main and read a downstream hydrant or customer tap pressure gauge near the callers, then enter the reading in psi.",
+              why: nCust + " different addresses reported low pressure while SCADA still shows normal tank and pump readings. Repeated calls are often the only sign of a closed valve.",
+              effect: "A downstream gauge reading below SCADA confirms a real pressure drop immediately; a 3rd distinct caller raises Amber automatically.",
+              enter: { kind: "gauge_psi", pump_id: null },
+              urgency: "medium",
+              priority: 2
+            },
+            alternatives: [],
+            text: "Check isolation valves and downstream pressure (" + nCust + " customer calls)."
+          };
+        }
+      }
       if (nCust >= 3 && !existingIds["customers"]) {
         existingIds["customers"] = true;
         var cw = Math.min(1.5, 0.5 * nCust);
@@ -411,8 +439,21 @@
       if (path === "/api/manual") {
         var curM = current(idx);
         var who = String(body.operator || "operator").trim() || "operator";
+        var kind = String(body.kind || "");
+        var maxFt = (idx.profile && idx.profile.tank_height_ft > 0) ? Number(idx.profile.tank_height_ft) : 200;
+        if (kind === "tank_level_ft") {
+          var lvNum = Number(body.value);
+          if (body.value === null || body.value === "" || typeof body.value === "boolean" || !isFinite(lvNum) || lvNum < 0 || lvNum > maxFt) {
+            return fail("tank_level_ft must be between 0 and " + maxFt + " ft (tank height)", 422);
+          }
+        } else if (kind === "gauge_psi") {
+          var psiNum = Number(body.value);
+          if (body.value === null || body.value === "" || typeof body.value === "boolean" || !isFinite(psiNum) || psiNum < 0 || psiNum > 300) {
+            return fail("gauge_psi must be between 0 and 300 psi", 422);
+          }
+        }
         var item = {
-          t: curM.now || 0, kind: String(body.kind || ""), value: body.value,
+          t: curM.now || 0, kind: kind, value: body.value,
           pump_id: body.pump_id || null, address: body.address || null, operator: who
         };
         sandbox.manual.push(item);
