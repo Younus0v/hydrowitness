@@ -10,29 +10,26 @@
 [![Instagram](https://img.shields.io/badge/Instagram-%40hydrowitness-E1306C)](https://www.instagram.com/hydrowitness/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-17744A)](LICENSE)
 
-HydroWitness is a read-only safety net for small water systems. It does two things when SCADA can't be trusted:
+HydroWitness is an open-core, strictly read-only pump health and cyber-physical verification system for small water utilities. It delivers value every day and protects drinking water on the worst day:
 
-1. **Time-to-Trouble clock.** It estimates how many minutes until the pressure at the system's critical point
-   falls below 20 psi, from the tank level and a physical model, even when the SCADA screen is dark or frozen.
-2. **Trust indicator.** It compares what SCADA *claims* with independent witnesses (an operator's own readings,
-   customer calls, and a cheap **Witness Node** that listens to the pump's vibration and sound) and shows green,
-   amber or red, with the reasons, a hash-chained evidence log, a Lockout Playbook for what to do next, and a
-   Drill Mode to practise.
+1. **Everyday pump health & energy monitor (isolated from cyber trust).** Tracks verified motor runtime, rapid short cycling (6+ starts/hr), early bearing-wear vibration drift, and dead-head zero-delivery electricity waste (5 to 12 month payback on U.S. DOE / Hydraulic Institute & EIA `$0.13/kWh` benchmarks).
+2. **Time-to-Trouble hydraulic clock.** Estimates conservative minutes until distribution pressure at the system's critical point falls below 20 psi, even when SCADA screens freeze, loop, or go dark, with 5-minute adaptive drawdown fitting during main breaks or fire flow.
+3. **Latching cyber trust engine.** Compares what SCADA *claims* against independent witnesses (operator sight-glass checks with physical bounds, customer calls with 2-caller valve watch, and external clamp-on **Witness Nodes** sampling triaxial vibration and sound), separating utility power outages from cyber lockouts and generating a SHA-256 hash-chained evidence log plus Lockout Playbook.
 
-It never writes to the plant. The read-only verification software core is open source under Apache 2.0 so utilities and regulators can audit zero write-back safety; commercial Witness Node hardware ships as a factory-sealed clamp-on vibration and acoustic monitor with no pressure tap and no PLC wiring.
+It never writes to the plant. The single-site verification software core is open source under Apache 2.0 so utilities and regulators can audit zero write-back safety; commercial Witness Node hardware ships as a factory-sealed IP65 clamp-on sensor with zero pressure taps and zero PLC wiring.
 
-## Verified Physical Hardware & Gravity Water Drawdown (EVT-01 Complete)
+## Verified Bench Hardware, Physical Spoofing & Gravity Drawdown (EVT-01 Complete)
 
-HydroWitness is validated across real physical hardware, single-channel physical spoofing, power-loss onboard flash recovery, and empirical gravity tank drawdown — alongside 310 EPANET/WNTR networks and the public BATADAL benchmark.
+HydroWitness is validated across two-unit bench hardware, 616 single-channel physical spoofing windows, 10-second full power-loss flash recovery, and an empirical 5 L gravity water drawdown rig, alongside 310 randomized EPANET/WNTR networks and the public BATADAL benchmark. Multi-month municipal utility and booster-pump field pilots are open now.
 
-| Unit 1: Live Cold-Water Inlet Pipe | Unit 2: Unseen Held-Out Motor (Day 2) | Physical Gravity Water Drawdown (5 L Rig) |
+| IP65 Witness Node Target | Live Alert Console & 20 psi Clock | Empirical Gravity Water Drawdown (5 L Rig) |
 |---|---|---|
-| ![Unit 1 live cold-water inlet pipe hardware mount](site/assets/img/hw-real-pipe.webp) | ![Unit 2 held-out independent motor evaluation](site/assets/img/hw-real-unit2.webp) | ![Empirical gravity water drawdown curves across 3 physical runs](site/assets/img/chart-drawdown.webp) |
-| **99% dual-channel agreement** · **0 / 616** single-channel audio & tap spoofs fooled (`results/physical_spoof.md`) | **100.0% zero-shot accuracy** (`194/194` run, `121/121` stop, `0` errors — `results/measurements.md`) | **13 / 13 worst-case bounds held** (`0.0 min` late, `3.57%` steady APE — `results/drawdown_validation.md`) |
+| ![Witness Node IP65 clamp-on enclosure target](site/assets/img/node-key.webp) | ![HydroWitness live Red alert console with worst-case countdown](site/assets/img/dash_red.webp) | ![Empirical gravity water drawdown curves across 3 physical runs](site/assets/img/chart-drawdown.webp) |
+| **99% Unit 1 agreement** · **100.0% zero-shot Unit 2** (`194/194` run, `121/121` stop, `0` errs, `results/measurements.md`) | **0 / 616 physical spoofs fooled** (`326` audio + `290` tap, `results/physical_spoof.md`) · **10 s power-cut backfill** | **13 / 13 worst-case bounds held** (`0.0 min` late, `3.57%` steady APE, `results/drawdown_validation.md`) |
 
-- **Watch the unedited live hardware escalation video (~2 s Red LED + buzzer catch):** [hydrowitness.vercel.app/#physical-proof](https://hydrowitness.vercel.app/#physical-proof)
+- **Inspect hardware benchmarks & interactive console:** [hydrowitness.vercel.app/technology.html#real-hardware](https://hydrowitness.vercel.app/technology.html#real-hardware) · [hydrowitness.vercel.app/demo.html](https://hydrowitness.vercel.app/demo.html)
 - **Read the permanent Zenodo Technical Preprint (DOI):** [https://doi.org/10.5281/zenodo.25427979](https://doi.org/10.5281/zenodo.25427979) (source: [`docs/TECHNICAL_PAPER.md`](docs/TECHNICAL_PAPER.md))
-- **Live power-loss flash recovery:** Survived a full 10-second power unplug with calibration intact and automatically drained queued onboard events on reconnect (`results/measurements.md`).
+- **Honest real-pump pilot log analyzer:** [`tools/analyze_pilot_log.py`](tools/analyze_pilot_log.py) turns continuous CSV or JSONL booster-pump pilot logs into reproducible runtime, cycling, wasted-kWh, and unflattering quality reports (`UNKNOWN` %, dropouts, bus errors).
 
 ## 2-Minute Technical Reviewer Guide
 
@@ -98,6 +95,7 @@ python3 -m hydrowitness.sim.evaluation --jobs 2    # HydroWitness against a plai
 python3 training/measure.py report                 # physical hardware recordings & held-out score, writes results/measurements.*
 python3 tools/eval_physical_spoof.py --dev measurements/2026-12-17-washer-pipe-dev/serial.log --audio-spoof measurements/2026-12-17-spoof-audio/serial.log --vib-spoof measurements/2026-12-17-spoof-vib/serial.log --out results/physical_spoof
 python3 tools/eval_drawdown.py --meta measurements/drawdown/rig.json --runs measurements/drawdown/run1_steady.csv measurements/drawdown/run2_full_open.csv measurements/drawdown/run3_valve_opened_midrun.csv --out results/drawdown_validation
+python3 tools/analyze_pilot_log.py --log <pilot.jsonl|csv> --pump P1 --out results/field_pilot  # real-pump pilot energy, cycle & honest quality report
 python3 tools/long_normal.py --runs 80 --days 5    # long false-alarm study, about 15 min, resumable, writes results/long_normal.*
 python3 tools/make_statistics.py                   # exact confidence intervals for every count, writes results/statistics.*
 python3 tools/sensitivity.py                       # what a wrong setup number does to the countdown, writes results/sensitivity.*
