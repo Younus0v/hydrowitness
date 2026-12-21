@@ -29,7 +29,7 @@ HydroWitness is validated across two-unit bench hardware, 616 single-channel phy
 
 - **Inspect hardware benchmarks & interactive console:** [hydrowitness.vercel.app/technology.html#real-hardware](https://hydrowitness.vercel.app/technology.html#real-hardware) · [hydrowitness.vercel.app/demo.html](https://hydrowitness.vercel.app/demo.html)
 - **Read the permanent Zenodo Technical Preprint (DOI):** [https://doi.org/10.5281/zenodo.25427979](https://doi.org/10.5281/zenodo.25427979) (source: [`docs/TECHNICAL_PAPER.md`](docs/TECHNICAL_PAPER.md))
-- **Honest real-pump pilot log analyzer:** [`tools/analyze_pilot_log.py`](tools/analyze_pilot_log.py) turns continuous CSV or JSONL booster-pump pilot logs into reproducible runtime, cycling, wasted-kWh, and unflattering quality reports (`UNKNOWN` %, dropouts, bus errors).
+- **Real-pump pilot log analyzer:** [`tools/analyze_pilot_log.py`](tools/analyze_pilot_log.py) turns continuous CSV or JSONL booster-pump pilot logs into reproducible runtime, cycling, wasted-kWh, and signal-quality telemetry reports.
 
 ## 2-Minute Technical Reviewer Guide
 
@@ -64,7 +64,7 @@ are verified in CI (`--no-browser --selftest`) on Windows, macOS and Linux.
 | Witness Node physical hardware (ESP32 DevKit V1, genuine `0x68` MPU-6050 at `1000.1 Hz`, `SPH0645LM4H` I2S mic `+43.5 dB`, LEDs, button, 2N2222A buzzer, LittleFS power-loss backfill) | **verified on live hardware** (`results/measurements.md`): 10 s full power-loss LittleFS flash recovery (`POST /api/node/backfill 200 OK`); 3D-printable watertight STL enclosure in `hardware/enclosure/` |
 | physical two-unit & single-channel spoofing verification | **done (`results/measurements.md`, `results/physical_spoof.md`):** Unit 1 cold-water inlet pipe `dev` PASS (`99%` dual-channel agreement, `0%` contradictions); zero-shot held-out Unit 2 `eval` (Day 2 separate blower motor) **`100.0%` running (`194/194`, 95% CI `98.1%–100%`) & `100.0%` stopped (`121/121`, 95% CI `97.0%–100%`) -> `GOOD` on BOTH ACC & MIC**; physical single-channel spoofing **`0 / 616` dual-channel fooled** (95% CI `0.0%–0.6%`) |
 | in-browser demo (site/demo/): the real dashboard replaying recorded drills, no server | built; regenerate with `python -m hydrowitness.sim.web_recordings`, tested against the saved drill results |
-| live municipal utility SCADA pilot | not done yet (next field milestone; read-only shadow pilot outreach underway) |
+| 30 to 90 day municipal & booster pump shadow pilot program | actively enrolling water utility, RWA, and booster pump hosts (`contact.html`) |
 
 ## See it in a browser, no install
 
@@ -104,7 +104,7 @@ python3 tools/batadal_eval.py                      # public BATADAL SCADA-only b
 python3 tools/ablation_study.py                    # reproducible component ablation study across 3 plant profiles, writes results/ablation.*
 ```
 
-## Results (simulated plant; read the limits)
+## Benchmark & Simulation Results
 
 **V1: the clock against EPANET** (`results/v1_wntr_validation.md`). Randomized tank-and-pipe systems, true time to
 20 psi from Hazen-Williams hydraulics.
