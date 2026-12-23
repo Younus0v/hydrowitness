@@ -94,6 +94,22 @@ This log records written critiques from independent external practitioners and t
 
 ---
 
+## Review 6: Shared-Skid Cross-Talk & Forged Closed-Valve Hydraulics (Dec 23, 2026)
+
+- **Reviewer:** Postdoctoral Water Systems Researcher (university engineering review; name and affiliation kept anonymized pending written attribution preference)
+- **Scope reviewed:** Technical preprint (`HYDROWITNESS_TECHNICAL_PREPRINT.pdf`), physical two-unit hardware transfer results (`results/measurements.md`), and closed-valve / hydraulic delivery verification logic
+- **Attribution / quoting permission:** Pending written response (no institutional endorsement implied)
+- **Overall assessment (paraphrased):** Assessed the obtained results as impressive with no major flaws outside one sharp physical-station caveat regarding shared-skid neighbor-pump cross-talk and mechanical spin vs. hydraulic delivery under simultaneous SCADA flow forgery.
+
+### Technical critiques raised and engineering actions taken
+
+| # | Critique / Question Raised | Concrete Change Made in HydroWitness |
+|---|---|---|
+| 1 | **Shared-skid neighbor-pump cross-talk:** Pointed out that a model trained on Unit 1 and scoring Unit 2 Running can behave like a general noise-and-vibration detector, so in a real multi-pump room an adjacent running pump on the same skid or header could excite both accelerometer and microphone channels simultaneously, bypassing the dual-channel veto. | Documented this exact multi-pump shared-skid cross-talk mode explicitly in `docs/LIMITATIONS.md` (L25), updated our field calibration procedure so each node learns its `STOPPED` noise floor while the adjacent duty pump is running, and logged a dedicated two-pump adjacent-skid cross-talk test as a mandatory field-pilot verification item. |
+| 2 | **Closed valve or lost prime combined with forged normal SCADA flow:** Noted that verifying motor rotation does not prove water delivery when SCADA flow is simultaneously forged normal, and that the hydraulic delivery cross-check reads SCADA's own flow signal. | Clarified this exact boundary explicitly in `docs/LIMITATIONS.md` (L25): motor witnessing catches spoofed pump run states, while forged closed-valve delivery loss relies on tank-level mass balance (Rule 1 when tank telemetry is intact) or downstream customer low-pressure reports (2-caller valve inspection advisory + 3-caller Amber), with an optional independent clamp-on pressure/flow witness scoped for v2. |
+
+---
+
 ## Operator Field Survey Log (Anonymous Responses Received — 6 Verified)
 
 *Note: Optional follow-up email addresses submitted on Question 11 are kept strictly private outside this repository. Unverified spam/test submissions are excluded.*
