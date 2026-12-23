@@ -96,9 +96,9 @@ This log records written critiques from independent external practitioners and t
 
 ## Review 6: Shared-Skid Cross-Talk & Forged Closed-Valve Hydraulics (Dec 23, 2026)
 
-- **Reviewer:** Postdoctoral Water Systems Researcher (university engineering review; name and affiliation kept anonymized pending written attribution preference)
+- **Reviewer:** **Postdoctoral Water Resources Researcher** (approved attribution label granted Dec 23, 2026; personal name and university kept private by preference)
 - **Scope reviewed:** Technical preprint (`HYDROWITNESS_TECHNICAL_PREPRINT.pdf`), physical two-unit hardware transfer results (`results/measurements.md`), and closed-valve / hydraulic delivery verification logic
-- **Attribution / quoting permission:** Pending written response (no institutional endorsement implied)
+- **Attribution / quoting permission:** **Explicit written permission granted** on Dec 23, 2026 to cite as *"Postdoctoral Water Resources Researcher"* (no institutional endorsement implied)
 - **Overall assessment (paraphrased):** Assessed the obtained results as impressive with no major flaws outside one sharp physical-station caveat regarding shared-skid neighbor-pump cross-talk and mechanical spin vs. hydraulic delivery under simultaneous SCADA flow forgery.
 
 ### Technical critiques raised and engineering actions taken
@@ -110,11 +110,11 @@ This log records written critiques from independent external practitioners and t
 
 ---
 
-## Review 7: Unmanned Utility Alerting, MDR Escalation & Steel Pump-Room LAN/PoE (Dec 23, 2026)
+## Review 7: Unmanned Utility Alerting, MDR Escalation & Steel Pump-Room LAN/PoE (Jeff Spinney, CISO, Water Watch Center — Dec 23, 2026)
 
-- **Reviewer:** Rural Water Cybersecurity Director (60-minute live interactive demo walkthrough; name and affiliation kept anonymized pending explicit written attribution approval)
+- **Reviewer:** **Jeff Spinney**, CISO, Water Watch Center (60-minute live interactive demo walkthrough)
 - **Scope reviewed:** Live interactive console (`hydrowitness.vercel.app/demo.html`), device self-protection model, unattended station alerting, MDR/SOC integration, power and pump-room wireless range, and 30 to 90 day shadow pilot Letter of Intent
-- **Attribution / quoting permission:** Pending written response (no endorsement implied)
+- **Attribution / quoting permission:** **Explicit written permission granted** on Dec 23, 2026 (*"you are welcome to log this in your review record, you can use my name and title (CISO, Water Watch Center)"*; personal email kept private; technical review, not an endorsement)
 - **Overall assessment (paraphrased):** Engaged across a full 60-minute technical walkthrough, requested our 1-page shadow pilot Letter of Intent, and provided four concrete rural-utility field deployment constraints below.
 
 ### Field deployment critiques raised and engineering actions taken
