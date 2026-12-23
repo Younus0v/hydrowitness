@@ -76,6 +76,24 @@ This log records written critiques from independent external practitioners and t
 
 ---
 
+## Review 5: Small-Utility Adoption & Operator Value Framing (Mike Holcomb, Dec 17 & Dec 22, 2026)
+
+- **Reviewer:** **Mike Holcomb** (OT/ICS Cybersecurity Practitioner)
+- **Scope reviewed:** HydroWitness architecture, website, and small-utility deployment premise
+- **Attribution / quoting permission:** **Explicit written permission granted** on Dec 22, 2026 (*"Feel free to use the feedback as you see fit. Good luck! Mike"*; personal email kept private)
+- **Authorized verbatim assessment:**
+  > *"This looks like a great project and it's really exciting to see how you've pulled all of this together! On the surface it sounds like something water system operators could leverage. Honestly most might not see the need, so many times you have to spend more time on helping operators understand why they should deploy the project in their environment, why it's important, and how it helps them ensure safety and availability of pushing safe water to customers."*
+- **Additional outreach support:** Offered to forward HydroWitness to water-sector practitioners and OT/ICS cybersecurity colleagues.
+
+### Adoption critiques raised and product actions taken
+
+| # | Critique / Guidance Raised | Concrete Change Made in HydroWitness |
+|---|---|---|
+| 1 | **Most small operators will not deploy for rare cyberattacks alone:** Advised spending more effort helping operators see why HydroWitness matters every day for ensuring safe, available drinking water delivery. | Built and shipped `PumpEnergyAndCycleMonitor` (`hydrowitness/engine/maintenance.py`, wired into `hydrowitness/service.py`, dashboard, and `tools/analyze_pilot_log.py`) so the exact same zero-wiring sensor delivers everyday pump runtime, rapid short-cycling, bearing-wear, and dead-head wasted-electricity alerts (5 to 12 month DOE/EIA payback) completely isolated from cyber trust. |
+| 2 | **Lead with safe water availability and operator outcomes, not security jargon:** Recommended foregrounding why the tool matters to keeping clean water flowing to customers. | Rewrote the homepage hero, Product & Pricing ROI section, and pilot outreach copy (`tools/site_src/index.html`, `how-it-works.html`, `contact.html`) to lead with everyday water availability, pump energy savings, and preventing below-20-psi contamination and dry fire hydrants. |
+
+---
+
 ## Operator Field Survey Log (Anonymous Responses Received — 6 Verified)
 
 *Note: Optional follow-up email addresses submitted on Question 11 are kept strictly private outside this repository. Unverified spam/test submissions are excluded.*
