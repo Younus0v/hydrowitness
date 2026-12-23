@@ -69,3 +69,12 @@ Why two thresholds: with 20 windows a score of 95% has a 95% interval from about
 ## 6. After the test
 
 Commit the session folders under `measurements/`, run `python3 training/measure.py report`, and commit `results/measurements.*`. A separate step, the real-node drills (stage 9 of `docs/HARDWARE_STAGE.md`), then tests the full system with the real node as witness on a bench pump the team controls.
+
+## Multi-Pump Shared-Skid Cross-Talk Calibration (Field Pilot Requirement)
+
+In multi-pump stations where two or more pumps share a concrete pad, steel skid, or common steel header, an adjacent running duty pump can transmit mechanical vibration and airborne hum simultaneously into a stopped standby pump's Witness Node (Review 6, `docs/industry/EXTERNAL_REVIEWS.md`, `docs/LIMITATIONS.md` L25).
+
+Before starting a field pilot on a shared skid:
+1. **Calibrate the `STOPPED` baseline with the adjacent duty pump RUNNING:** Hold the calibration button while the target pump is OFF and its nearest neighbor on the same skid is ON, so steady neighbor bleed is absorbed into the target node's local OFF noise floor.
+2. **Calibrate the `RUNNING` baseline with the target pump ON:** Turn the target pump ON to record the direct-coupled motor signature above the neighbor bleed floor.
+3. **Run a 5-minute neighbor-bleed negative test:** Keep the target pump OFF while cycling the adjacent pump ON and OFF, and verify the target node reports `STOPPED` or `UNKNOWN` (never false `RUNNING`) before logging the pilot baseline.

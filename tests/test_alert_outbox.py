@@ -4,8 +4,8 @@ from types import SimpleNamespace as NS
 
 
 from hydrowitness import config as C
-from hydrowitness.alerts import AlertManager, ListSink, NtfySink
-from hydrowitness.api import AppState
+from hydrowitness.alerts import AlertManager, ListSink, NtfySink, WebhookSink
+from hydrowitness.api import AppState, create_app
 from hydrowitness.demo import DEMO_SECRETS, demo_profile
 from hydrowitness.service import HydroWitnessCore
 
@@ -174,6 +174,39 @@ def test_ntfy_counts_only_an_accepted_message_as_delivered(monkeypatch):
 
     monkeypatch.setattr(httpx, "post", unreachable)                               # the internet is down
     assert sink(alert) is False
+
+
+def test_mdr_webhook_sink_signs_json_and_retries_on_failure(monkeypatch):
+    import httpx
+    sink = WebhookSink("https://mdr.example/hooks/hw", secret="top-secret-key")
+    alert = {"t": 1000.0, "kind": "alert", "level": "red", "title": "HydroWitness RED", "message": "Pump 2 stopped"}
+    seen = {}
+
+    def ok(url, **kw):
+        seen.update(url=url, **kw)
+        return NS(status_code=202)
+
+    monkeypatch.setattr(httpx, "post", ok)
+    assert sink(alert) is True
+    assert seen["url"] == "https://mdr.example/hooks/hw"
+    assert seen["headers"]["Content-Type"] == "application/json"
+    assert seen["headers"]["X-HydroWitness-Event"] == "alert"
+    assert seen["headers"]["X-HydroWitness-Signature"] == WebhookSink.sign(seen["content"], "top-secret-key")
+
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: NS(status_code=503))
+    assert sink(alert) is False
+
+    def unreachable(*a, **k):
+        raise httpx.ConnectError("network down")
+
+    monkeypatch.setattr(httpx, "post", unreachable)
+    assert sink(alert) is False
+
+    # Env-var wiring attaches WebhookSink via create_app automatically
+    monkeypatch.setenv("HYDROWITNESS_WEBHOOK_URL", "https://mdr.example/hooks/hw")
+    monkeypatch.setenv("HYDROWITNESS_WEBHOOK_SECRET", "s3cr3t")
+    st = create_app(demo_profile(), dict(DEMO_SECRETS), run_background=False).state.hw
+    assert any(isinstance(s, WebhookSink) and s.url == "https://mdr.example/hooks/hw" and s.secret == "s3cr3t" for s in st.live.alerts.sinks)
 
 
 # ----------------------------------------------------------------------------- inside the core

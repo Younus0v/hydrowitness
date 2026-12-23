@@ -11,6 +11,9 @@ dashboard shows what is waiting so that a person can phone the contacts instead.
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
+import json
 import logging
 import threading
 from typing import Callable, Optional
@@ -62,6 +65,39 @@ class NtfySink:
             return False
         if r.status_code >= 400:
             log.warning("ntfy refused the alert: HTTP %s", r.status_code)
+            return False
+        return True
+
+
+class WebhookSink:
+    """POST JSON alerts to an operator-configured MDR/SOC or incident webhook endpoint.
+
+    Signs the raw UTF-8 JSON body with HMAC-SHA256 (``X-HydroWitness-Signature: sha256=<hex>``)
+    when ``secret`` is set so a 24/7 monitoring desk or MDR provider can authenticate every alert.
+    Returns True only on HTTP 2xx, False otherwise so AlertManager retries via the outbox.
+    """
+
+    def __init__(self, url: str, secret: str = "", timeout: float = 3.0):
+        self.url, self.secret, self.timeout = url.strip(), secret, timeout
+
+    @staticmethod
+    def sign(body: bytes, secret: str) -> str:
+        return "sha256=" + hmac.new(secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
+
+    def __call__(self, alert: dict) -> bool:
+        body = json.dumps(alert, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+        headers = {"Content-Type": "application/json", "X-HydroWitness-Event": str(alert.get("kind", "alert"))}
+        if self.secret:
+            headers["X-HydroWitness-Signature"] = self.sign(body, self.secret)
+        try:
+            import httpx
+
+            r = httpx.post(self.url, content=body, timeout=self.timeout, headers=headers)
+        except Exception as exc:
+            log.warning("webhook alert failed: %s", exc)
+            return False
+        if not (200 <= r.status_code < 300):
+            log.warning("webhook refused the alert: HTTP %s", r.status_code)
             return False
         return True
 

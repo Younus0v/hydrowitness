@@ -28,7 +28,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
-from .alerts import NtfySink
+from .alerts import NtfySink, WebhookSink
 from .demo import DEMO_SECRETS, demo_profile
 from .evidence_log import EvidenceLog
 from .export import SyslogSink, cef_export, incident_bundle
@@ -206,6 +206,8 @@ def create_app(profile: Optional[SiteProfile] = None, node_secrets: Optional[dic
     if alert_sinks is None and os.environ.get("HYDROWITNESS_SYSLOG"):
         host, _, port = os.environ["HYDROWITNESS_SYSLOG"].partition(":")
         sinks.append(SyslogSink(host, int(port or 514)))
+    if alert_sinks is None and os.environ.get("HYDROWITNESS_WEBHOOK_URL"):
+        sinks.append(WebhookSink(os.environ["HYDROWITNESS_WEBHOOK_URL"], os.environ.get("HYDROWITNESS_WEBHOOK_SECRET", "")))
     if anchor_sink is None:
         anchor_sink = anchor_mod.from_env()
     access = (AccessControl(users, token) if users is not None
