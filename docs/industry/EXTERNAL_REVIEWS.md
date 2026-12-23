@@ -110,6 +110,24 @@ This log records written critiques from independent external practitioners and t
 
 ---
 
+## Review 7: Unmanned Utility Alerting, MDR Escalation & Steel Pump-Room LAN/PoE (Dec 23, 2026)
+
+- **Reviewer:** Rural Water Cybersecurity Director (60-minute live interactive demo walkthrough; name and affiliation kept anonymized pending explicit written attribution approval)
+- **Scope reviewed:** Live interactive console (`hydrowitness.vercel.app/demo.html`), device self-protection model, unattended station alerting, MDR/SOC integration, power and pump-room wireless range, and 30 to 90 day shadow pilot Letter of Intent
+- **Attribution / quoting permission:** Pending written response (no endorsement implied)
+- **Overall assessment (paraphrased):** Engaged across a full 60-minute technical walkthrough, requested our 1-page shadow pilot Letter of Intent, and provided four concrete rural-utility field deployment constraints below.
+
+### Field deployment critiques raised and engineering actions taken
+
+| # | Critique / Field Constraint Raised | Concrete Action / Spec Update in HydroWitness |
+|---|---|---|
+| 1 | **No human watches a SCADA screen 24/7 at small utilities:** Stressed that rural operators are not sitting in a control room and must receive active remote alerts without staring at a dashboard. | Foregrounded our self-hosted private push alert pipeline (`hydrowitness/alerts.py` + persistent outbox retry queue) and automatic unacknowledged-RED escalation directly in our deployment spec and operator documentation. |
+| 2 | **MDR provider and multi-person escalation integration:** Asked whether alerts connect into Managed Detection and Response (MDR) centers or escalate to additional responders if the primary operator misses an alert. | Verified and highlighted our standard RFC 5424 Syslog / ArcSight CEF exporter (`hydrowitness/export.py`) for direct SIEM/MDR ingestion alongside multi-step unacknowledged-RED escalation. |
+| 3 | **Rural cellular unreliability & steel pump-room RF shielding:** Warned that cellular links fail frequently in rural pump houses, steel buildings block indoor radio, and routing external antennas 50+ ft outside steel structures adds failure points — whereas **wired LAN** is often already available inside pump stations. | Elevated **wired Ethernet with Power over Ethernet (PoE)** to the primary production DVT-01 connectivity and power option (one cable delivering both reliable LAN and power inside steel pump rooms without cellular dead zones or long external antennas), while keeping EVT-01 Wi-Fi + onboard flash backfill + signed BLE walk-by beacon for prototype testing. |
+| 4 | **Device self-protection and tamper resistance:** Probed how the Witness Node itself is protected from physical spoofing, packet forgery, or network compromise. | Documented the 5-layer defense summary: zero PLC wiring/write path (zero blast radius), per-device HMAC-SHA256 + monotonic anti-replay + TLS/mTLS, dual-channel vibration+acoustic anti-spoof (0/616 fooled), mains-sense/heartbeat tamper & outage detection with flash backfill, and LAN-only isolation + planned DVT-01 secure boot / flash encryption. |
+
+---
+
 ## Operator Field Survey Log (Anonymous Responses Received — 6 Verified)
 
 *Note: Optional follow-up email addresses submitted on Question 11 are kept strictly private outside this repository. Unverified spam/test submissions are excluded.*
