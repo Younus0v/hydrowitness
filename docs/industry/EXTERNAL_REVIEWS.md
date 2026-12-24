@@ -21,11 +21,12 @@ This log records written critiques from independent external practitioners and t
 
 ---
 
-## Review 2 — OT/ICS Security Architecture, BATADAL Rigor & Physical Sensing (Dec 12, 2026)
+## Review 2 — OT/ICS Security Architecture, BATADAL Rigor & Physical Sensing (Dr. Ali Al-Sinayyid, Dec 12 & Dec 24, 2026)
 
-- **Reviewer:** Assistant Professor & Director of a university cybersecurity innovation center (name and institution withheld pending explicit written permission)
+- **Reviewer:** **Dr. Ali Al-Sinayyid** (West Virginia State University, WVSU Cybersecurity Innovation Center; Research Area: OT/ICS Cybersecurity & Critical Infrastructure)
 - **Scope reviewed:** HydroWitness architecture, BATADAL evaluation (`results/batadal.md`), Time-to-Trouble clock, and clamp-on motor sensing premise
-- **Attribution / quoting permission:** Pending written response (no endorsement implied)
+- **Attribution / quoting permission:** **Explicit written permission granted** on Dec 24, 2026 to list name, university affiliation, and research area with the required disclaimer below (no university or CIC logos; personal email kept private):
+  > *"Dr. Ali Al-Sinayyid provided personal technical guidance to this student research project. His participation does not constitute an endorsement, sponsorship, approval, or representation of West Virginia State University or the WVSU Cybersecurity Innovation Center."*
 - **Overall assessment (paraphrased):** Assessed the combination of independent physical monitoring, read-only operation, and hydraulic consequence prediction as promising for small resource-constrained water utilities, while identifying four technical rigor gaps below.
 
 ### Technical critiques raised & engineering actions taken

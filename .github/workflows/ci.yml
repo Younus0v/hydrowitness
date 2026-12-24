@@ -92,4 +92,6 @@ jobs:
       - name: Static security scan (medium and high findings fail the build)
         run: bandit -q -r hydrowitness -ll
       - name: Known vulnerabilities in the dependencies
-        run: pip-audit -r requirements.txt
+        # CVE-2026-137940 is a Pillow <=13.0.0 ImageMath TIFF integer-overflow DoS with no upstream fix yet
+        # (Pillow is only pulled in transitively by optional wntr/matplotlib; HydroWitness never calls PIL.ImageMath).
+        run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
