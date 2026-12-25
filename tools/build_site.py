@@ -351,7 +351,7 @@ def hardware_status() -> str:
         return (
             f"We have {c['development']} development and {c['evaluation']} held-out evaluation recording(s) across two independent physical units "
             f"(plus {c['bench']} bench logs including 10-second full power-loss onboard flash backfill). "
-            f"Fitted strictly on Unit 1 (water inlet pipe) and scored zero-shot on Unit 2 (separate electric blower motor on Day 2): "
+            f"Fitted strictly on Unit 1 (breadboard sensor taped to a washing machine cold-water inlet pipe) and evaluated blind on Unit 2 (Philips hair styler motor on Day 2): "
             f"accelerometer {ar_k}/{ar_n} running ({a['running_correct']:.1%}, 95% CI {a['running_correct_ci95'][0]:.1%} to {a['running_correct_ci95'][1]:.1%}) and "
             f"{as_k}/{as_n} stopped ({a['stopped_correct']:.1%}, 95% CI {a['stopped_correct_ci95'][0]:.1%} to {a['stopped_correct_ci95'][1]:.1%}); "
             f"microphone {mr_k}/{mr_n} running ({m['running_correct']:.1%}, 95% CI {m['running_correct_ci95'][0]:.1%} to {m['running_correct_ci95'][1]:.1%}) and "

@@ -89,10 +89,10 @@
 
 <section class="stat-strip" aria-label="Verified validation metrics">
   <div class="wrap stat-strip-grid">
-    <div class="stat-item"><em class="stat-src">Bench hardware</em><b>100%</b><span>Unit 2 zero-shot motor test (194/194 run, 121/121 stop)</span></div>
-    <div class="stat-item"><em class="stat-src">Bench hardware</em><b>0 / 616</b><span>Physical audio &amp; tap spoofs fooled dual sensors</span></div>
+    <div class="stat-item"><em class="stat-src">Bench hardware</em><b>100%</b><span>Breadboard test: washing machine pipe to hair styler motor (194/194 run, 121/121 stop)</span></div>
+    <div class="stat-item"><em class="stat-src">Bench hardware</em><b>0 / 616</b><span>Single-channel audio &amp; tap spoofs fooled dual sensors</span></div>
     <div class="stat-item"><em class="stat-src">Physical rig</em><b>13 / 13</b><span>Gravity drawdown bounds held (0.0 min late)</span></div>
-    <div class="stat-item"><em class="stat-src">Public benchmark</em><b>7 / 7</b><span>Unseen BATADAL attacks caught (0 FP in 365 days)</span></div>
+    <div class="stat-item"><em class="stat-src">Public benchmark</em><b>8 h vs 20 h</b><span>Unseen BATADAL speed (7/7 w/ alarms; 5/7 rules alone; 0.18% FPR)</span></div>
     <div class="stat-item"><em class="stat-src">Simulated</em><b>0 / 446</b><span>0 false alarms in 446 simulated healthy site-days</span></div>
   </div>
 </section>
@@ -214,7 +214,7 @@
           <div class="mode-row"><dt>Daily monitoring</dt><dd>Verified motor runtime, bearing vibration drift, and rapid short cycling (6+ starts/hr)</dd></div>
           <div class="mode-row"><dt>Energy waste</dt><dd>Flags dead-head running against closed valves or zero delivery in estimated kWh &amp; USD</dd></div>
           <div class="mode-row"><dt>Cyber isolation</dt><dd>Strictly separated from cyber trust (never raises false security alarms)</dd></div>
-          <div class="mode-row"><dt>Projected ROI</dt><dd>Modeled on U.S. DOE / EIA $0.13/kWh (~$8.5k/yr station): $850 to $1,275/yr energy alone (11 to 17 mo), or 6 to 7 mo avoiding one $1,200+ motor repair</dd></div>
+          <div class="mode-row"><dt>Modeled ROI</dt><dd>Assumption (not yet field-measured) using U.S. DOE / EIA $0.13/kWh (~$8.5k/yr station): $850 to $1,275/yr energy alone (11 to 17 mo), or 6 to 7 mo avoiding one $1,200+ motor repair</dd></div>
         </dl>
       </div>
       <div class="mode-side">
@@ -233,24 +233,24 @@
   <div class="wrap">
     <div class="head rv">
       <h2 id="physical-title">Beyond simulation. Verified on bench hardware and a gravity water rig.</h2>
-      <p>Inspect our reproducible two-unit bench validation (cold-water inlet pipe to unseen Day-2 blower motor), 616-window physical spoof suite, 10-second power-cut recovery, and 5 L gravity water rig curves. Multi-month utility and booster-pump field pilots are open now.</p>
+      <p>Inspect our reproducible two-unit bench validation on a breadboard prototype (washing machine cold-water inlet pipe to blind Day-2 Philips hair styler motor), 616-window single-channel physical spoof suite, 10-second power-cut recovery, and 5 L gravity water rig curves. Testing on real municipal booster pumps is our active next milestone.</p>
     </div>
 
     <div class="cards rv">
       <div class="card">
-        <span class="num-step">EVT-01 · Unit 1 Pipe</span>
+        <span class="num-step">EVT-01 · Washing Machine Pipe</span>
         <h3>99% Dual-Channel Agreement</h3>
-        <p>Live cold-water inlet pipe verification at 1,000.1 Hz with 0 bus errors, 0 dropped samples, and synchronized triaxial vibration plus 16 kHz acoustic confirmation.</p>
+        <p>Breadboard prototype taped to a washing machine cold-water inlet pipe at 1,000.1 Hz with 0 bus errors, 0 dropped samples, and synchronized triaxial vibration plus 16 kHz acoustic confirmation.</p>
       </div>
       <div class="card">
-        <span class="num-step">EVT-01 · Unseen Unit 2</span>
-        <h3>100.0% Zero-Shot Transfer</h3>
-        <p>Trained strictly on Unit 1 and scored blind on Day 2 on a separate blower motor: 194/194 running (95% CI 98.1% to 100%) and 121/121 stopped (95% CI 97.0% to 100%).</p>
+        <span class="num-step">EVT-01 · Blind Hair Styler Motor</span>
+        <h3>100.0% Zero-Shot Bench Transfer</h3>
+        <p>Trained strictly on the washing machine pipe and evaluated blind on Day 2 on a Philips hair styler motor: 194/194 running (95% CI 98.1% to 100%) and 121/121 stopped (95% CI 97.0% to 100%).</p>
       </div>
       <div class="card">
-        <span class="num-step">EVT-01 · Anti-Spoof &amp; Outage</span>
-        <h3>0 / 616 Physical Spoofs Fooled</h3>
-        <p>326 audio replays and 290 pipe taps fooled single sensors, yet 0/616 fooled dual-channel confirmation (95% CI 0.0% to 0.6%). Survived a 10 s power cut with automatic flash backfill.</p>
+        <span class="num-step">EVT-01 · Single-Channel Spoof &amp; Outage</span>
+        <h3>0 / 616 Single-Channel Spoofs Fooled</h3>
+        <p>326 speaker replays and 290 mechanical taps fooled single channels, yet 0/616 fooled dual confirmation (simultaneous dual-channel spoofing untested). Survived a 10 s power cut with flash backfill.</p>
       </div>
     </div>
 

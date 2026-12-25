@@ -224,7 +224,7 @@ scripts: assets/node3d.js?v=20261219d, assets/vendor/echarts.min.js, assets/tele
       <div class="rv">
         <ul class="list">
           <li><b>Dual-channel sensing core:</b> Synchronized 3-axis 1 kHz vibration sensing (0 bus errors) paired with a 16 kHz digital MEMS acoustic channel (+43.5 dB dynamic range, 0 errors).</li>
-          <li><b>Zero-shot cross-equipment transfer:</b> Trained strictly on Unit 1 (water inlet pipe) and scored unseen on Day 2 Unit 2 (separate blower motor) at 100.0% running (194/194) and 100.0% stopped (121/121).</li>
+          <li><b>Zero-shot bench transfer:</b> Breadboard prototype fitted on Unit 1 (washing machine cold-water inlet pipe) and evaluated blind on Day 2 Unit 2 (Philips hair styler motor) at 100.0% running (194/194) and 100.0% stopped (121/121); testing on real municipal water pumps is next.</li>
           <li><b>Outage backfill &amp; local alert:</b> Survived a 10-second full power loss with calibration intact and automatically drained queued onboard flash events on reconnect.</li>
           <li><b>Isolated PM &amp; hydraulic delivery check:</b> Tracks 5–25% bearing-wear vibration drift and motor-running vs. low-flow delivery mismatches without altering cyber trust states.</li>
         </ul>
@@ -233,14 +233,14 @@ scripts: assets/node3d.js?v=20261219d, assets/vendor/echarts.min.js, assets/tele
 
     <div class="cards rv" style="margin-top:24px">
       <div class="card">
-        <span class="num-step">EVT-01 · Unit 1 Dev</span>
+        <span class="num-step">EVT-01 · Washing Machine Pipe</span>
         <h3>1,000.1 Hz · 0 Bus Errors</h3>
-        <p>Cold-water inlet pipe recording verified 99% dual-channel agreement and 0/616 single-channel audio or vibration spoofs fooled (<a href="https://github.com/Younus0v/hydrowitness/blob/main/results/physical_spoof.md">Spoof Report ↗</a>).</p>
+        <p>Breadboard prototype taped to a washing machine cold-water inlet pipe verified 99% dual-channel agreement and 0/616 single-channel audio or tap spoofs fooled (simultaneous dual-channel spoofing untested; <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/physical_spoof.md">Spoof Report ↗</a>).</p>
       </div>
       <div class="card">
-        <span class="num-step">EVT-01 · Unit 2 Eval</span>
-        <h3>100.0% Zero-Shot Motor Transfer</h3>
-        <p>Trained strictly on Unit 1 and evaluated blind on Day 2 on a separate blower motor: 194/194 running and 121/121 stopped across both channels (<a href="https://github.com/Younus0v/hydrowitness/blob/main/results/measurements.md">Measurements ↗</a>).</p>
+        <span class="num-step">EVT-01 · Blind Hair Styler Motor</span>
+        <h3>100.0% Zero-Shot Bench Transfer</h3>
+        <p>Trained strictly on the washing machine pipe and evaluated blind on Day 2 on a Philips hair styler motor: 194/194 running and 121/121 stopped across both channels (<a href="https://github.com/Younus0v/hydrowitness/blob/main/results/measurements.md">Measurements ↗</a>).</p>
       </div>
       <div class="card">
         <span class="num-step">EVT-01 · Power Loss &amp; Escalation</span>
@@ -316,10 +316,10 @@ scripts: assets/node3d.js?v=20261219d, assets/vendor/echarts.min.js, assets/tele
           </figure>
           <div class="exhibit-body">
             <h3>Public BATADAL Water-Cyberattack Benchmark</h3>
-            <p class="exhibit-stat">7 / 7 unseen test attacks (S = 0.766) · 0 FP in 365 clean days</p>
+            <p class="exhibit-stat">8 h vs 20 h median detection · 7/7 w/ alarms (5/7 rules alone) · 0.18% unseen FPR</p>
             <div class="exhibit-tldr">
               <span class="exhibit-tldr-label">Finding</span>
-              <p>Evaluated strictly on untouched held-out test attacks we did not write (SCADA telemetry only—no physical Witness Nodes in the dataset), HydroWitness paired with standard alarm thresholds caught all 7/7 unseen attacks at 98.6% precision and zero false alarms across the 365-day clean year.</p>
+              <p>On untouched held-out test attacks (SCADA telemetry only, no Witness Nodes in the dataset), HydroWitness rules alone caught 5/7 attacks (0.06% unseen FPR) while plain threshold alarms caught 7/7 at a 20-hour median delay. Paired together as deployed, HydroWitness caught 7/7 unseen attacks at 98.6% precision (0.18% unseen FPR) and cut median detection delay from 20 hours down to 8 hours (Dataset 03's 365 clean days were used for calibration).</p>
             </div>
             <details class="exhibit-details">
               <summary>Split separation &amp; defect fixed</summary>
