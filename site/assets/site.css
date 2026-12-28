@@ -68,7 +68,7 @@ html.lenis,html.lenis body{height:auto}
 .nav-inner{height:100%;position:relative;justify-content:space-between;gap:16px}
 .brand,.menu a,.menu-cta,.menu-gh,.nav .menu-ig{color:var(--ink);text-decoration:none}
 .brand{flex:none;gap:9px;font-size:.98rem;font-weight:700;letter-spacing:-.028em;line-height:1;width:fit-content}
-.brand-mark{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 1px 4px rgb(11 18 32/.18)}
+.brand-mark{width:28px;height:28px;border-radius:7px;object-fit:cover;flex:none;box-shadow:0 1px 4px rgb(11 18 32/.18)}
 #menu{flex:1;justify-content:space-between}
 .menu{list-style:none;padding:0;margin:0 auto;gap:clamp(14px,2vw,28px)}
 .menu a{display:inline-flex;align-items:center;font-size:.86rem;font-weight:520;color:var(--body);white-space:nowrap;position:relative;min-height:36px}
