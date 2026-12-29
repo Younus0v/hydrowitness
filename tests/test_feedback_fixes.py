@@ -112,7 +112,7 @@ def test_limitations_homepage_provenance_and_mobile_console_are_in_sync():
     assert "2026-12-18-airstylist-eval" in lim and "194/194" in lim and "13/13" in lim
 
     idx = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
-    for label in ("Bench hardware", "Physical rig", "Public benchmark", "Simulated"):
+    for label in ("Bench hardware", "EPANET (310 nets)", "Public benchmark", "Simulated"):
         assert f'<em class="stat-src">{label}</em>' in idx
 
     demo = (ROOT / "site" / "demo.html").read_text(encoding="utf-8")
