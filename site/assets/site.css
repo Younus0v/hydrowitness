@@ -168,6 +168,7 @@ html.lenis,html.lenis body{height:auto}
   color:var(--white);margin:clamp(24px,3.5vh,40px) 0 clamp(24px,3.2vh,42px);font-weight:515;
 }
 .hero h1 em,.home .signal-grid em,.page-head h1 em{font:italic 400 1.145em/.99 var(--serif);color:var(--aqua);letter-spacing:-.035em}
+.page-head h1 em{color:var(--brand)}
 .hero .lede{max-width:39ch;text-wrap:balance;font-size:clamp(1.06rem,1.32vw,1.32rem);line-height:1.56;color:var(--on-night);letter-spacing:-.017em}
 .hero .cta{gap:18px 28px;margin-top:clamp(30px,4.4vh,52px)}
 .hero .btn,.hero .film-link{font-size:1rem;min-height:54px}
