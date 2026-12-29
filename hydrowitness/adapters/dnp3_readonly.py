@@ -291,6 +291,8 @@ class Dnp3PassiveAdapter:
         self.parser = Dnp3PassiveParser(int(cfg.get("outstation", 10)), cfg["map"])
         self._capture_path = Path(cfg["capture_file"]) if cfg.get("capture_file") else None
         self._file_pos = 0
+        self._partial = ""
+        self.truncation_resets = 0
 
     def read(self, now: float) -> list[ScadaSnapshot]:
         if self._capture_path is None:
@@ -298,12 +300,22 @@ class Dnp3PassiveAdapter:
         if not self._capture_path.is_file():
             raise AdapterError(f"DNP3 capture file not found: {self._capture_path}")
         raw = self._capture_path.read_text(encoding="utf-8")
+        if len(raw) < self._file_pos:
+            # Capture file was rotated or truncated: reset cleanly from the beginning.
+            self._file_pos = 0
+            self._partial = ""
+            self.truncation_resets += 1
         if self._file_pos >= len(raw):
             return []
-        chunk = raw[self._file_pos :]
+        chunk = self._partial + raw[self._file_pos :]
         self._file_pos = len(raw)
+        if "\n" not in chunk:
+            self._partial = chunk
+            return []
+        last_nl = chunk.rfind("\n")
+        complete, self._partial = chunk[:last_nl], chunk[last_nl + 1 :]
         out: list[ScadaSnapshot] = []
-        for line in chunk.splitlines():
+        for line in complete.splitlines():
             h = line.strip().replace(" ", "")
             if not h or h.startswith("#"):
                 continue

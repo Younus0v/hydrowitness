@@ -287,6 +287,11 @@ static void net_task(void*) {
   OutMsg m;
   for (;;) {
     if (WiFi.status() != WL_CONNECTED) {
+      // Drain queued state-change events directly to flash while disconnected so queue eviction never loses them.
+      while (xQueueReceive(txq, &m, 0) == pdTRUE) {
+        msgs_dropped++;
+        if (evbuf && strstr(m.json, "\"k\":\"ev\"")) { evbuf->put(m.json); sync_evbuf_pending(); }
+      }
       if (millis() - last_try > 30000) { WiFi.disconnect(); WiFi.begin(WIFI_SSID, WIFI_PASS); last_try = millis(); }
       vTaskDelay(pdMS_TO_TICKS(500));
       continue;
@@ -297,13 +302,17 @@ static void net_task(void*) {
       continue;
     }
     int code = 0;
-    while (millis() - m.born < MSG_MAX_AGE_MS) {     // retry while the message is still fresh enough to be accepted
+    while (millis() - m.born < MSG_MAX_AGE_MS) {     // retry on network errors, 429, or 5xx while still fresh
       code = post(m);
-      if (code > 0) break;
+      if (code >= 200 && code < 300) break;
+      if (code >= 400 && code < 500 && code != 429) break;                   // permanent client rejection
       vTaskDelay(pdMS_TO_TICKS(1000));
     }
-    if (code > 0) msgs_sent++;
-    else {
+    if (code >= 200 && code < 300) {
+      msgs_sent++;
+    } else if (code >= 400 && code < 500 && code != 429) {
+      msgs_dropped++;
+    } else {
       msgs_dropped++;
       if (evbuf && strstr(m.json, "\"k\":\"ev\"")) { evbuf->put(m.json); sync_evbuf_pending(); }   // keep events (not heartbeats) for later, still signed as they were
     }

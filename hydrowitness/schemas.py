@@ -76,6 +76,29 @@ class SiteProfile(_Model):
 
     @model_validator(mode="after")
     def _area(self) -> "SiteProfile":
+        for fname in (
+            "utc_offset_hours", "tank_diameter_ft", "tank_area_sqft", "tank_height_ft",
+            "tank_floor_elev_ft", "critical_point_elev_ft", "min_pressure_psi",
+            "headloss_margin_ft", "setup_uncertainty_ft", "peak_demand_gpm",
+            "pressure_tap_elev_ft", "level_tolerance_ft", "pressure_tolerance_psi",
+            "flow_credit_ttl_s", "stale_after_s", "heartbeat_interval_s",
+            "clean_period_s", "command_response_s",
+        ):
+            val = getattr(self, fname)
+            if val is not None and not math.isfinite(val):
+                raise ValueError(f"{fname} must be finite")
+        if self.tank_diameter_ft is not None and self.tank_diameter_ft <= 0:
+            raise ValueError("tank_diameter_ft must be positive")
+        if self.tank_area_sqft is not None and self.tank_area_sqft <= 0:
+            raise ValueError("tank_area_sqft must be positive")
+        if self.tank_height_ft is not None and self.tank_height_ft <= 0:
+            raise ValueError("tank_height_ft must be positive")
+        if self.min_pressure_psi < 0 or self.headloss_margin_ft < 0:
+            raise ValueError("min_pressure_psi and headloss_margin_ft must be non-negative")
+        if any((not math.isfinite(d)) or d < 0 for d in self.typical_demand_gpm_by_hour):
+            raise ValueError("typical_demand_gpm_by_hour entries must be finite and non-negative")
+        if self.peak_demand_gpm <= 0:
+            raise ValueError("peak_demand_gpm must be positive")
         if self.tank_area_sqft is None and self.tank_diameter_ft:
             self.tank_area_sqft = math.pi * (self.tank_diameter_ft / 2.0) ** 2
         if self.mode == "storage" and not self.tank_area_sqft:
@@ -101,6 +124,12 @@ class Command(_Model):
     pump_id: str
     action: Literal["START", "STOP"]
 
+    @model_validator(mode="after")
+    def _finite(self) -> "Command":
+        if not math.isfinite(self.t):
+            raise ValueError("command timestamp t must be finite")
+        return self
+
 
 class ScadaSnapshot(_Model):
     """What SCADA currently claims. Read-only: HydroWitness never writes back."""
@@ -112,6 +141,19 @@ class ScadaSnapshot(_Model):
     demand_gpm: Optional[float] = None
     pressure_psi: Optional[float] = None
     commands: list[Command] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _finite(self) -> "ScadaSnapshot":
+        if not math.isfinite(self.t):
+            raise ValueError("SCADA snapshot timestamp t must be finite")
+        for fname in ("tank_level_ft", "demand_gpm", "pressure_psi"):
+            val = getattr(self, fname)
+            if val is not None and not math.isfinite(val):
+                raise ValueError(f"SCADA snapshot {fname} must be finite")
+        for pid, flow in self.pump_flow_gpm.items():
+            if not math.isfinite(flow):
+                raise ValueError(f"SCADA snapshot pump_flow_gpm[{pid!r}] must be finite")
+        return self
 
 
 # ---------------------------------------------------------------------- node wire

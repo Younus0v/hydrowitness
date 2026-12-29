@@ -12,20 +12,20 @@
 
 HydroWitness is an open-core, strictly read-only pump health and cyber-physical verification system for small water utilities. It delivers value every day and protects drinking water on the worst day:
 
-1. **Everyday pump health & energy monitor (isolated from cyber trust).** Tracks verified motor runtime, rapid short cycling (6+ starts/hr), early bearing-wear vibration drift, and dead-head zero-delivery electricity waste (5 to 12 month payback on U.S. DOE / Hydraulic Institute & EIA `$0.13/kWh` benchmarks).
+1. **Everyday pump health & energy monitor (isolated from cyber trust).** Tracks verified motor runtime, rapid short cycling (6+ starts/hr), early bearing-wear vibration drift, and dead-head zero-delivery electricity waste (modeled 11 to 17 month energy-only payback, or 6 to 7 months avoiding one `$1,200+` repair; unmeasured DOE/EIA `$0.13/kWh` modeling assumption, field measurement next).
 2. **Time-to-Trouble hydraulic clock.** Estimates conservative minutes until distribution pressure at the system's critical point falls below 20 psi, even when SCADA screens freeze, loop, or go dark, with 5-minute adaptive drawdown fitting during main breaks or fire flow.
 3. **Latching cyber trust engine.** Compares what SCADA *claims* against independent witnesses (operator sight-glass checks with physical bounds, customer calls with 2-caller valve watch, and external clamp-on **Witness Nodes** sampling triaxial vibration and sound), separating utility power outages from cyber lockouts and generating a SHA-256 hash-chained evidence log plus Lockout Playbook.
 
-It never writes to the plant. The single-site verification software core is open source under Apache 2.0 so utilities and regulators can audit zero write-back safety; commercial Witness Node hardware ships as a factory-sealed IP65 clamp-on sensor with zero pressure taps and zero PLC wiring.
+It never writes to the plant. The single-site verification software core is open source under Apache 2.0 so utilities and regulators can audit zero write-back safety; the planned commercial Witness Node targets a factory-sealed IP65 clamp-on sensor (`$299` target, breadboard tested today) with zero pressure taps and zero PLC wiring.
 
 ## Verified Bench Hardware, Physical Spoofing & Gravity Drawdown (EVT-01 Complete)
 
-HydroWitness is validated across two-unit bench hardware, 616 single-channel physical spoofing windows, 10-second full power-loss flash recovery, and an empirical 5 L gravity water drawdown rig, alongside 310 randomized EPANET/WNTR networks and the public BATADAL benchmark. Multi-month municipal utility and booster-pump field pilots are open now.
+HydroWitness is tested across an appliance breadboard prototype (washing machine cold-water inlet pipe to blind Day-2 Philips hair styler motor), 616 single-channel physical disturbance windows, 10-second full power-loss flash recovery, and a 5 L gravity water baseline rig (0.0 min late; all 13 conservative outputs returned `0.0 min` because the fixed 15.24 cm margin exceeded the 12.5 cm starting head; a ≥1.2 m tall-column test is next), alongside 310 randomized EPANET/WNTR networks and the public BATADAL benchmark. Multi-month municipal utility and booster-pump field pilots are our next milestone.
 
-| IP65 Witness Node Target | Live Alert Console & 20 psi Clock | Empirical Gravity Water Drawdown (5 L Rig) |
+| IP65 Witness Node Target (Design Render) | Live Alert Console & 20 psi Clock | 5 L Gravity Water Baseline (≥1.2 m Column Next) |
 |---|---|---|
 | ![Witness Node IP65 clamp-on enclosure target](site/assets/img/node-key.webp) | ![HydroWitness live Red alert console with worst-case countdown](site/assets/img/dash_red.webp) | ![Empirical gravity water drawdown curves across 3 physical runs](site/assets/img/chart-drawdown.webp) |
-| **99% Unit 1 agreement** · **100.0% zero-shot Unit 2** (`194/194` run, `121/121` stop, `0` errs, `results/measurements.md`) | **0 / 616 physical spoofs fooled** (`326` audio + `290` tap, `results/physical_spoof.md`) · **10 s power-cut backfill** | **13 / 13 worst-case bounds held** (`0.0 min` late, `3.57%` steady APE, `results/drawdown_validation.md`) |
+| **99% Unit 1 agreement** · **315/315 correlated Unit 2 windows** (`194/194` run, `121/121` stop on hair styler motor, `results/measurements.md`) | **0 / 616 single-channel spoofs fooled** (`326` audio + `290` tap; simultaneous untested, `results/physical_spoof.md`) · **10 s power-cut backfill** | **0.0 min late across 13 checkpoints** (all 13 returned `0.0 min` due to 15.24 cm margin; `3.57%` steady APE; ≥1.2 m column next) |
 
 - **Inspect hardware benchmarks & interactive console:** [hydrowitness.vercel.app/technology.html#real-hardware](https://hydrowitness.vercel.app/technology.html#real-hardware) · [hydrowitness.vercel.app/demo.html](https://hydrowitness.vercel.app/demo.html)
 - **Read the permanent Zenodo Technical Preprint (DOI):** [https://doi.org/10.5281/zenodo.25427979](https://doi.org/10.5281/zenodo.25427979) (source: [`docs/TECHNICAL_PAPER.md`](docs/TECHNICAL_PAPER.md))

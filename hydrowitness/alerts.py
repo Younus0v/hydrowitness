@@ -111,10 +111,12 @@ class AlertManager:
     monitor. Drills and tests leave it off and send at once."""
 
     def __init__(self, sinks: Optional[list[Callable[[dict], Optional[bool]]]] = None,
-                 escalate_after_s: float = C.ESCALATE_AFTER_S, *, deferred: bool = False):
+                 escalate_after_s: float = C.ESCALATE_AFTER_S, *, deferred: bool = False,
+                 state_path: Optional[str] = None):
         self.sinks = sinks or []
         self.escalate_after_s = escalate_after_s
         self.deferred = deferred
+        self.state_path = state_path
         self._pending_since: Optional[float] = None
         self._escalated = False
         self.history: list[dict] = []
@@ -122,6 +124,43 @@ class AlertManager:
         self._lock = threading.Lock()
         self._seq = 0
         self._todo: dict[int, list[int]] = {}      # alert id -> the sinks that have not accepted it yet
+        if self.state_path:
+            self._load_state()
+
+    def _load_state(self) -> None:
+        import os
+        if not self.state_path or not os.path.exists(self.state_path):
+            return
+        try:
+            with open(self.state_path, "r", encoding="utf-8") as fh:
+                data = json.load(fh)
+            self._seq = int(data.get("seq", 0))
+            self.last_sent_t = data.get("last_sent_t")
+            self.history = list(data.get("history", []))[-200:]
+            raw_todo = data.get("todo", {})
+            self._todo = {int(k): [int(i) for i in v if 0 <= int(i) < len(self.sinks)] for k, v in raw_todo.items()}
+            self._todo = {k: v for k, v in self._todo.items() if v}
+        except (OSError, ValueError, TypeError) as exc:
+            log.warning("could not restore alert outbox from %s: %s", self.state_path, exc)
+
+    def _save_state_locked(self) -> None:
+        if not self.state_path:
+            return
+        import os
+        tmp = self.state_path + ".tmp"
+        payload = {
+            "seq": self._seq,
+            "last_sent_t": self.last_sent_t,
+            "history": self.history[-200:],
+            "todo": {str(k): v for k, v in self._todo.items()},
+        }
+        try:
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump(payload, fh, sort_keys=True)
+                fh.flush()
+            os.replace(tmp, self.state_path)
+        except OSError as exc:
+            log.warning("could not persist alert outbox to %s: %s", self.state_path, exc)
 
     # ------------------------------------------------------------------ the outbox
     def _send(self, alert: dict) -> None:
@@ -136,6 +175,7 @@ class AlertManager:
                 del self.history[:-200]
                 keep = {a["id"] for a in self.history}
                 self._todo = {k: v for k, v in self._todo.items() if k in keep}
+            self._save_state_locked()
         if self.sinks and not self.deferred:
             self._attempt(alert, alert["t"])
 
@@ -167,19 +207,24 @@ class AlertManager:
                 self._todo.pop(alert["id"], None)
                 alert["status"], alert["sent_t"] = "sent", now
                 self.last_sent_t = now
+            self._save_state_locked()
 
     def deliver_pending(self, now: float) -> int:
         """Try every waiting alert whose time has come; give up on ones older than a day. Returns how many it tried."""
         with self._lock:
             due = []
+            expired_any = False
             for a in self.history:
                 if a["status"] != "waiting":
                     continue
                 if now - a["t"] > C.ALERT_KEEP_S:
                     a["status"] = "expired"
                     self._todo.pop(a["id"], None)
+                    expired_any = True
                 elif now >= a["next_try_t"]:
                     due.append(a)
+            if expired_any:
+                self._save_state_locked()
         for a in due:
             self._attempt(a, now)
         return len(due)

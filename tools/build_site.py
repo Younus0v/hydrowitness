@@ -349,14 +349,12 @@ def hardware_status() -> str:
         mr_k, mr_n = round(m["running_correct"] * m["evaluation_running"]), m["evaluation_running"]
         ms_k, ms_n = round(m["stopped_correct"] * m["evaluation_stopped"]), m["evaluation_stopped"]
         return (
-            f"We have {c['development']} development and {c['evaluation']} held-out evaluation recording(s) across two independent physical units "
+            f"We have {c['development']} development and {c['evaluation']} held-out evaluation recording(s) across two appliances "
             f"(plus {c['bench']} bench logs including 10-second full power-loss onboard flash backfill). "
-            f"Fitted strictly on Unit 1 (breadboard sensor taped to a washing machine cold-water inlet pipe) and evaluated blind on Unit 2 (Philips hair styler motor on Day 2): "
-            f"accelerometer {ar_k}/{ar_n} running ({a['running_correct']:.1%}, 95% CI {a['running_correct_ci95'][0]:.1%} to {a['running_correct_ci95'][1]:.1%}) and "
-            f"{as_k}/{as_n} stopped ({a['stopped_correct']:.1%}, 95% CI {a['stopped_correct_ci95'][0]:.1%} to {a['stopped_correct_ci95'][1]:.1%}); "
-            f"microphone {mr_k}/{mr_n} running ({m['running_correct']:.1%}, 95% CI {m['running_correct_ci95'][0]:.1%} to {m['running_correct_ci95'][1]:.1%}) and "
-            f"{ms_k}/{ms_n} stopped ({m['stopped_correct']:.1%}, 95% CI {m['stopped_correct_ci95'][0]:.1%} to {m['stopped_correct_ci95'][1]:.1%}). "
-            "Multi-month live municipal utility plant trials remain our next field milestone."
+            f"Fitted strictly on Unit 1 (breadboard sensor taped to a washing machine cold-water inlet pipe) and evaluated blind on Unit 2 (Philips hair styler motor on Day 2) across 315 correlated 0.512 s windows in two segments: "
+            f"accelerometer {ar_k}/{ar_n} running ({a['running_correct']:.1%} of correlated windows) and {as_k}/{as_n} stopped ({a['stopped_correct']:.1%} of correlated windows); "
+            f"microphone {mr_k}/{mr_n} running ({m['running_correct']:.1%} of correlated windows) and {ms_k}/{ms_n} stopped ({m['stopped_correct']:.1%} of correlated windows). "
+            "Adjacent windows are correlated and do not represent independent municipal pump installations; real utility booster-pump trials are our next milestone."
         )
     return (f"We have {c['development']} development and {c['evaluation']} evaluation recording(s) from a real pump. "
             "The measurement report lists exactly what they show, and what they do not.")
@@ -388,13 +386,12 @@ def drawdown_fields() -> dict[str, str]:
     if not DRAWDOWN.is_file():
         return {"DRAWDOWN_TEXT": "Physical gravity drawdown runs are pending."}
     dd = json.loads(DRAWDOWN.read_text(encoding="utf-8"))
-    ci = dd["worst_bound_held_ci95"]
     steady = next((r for r in dd["runs"] if "steady" in r["name"]), dd["runs"][0])
     txt = (
-        f"Empirical gravity water drawdown ({dd['rig_name']}, {len(dd['runs'])} physical runs covering steady drain, "
-        f"full-open Torricelli decay, and mid-run valve surge): worst-case bound held in {dd['total_worst_bound_held']} of {dd['total_checkpoints']} checkpoints "
-        f"(0.0 min max late, 95% Clopper-Pearson CI {ci[0]:.1%} to {ci[1]:.1%}), with "
-        f"{steady['expected_median_ape_pct']:.2f}% expected-case median APE on steady flow."
+        f"5 L gravity water baseline ({dd['rig_name']}, {len(dd['runs'])} physical runs covering steady drain, "
+        f"full-open decay, and mid-run valve opening): worst-case bound held in {dd['total_worst_bound_held']} of {dd['total_checkpoints']} checkpoints "
+        f"(0.0 min late; all 13 conservative outputs returned 0.0 min because the fixed 15.24 cm level margin exceeded the 12.5 cm starting head, establishing zero lateness but not yet positive warning minutes). "
+        f"Expected-case upper-median APE was {steady['expected_median_ape_pct']:.2f}% on steady flow (exceeding 150% on the two faster runs). A ≥1.2 m column test with downstream pressure measurement is next."
     )
     return {"DRAWDOWN_TEXT": html.escape(txt)}
 

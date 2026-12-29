@@ -90,7 +90,7 @@
       <div class="prose rv">
         <h2>Know your real margin to 20 psi, even on a frozen screen.</h2>
         <p>When SCADA freezes or is forged, HydroWitness anchors to the last verified tank reading (or an operator's manual sight-glass entry) and computes conservative worst-case minutes until the highest customer drops below the 20 psi safety floor.</p>
-        <p>No pump inflow is credited unless an independent Witness Node confirms the pump is running. When live tank readings continue arriving during a main break or fire flow, 5-minute adaptive drawdown fitting automatically overrides configured peak demand, cutting extreme-demand late estimates by 75% in EPANET and holding 13/13 physical gravity drawdown bounds.</p>
+        <p>No pump inflow is credited in the hydraulic clock until a human confirms water is actually moving (motor vibration alone never proves delivery through a closed valve). When live tank readings continue arriving during a main break or fire flow, 5-minute adaptive drawdown fitting overrides configured peak demand, cutting repeated-reading demand-surge unsafe cases by 75% in EPANET (12/40 to 3/40; 3 remained) with 0/200 standard cases unsafe.</p>
       </div>
       <figure class="fig rv">
         <img src="assets/img/dash_red.webp?v=20261219" width="1290" height="1000" alt="HydroWitness alert dashboard during frozen-screen attack: red banner reading Do not trust the screen and a worst-case 14 h 10 min countdown to 20 psi.">
@@ -104,16 +104,16 @@
           <img src="assets/img/chart-drawdown.webp" width="1100" height="650" decoding="async" alt="Empirical gravity water drawdown curves across three physical runs on a 5 L cylindrical tank rig: steady drain (6/6 bounds held, 3.57% APE), wide-open Torricelli decay (3/3 bounds held), and mid-run valve surge at 90 s (4/4 bounds held), totaling 13 of 13 worst-case checkpoints held with 0.0 minutes late.">
         </figure>
         <div class="exhibit-body">
-          <h3>Tested on a 5 L Gravity Water Rig</h3>
-          <p class="exhibit-stat">13 / 13 worst-case bounds held · 0.0 min late · 3.57% steady median error</p>
+          <h3>5 L Gravity Water Rig Baseline (≥1.2 m Column Next)</h3>
+          <p class="exhibit-stat">0.0 min late across 13 checkpoints · all 13 returned 0.0 min · 3.57% steady error</p>
           <div class="exhibit-tldr">
-            <span class="exhibit-tldr-label">Physical proof</span>
-            <p>Running the production countdown engine on real gravity tank measurements across steady flow, wide-open Torricelli head decay, and a sudden mid-run valve surge held every worst-case safety bound with zero late estimates.</p>
+            <span class="exhibit-tldr-label">Honest baseline</span>
+            <p>Running the unmodified production countdown on a 5 L bottle (12.5 cm initial head above threshold) produced 0.0 min late across all 13 checkpoints because the fixed 15.24 cm level margin exceeded starting head, returning 0.0 min everywhere (proving zero late alerts, not yet positive warning minutes). Expected forecast error was 3.57% on steady flow (231.6% full-open, 152.3% mid-run surge). A ≥1.2 m tall-column test with downstream pressure sensing is next.</p>
           </div>
           <details class="exhibit-details">
             <summary>Methodology &amp; raw data</summary>
             <div class="exhibit-deep">
-              <p>Empirical gravity water drawdown (5 L Cylindrical Water Bottle Gravity Drawdown Rig (0.7 cm x 16 cm straw outlet), 3 physical runs covering steady drain, full-open Torricelli decay, and mid-run valve surge): worst-case bound held in 13 of 13 checkpoints (0.0 min max late, 95% Clopper-Pearson CI 75.3% to 100.0%), with 3.57% expected-case median APE on steady flow.</p>
+              <p>5 L gravity water baseline (5 L Cylindrical Water Bottle Gravity Drawdown Rig (0.7 cm x 16 cm straw outlet), 3 physical runs covering steady drain, full-open decay, and mid-run valve opening): worst-case bound held in 13 of 13 checkpoints (0.0 min late; all 13 conservative outputs returned 0.0 min because the fixed 15.24 cm level margin exceeded the 12.5 cm starting head, establishing zero lateness but not yet positive warning minutes). Expected-case upper-median APE was 3.57% on steady flow (exceeding 150% on the two faster runs). A ≥1.2 m column test with downstream pressure measurement is next.</p>
               <p><b>Scope:</b> Bench-scale 5 L gravity rig verifies the exact production hydraulic code on physical fluid decay and sudden demand surges; live municipal storage-tank transducer trials are next. View the <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/drawdown_validation.md">Gravity Drawdown Report ↗</a> or full 310-network EPANET &amp; BATADAL exhibits on <a href="technology.html#graphs">Technology</a>.</p>
             </div>
           </details>
@@ -272,7 +272,7 @@
       <div class="explorer-grid">
         <div class="exp-pane">
           <h4>Station outlay vs. cellular alarm dialer</h4>
-          <p class="exp-sub">Factory-sealed Witness Nodes ($299/pump, open-source core free) vs. published Sensaphone Sentinel Year-1 cost ($1,616.95 + $299.40/yr).</p>
+          <p class="exp-sub">Proposed target IP65 Witness Nodes ($299/pump target, open-source core free; breadboard tested today) vs. published Sensaphone Sentinel Year-1 cost ($1,616.95 + $299.40/yr).</p>
           <div class="exp-row">
             <label for="exp-pumps">Pumps monitored at station</label>
             <span class="exp-val" id="exp-pumps-val">2 pumps</span>
@@ -313,7 +313,7 @@
         <div class="exp-wide-head">
           <div>
             <h4>Investor &amp; Procurement Snapshot: 3-Year Unit Economics</h4>
-            <p class="exp-sub" style="margin:0">Interactive model ($299/node minus $100 loaded COGS and $8.97 in 3% payment fees = $190.03 net gross profit; $7,500 startup capital plus -$1,701 Year-1 net = -$9,201 peak Year-1 cash trough). Every input is labelled SOURCED or ASSUMPTION in our <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/financial_model.md">Financial Model ↗</a>.</p>
+            <p class="exp-sub" style="margin:0">Interactive model ($299/node target minus $100 loaded COGS and $8.97 in 3% payment fees = $190.03 net contribution; $7,500 startup capital plus -$1,701 Year-1 net = -$9,201 lowest modeled annual checkpoint; monthly cash timing unmodeled). Every input is labelled SOURCED or ASSUMPTION in our <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/financial_model.md">Financial Model ↗</a>.</p>
           </div>
           <label class="exp-toggle"><input type="checkbox" id="exp-saas" checked> Include 45% Pro SaaS ($49/mo) &amp; RWA plans</label>
         </div>

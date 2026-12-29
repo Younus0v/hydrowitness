@@ -39,9 +39,36 @@ class EvidenceLog:
         self.last_anchor_ts: Optional[float] = None
         self.recheck_s = recheck_s
         self._vcache: Optional[dict] = None
+        self.recovered_torn_tail: bool = False
+        self.recovery_note: str = ""
         if path and os.path.exists(path):
             with open(path, "r", encoding="utf-8") as fh:
-                self.records = [json.loads(line) for line in fh if line.strip()]
+                non_empty = [line for line in fh if line.strip()]
+            parsed: list[dict] = []
+            for idx, line in enumerate(non_empty):
+                try:
+                    parsed.append(json.loads(line))
+                except json.JSONDecodeError:
+                    # Only quarantine an incomplete final record (interrupted crash/power-loss write).
+                    # Never silently ignore a damaged interior record.
+                    if idx == len(non_empty) - 1:
+                        self.recovered_torn_tail = True
+                        self.recovery_note = (
+                            f"Quarantined incomplete final JSON record at line {idx + 1}; "
+                            f"retained {len(parsed)} intact preceding record(s)."
+                        )
+                        try:
+                            quarantine_path = path + ".torn_tail"
+                            with open(quarantine_path, "a", encoding="utf-8") as qf:
+                                qf.write(line if line.endswith("\n") else line + "\n")
+                            with open(path, "w", encoding="utf-8") as wf:
+                                for rec in parsed:
+                                    wf.write(json.dumps(rec, sort_keys=True) + "\n")
+                        except OSError:
+                            pass
+                    else:
+                        raise
+            self.records = parsed
 
     @property
     def head_hash(self) -> str:
@@ -54,10 +81,11 @@ class EvidenceLog:
                 "content": json.loads(_canon(content)), "prev_hash": self.head_hash,
             }
             rec["hash"] = record_hash(rec)
-            self.records.append(rec)
             if self.path:
                 with open(self.path, "a", encoding="utf-8") as fh:
                     fh.write(json.dumps(rec, sort_keys=True) + "\n")
+                    fh.flush()
+            self.records.append(rec)
             return rec
 
     def verify(self) -> tuple[bool, Optional[int], str]:

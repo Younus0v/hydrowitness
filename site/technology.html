@@ -222,7 +222,7 @@
       <div class="stage-step is-done">
         <span class="stage-tag">EVT-01 · Verified Dec 2026</span>
         <b>Dual-Channel Bench Verification Rig</b>
-        <span>100.0% zero-shot cross-unit accuracy (194/194, 121/121), 0/616 physical spoofs, 13/13 gravity drawdown bounds, and 10 s power-loss onboard flash backfill.</span>
+        <span>315/315 correlated windows on held-out hair styler motor (194 run, 121 stop), 0/616 single-channel spoofs, 5 L gravity rig baseline (0.0 min late; ≥1.2 m column next), and 10 s power-loss flash backfill.</span>
       </div>
       <div class="stage-step">
         <span class="stage-tag">DVT-01 · Q1 2027</span>
@@ -265,14 +265,14 @@
     <div class="split" style="margin-top:44px" id="real-hardware">
       <div class="prose rv">
         <h3>EVT-01 Physical Verification Results</h3>
-        <p>We have 1 development and 1 held-out evaluation recording(s) across two independent physical units (plus 9 bench logs including 10-second full power-loss onboard flash backfill). Fitted strictly on Unit 1 (breadboard sensor taped to a washing machine cold-water inlet pipe) and evaluated blind on Unit 2 (Philips hair styler motor on Day 2): accelerometer 194/194 running (100.0%, 95% CI 98.1% to 100.0%) and 121/121 stopped (100.0%, 95% CI 97.0% to 100.0%); microphone 194/194 running (100.0%, 95% CI 98.1% to 100.0%) and 121/121 stopped (100.0%, 95% CI 97.0% to 100.0%). Multi-month live municipal utility plant trials remain our next field milestone.</p>
+        <p>We have 1 development and 1 held-out evaluation recording(s) across two appliances (plus 9 bench logs including 10-second full power-loss onboard flash backfill). Fitted strictly on Unit 1 (breadboard sensor taped to a washing machine cold-water inlet pipe) and evaluated blind on Unit 2 (Philips hair styler motor on Day 2) across 315 correlated 0.512 s windows in two segments: accelerometer 194/194 running (100.0% of correlated windows) and 121/121 stopped (100.0% of correlated windows); microphone 194/194 running (100.0% of correlated windows) and 121/121 stopped (100.0% of correlated windows). Adjacent windows are correlated and do not represent independent municipal pump installations; real utility booster-pump trials are our next milestone.</p>
         <p>Physical single-channel spoofing on the calibrated Witness Node (pump physically OFF): combined dual-channel fooled 0 of 616 paired windows (95% Clopper-Pearson CI 0.0% to 0.6%), with 0 live false RUNNING emissions. Audio replay alone fooled the mic (326/326) but 0/326 dual-channel (326 vetoed UNKNOWN); vibration tapping alone fooled the accelerometer (290/290) but 0/290 dual-channel (290 vetoed UNKNOWN).</p>
         <p class="fine">Reproducible raw serial logs and scoring outputs: <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/measurements.md">Hardware Measurement Report ↗</a> · <a href="https://github.com/Younus0v/hydrowitness/blob/main/results/physical_spoof.md">Physical Spoofing Report ↗</a>.</p>
       </div>
       <div class="rv">
         <ul class="list">
           <li><b>Dual-channel sensing core:</b> Synchronized 3-axis 1 kHz vibration sensing (0 bus errors) paired with a 16 kHz digital MEMS acoustic channel (+43.5 dB dynamic range, 0 errors).</li>
-          <li><b>Zero-shot bench transfer:</b> Breadboard prototype fitted on Unit 1 (washing machine cold-water inlet pipe) and evaluated blind on Day 2 Unit 2 (Philips hair styler motor) at 100.0% running (194/194) and 100.0% stopped (121/121); testing on real municipal water pumps is next.</li>
+          <li><b>Zero-shot bench transfer:</b> Breadboard prototype fitted on Unit 1 (washing machine cold-water inlet pipe) and evaluated blind on Day 2 Unit 2 (Philips hair styler motor): 194/194 running and 121/121 stopped across 315 correlated 0.512 s windows in two segments; testing on real municipal water pumps is next.</li>
           <li><b>Outage backfill &amp; local alert:</b> Survived a 10-second full power loss with calibration intact and automatically drained queued onboard flash events on reconnect.</li>
           <li><b>Isolated PM &amp; hydraulic delivery check:</b> Tracks 5–25% bearing-wear vibration drift and motor-running vs. low-flow delivery mismatches without altering cyber trust states.</li>
         </ul>
@@ -287,8 +287,8 @@
       </div>
       <div class="card">
         <span class="num-step">EVT-01 · Blind Hair Styler Motor</span>
-        <h3>100.0% Zero-Shot Bench Transfer</h3>
-        <p>Trained strictly on the washing machine pipe and evaluated blind on Day 2 on a Philips hair styler motor: 194/194 running and 121/121 stopped across both channels (<a href="https://github.com/Younus0v/hydrowitness/blob/main/results/measurements.md">Measurements ↗</a>).</p>
+        <h3>315 / 315 Correlated Bench Windows</h3>
+        <p>Trained strictly on the washing machine pipe and evaluated blind on Day 2 on a Philips hair styler motor: 194/194 running and 121/121 stopped across 315 correlated 0.512 s windows in two segments (<a href="https://github.com/Younus0v/hydrowitness/blob/main/results/measurements.md">Measurements ↗</a>).</p>
       </div>
       <div class="card">
         <span class="num-step">EVT-01 · Power Loss &amp; Escalation</span>
@@ -370,7 +370,7 @@
             <p class="exhibit-stat">8 h vs 20 h median detection · 7/7 w/ alarms (5/7 rules alone) · 0.18% unseen FPR</p>
             <div class="exhibit-tldr">
               <span class="exhibit-tldr-label">Finding</span>
-              <p>On untouched held-out test attacks (SCADA telemetry only, no Witness Nodes in the dataset), HydroWitness rules alone caught 5/7 attacks (0.06% unseen FPR) while plain threshold alarms caught 7/7 at a 20-hour median delay. Paired together as deployed, HydroWitness caught 7/7 unseen attacks at 98.6% precision (0.18% unseen FPR) and cut median detection delay from 20 hours down to 8 hours (Dataset 03's 365 clean days were used for calibration).</p>
+              <p>On untouched held-out test attacks (SCADA telemetry only, no Witness Nodes in the dataset), HydroWitness rules alone caught 5/7 attacks (0.06% unseen FPR) while plain threshold alarms caught 7/7 at a 20-hour median delay. Paired together as deployed, HydroWitness caught 7/7 unseen attacks at 98.6% precision (0.18% unseen FPR) and cut median detection delay from 20 hours to 8 hours by accelerating 2 of 7 events (Event 12: 38 h to 8 h; Event 13: 28 h to 8 h; 5 unchanged; Dataset 03's 365 clean days were used for calibration).</p>
             </div>
             <details class="exhibit-details">
               <summary>Split separation &amp; defect fixed</summary>
@@ -517,9 +517,9 @@
       <h3>How sure are we? (Exact 95% confidence intervals &amp; limits)</h3>
       <p>Every headline result below carries an exact 95% interval computed directly from saved JSON data. Simulation intervals measure sampling uncertainty inside simulation—they do not cover the gap between a simulated plant and a real one.</p>
       <ul class="list">
-        <li>We have 1 development and 1 held-out evaluation recording(s) across two independent physical units (plus 9 bench logs including 10-second full power-loss onboard flash backfill). Fitted strictly on Unit 1 (breadboard sensor taped to a washing machine cold-water inlet pipe) and evaluated blind on Unit 2 (Philips hair styler motor on Day 2): accelerometer 194/194 running (100.0%, 95% CI 98.1% to 100.0%) and 121/121 stopped (100.0%, 95% CI 97.0% to 100.0%); microphone 194/194 running (100.0%, 95% CI 98.1% to 100.0%) and 121/121 stopped (100.0%, 95% CI 97.0% to 100.0%). Multi-month live municipal utility plant trials remain our next field milestone.</li>
+        <li>We have 1 development and 1 held-out evaluation recording(s) across two appliances (plus 9 bench logs including 10-second full power-loss onboard flash backfill). Fitted strictly on Unit 1 (breadboard sensor taped to a washing machine cold-water inlet pipe) and evaluated blind on Unit 2 (Philips hair styler motor on Day 2) across 315 correlated 0.512 s windows in two segments: accelerometer 194/194 running (100.0% of correlated windows) and 121/121 stopped (100.0% of correlated windows); microphone 194/194 running (100.0% of correlated windows) and 121/121 stopped (100.0% of correlated windows). Adjacent windows are correlated and do not represent independent municipal pump installations; real utility booster-pump trials are our next milestone.</li>
         <li>Physical single-channel spoofing on the calibrated Witness Node (pump physically OFF): combined dual-channel fooled 0 of 616 paired windows (95% Clopper-Pearson CI 0.0% to 0.6%), with 0 live false RUNNING emissions. Audio replay alone fooled the mic (326/326) but 0/326 dual-channel (326 vetoed UNKNOWN); vibration tapping alone fooled the accelerometer (290/290) but 0/290 dual-channel (290 vetoed UNKNOWN).</li>
-        <li>Empirical gravity water drawdown (5 L Cylindrical Water Bottle Gravity Drawdown Rig (0.7 cm x 16 cm straw outlet), 3 physical runs covering steady drain, full-open Torricelli decay, and mid-run valve surge): worst-case bound held in 13 of 13 checkpoints (0.0 min max late, 95% Clopper-Pearson CI 75.3% to 100.0%), with 3.57% expected-case median APE on steady flow.</li>
+        <li>5 L gravity water baseline (5 L Cylindrical Water Bottle Gravity Drawdown Rig (0.7 cm x 16 cm straw outlet), 3 physical runs covering steady drain, full-open decay, and mid-run valve opening): worst-case bound held in 13 of 13 checkpoints (0.0 min late; all 13 conservative outputs returned 0.0 min because the fixed 15.24 cm level margin exceeded the 12.5 cm starting head, establishing zero lateness but not yet positive warning minutes). Expected-case upper-median APE was 3.57% on steady flow (exceeding 150% on the two faster runs). A ≥1.2 m column test with downstream pressure measurement is next.</li>
         <li>The clock against EPANET: on 200 randomized systems inside the clock&#x27;s stated assumptions, its worst case promised more time than the simulator&#x27;s truth in 0 of them. A sample of 200 cannot prove the rate is zero: the honest statement is that it is below 1.8% with 95% confidence.</li>
         <li>Adaptive worst-case demand fitting: when real demand exceeds the configured peak and 5-minute tank readings keep arriving, fitting the observed tank drawdown cut unsafe cases among those 40 stressed EPANET systems from 12 of 40 down to 3 of 40 (95% interval 1.6% to 20.4%). With only a single stale reading (no recent fall to fit), 8 of 40 stay unsafe.</li>
         <li>Attack runs with nobody walking to the pump: HydroWitness warned in 210 of 210 (95% interval 98.3% to 100.0%); the plain alarm panel in 60 of 210 (95% interval 22.6% to 35.2%); the panel with a flat-line check in 120 of 210 (95% interval 50.2% to 63.9%). Each scenario is one plant and one attack script we wrote, run on different noise seeds, so these runs are less independent than the count suggests, and an attacker we did not think of is not in them.</li>

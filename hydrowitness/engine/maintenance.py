@@ -66,6 +66,8 @@ class _PumpBaselineState:
     threshold_pct: float
     samples: list[float] = field(default_factory=list)
     first_t: Optional[float] = None
+    last_t: Optional[float] = None
+    accumulated_runtime_s: float = 0.0
     baseline_rms_g: Optional[float] = None
     consecutive_above: int = 0
     reset_reason: str = ""
@@ -86,6 +88,7 @@ class VibrationDriftMonitor:
         baseline_runtime_s: float = DEFAULT_BASELINE_RUNTIME_S,
         min_baseline_samples: int = 20,
         consecutive_required: int = 3,
+        max_sample_gap_s: float = 600.0,
     ):
         self.default_threshold_pct = self._validate_band(default_threshold_pct)
         if baseline_runtime_s < 0:
@@ -94,9 +97,12 @@ class VibrationDriftMonitor:
             raise ValueError("min_baseline_samples must be at least 3")
         if consecutive_required < 1:
             raise ValueError("consecutive_required must be at least 1")
+        if max_sample_gap_s <= 0:
+            raise ValueError("max_sample_gap_s must be positive")
         self.baseline_runtime_s = float(baseline_runtime_s)
         self.min_baseline_samples = int(min_baseline_samples)
         self.consecutive_required = int(consecutive_required)
+        self.max_sample_gap_s = float(max_sample_gap_s)
         self._pumps: dict[str, _PumpBaselineState] = {}
 
     @staticmethod
@@ -132,6 +138,8 @@ class VibrationDriftMonitor:
         st = self._state(pump_id)
         st.samples.clear()
         st.first_t = None
+        st.last_t = None
+        st.accumulated_runtime_s = 0.0
         st.baseline_rms_g = None
         st.consecutive_above = 0
         st.reset_reason = reason
@@ -146,16 +154,22 @@ class VibrationDriftMonitor:
     ) -> Optional[MaintenanceAdvisory]:
         """Record a running RMS vibration reading (in g) and return an advisory if drift persists."""
         if not running or rms_g <= 0.0:
+            st = self._pumps.get(pump_id)
+            if st is not None:
+                st.last_t = None
             return None
         st = self._state(pump_id)
 
-        # Phase 1: learn baseline over configured runtime window and minimum sample count.
+        # Phase 1: accumulate validated running exposure (rejecting long gaps) rather than calendar wall time.
         if st.baseline_rms_g is None:
             if st.first_t is None:
                 st.first_t = t
-            st.samples.append(float(rms_g))
-            elapsed = max(0.0, t - st.first_t)
-            if len(st.samples) >= self.min_baseline_samples and elapsed >= self.baseline_runtime_s:
+            elif st.last_t is not None and 0.0 < t - st.last_t <= self.max_sample_gap_s:
+                st.accumulated_runtime_s += t - st.last_t
+            st.last_t = t
+            if len(st.samples) < 2000:
+                st.samples.append(float(rms_g))
+            if len(st.samples) >= self.min_baseline_samples and st.accumulated_runtime_s >= self.baseline_runtime_s:
                 st.baseline_rms_g = statistics.median(st.samples)
             return None
 
@@ -245,6 +259,7 @@ class _PumpEnergyState:
     last_t: Optional[float] = None
     total_runtime_s: float = 0.0
     wasted_runtime_s: float = 0.0
+    active_wasted_s: float = 0.0
     start_times: list[float] = field(default_factory=list)
 
 
@@ -293,6 +308,13 @@ class PumpEnergyAndCycleMonitor:
                 st.total_runtime_s += dt
                 if not delivering_water:
                     st.wasted_runtime_s += dt
+                    st.active_wasted_s += dt
+                else:
+                    st.active_wasted_s = 0.0
+            else:
+                st.active_wasted_s = 0.0
+        elif not running or delivering_water:
+            st.active_wasted_s = 0.0
         if st.last_running is False and running:
             st.start_times.append(now)
         st.start_times = [ts for ts in st.start_times if now - ts <= 3600.0]
@@ -318,8 +340,8 @@ class PumpEnergyAndCycleMonitor:
                     t=now,
                 )
             )
-        if st.wasted_runtime_s >= self.wasted_advisory_s:
-            wasted_kwh = (st.wasted_runtime_s / 3600.0) * self.rated_kw
+        if st.active_wasted_s >= self.wasted_advisory_s:
+            wasted_kwh = (st.active_wasted_s / 3600.0) * self.rated_kw
             wasted_usd = wasted_kwh * self.tariff_usd_per_kwh
             advisories.append(
                 MaintenanceAdvisory(
@@ -328,7 +350,7 @@ class PumpEnergyAndCycleMonitor:
                     severity="maintenance_advisory",
                     affects_cyber_trust=False,
                     summary=(
-                        f"{pump_id} ran {st.wasted_runtime_s / 60.0:.1f} min without normal water delivery "
+                        f"{pump_id} ran {st.active_wasted_s / 60.0:.1f} min without normal water delivery "
                         f"(est. {wasted_kwh:.2f} kWh / ${wasted_usd:.2f} wasted at {self.rated_kw:.1f} kW)."
                     ),
                     recommended_action=(
@@ -347,7 +369,7 @@ class PumpEnergyAndCycleMonitor:
             est_kwh = (st.total_runtime_s / 3600.0) * self.rated_kw
             wasted_kwh = (st.wasted_runtime_s / 3600.0) * self.rated_kw
             wasted_usd = wasted_kwh * self.tariff_usd_per_kwh
-            watch = starts >= self.max_starts_per_hour or st.wasted_runtime_s >= self.wasted_advisory_s
+            watch = starts >= self.max_starts_per_hour or st.active_wasted_s >= self.wasted_advisory_s
             out[pid] = {
                 "runtime_min": round(st.total_runtime_s / 60.0, 1),
                 "starts_last_hour": starts,

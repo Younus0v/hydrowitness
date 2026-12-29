@@ -54,16 +54,19 @@ class HistorianCsvAdapter:
             if t <= self.last_t:
                 continue
             kw: dict[str, Any] = {}
-            for k in ("tank_level_ft", "pressure_psi", "demand_gpm"):
-                if k in c and r.get(c[k], "").strip() != "":
-                    kw[k] = float(r[c[k]])
-            status, flow = {}, {}
-            for pid, spec in (c.get("pumps") or {}).items():
-                if "status" in spec and spec["status"] in r:
-                    status[pid] = _bool(r[spec["status"]])
-                if "flow_gpm" in spec and r.get(spec["flow_gpm"], "").strip() != "":
-                    flow[pid] = max(0.0, float(r[spec["flow_gpm"]]))
-            out.append(ScadaSnapshot(t=t, pump_status=status, pump_flow_gpm=flow, **kw))
+            try:
+                for k in ("tank_level_ft", "pressure_psi", "demand_gpm"):
+                    if k in c and r.get(c[k], "").strip() != "":
+                        kw[k] = float(r[c[k]])
+                status, flow = {}, {}
+                for pid, spec in (c.get("pumps") or {}).items():
+                    if "status" in spec and spec["status"] in r:
+                        status[pid] = _bool(r[spec["status"]])
+                    if "flow_gpm" in spec and r.get(spec["flow_gpm"], "").strip() != "":
+                        flow[pid] = max(0.0, float(r[spec["flow_gpm"]]))
+                out.append(ScadaSnapshot(t=t, pump_status=status, pump_flow_gpm=flow, **kw))
+            except (ValueError, TypeError) as e:
+                raise AdapterError(f"bad numeric value in historian CSV row: {e}") from e
         out.sort(key=lambda s: s.t)
         if out:
             self.last_t = out[-1].t

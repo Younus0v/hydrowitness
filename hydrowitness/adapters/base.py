@@ -69,8 +69,11 @@ def main(argv=None) -> int:
     cfg = json.load(open(a.config, encoding="utf-8"))
     adapter, post = load_adapter(cfg), http_poster(a.server, a.token)
     while True:
-        n = poll_once(adapter, post)
-        print(f"{time.strftime('%H:%M:%S')} sent {n} snapshot(s)", flush=True)
+        try:
+            n = poll_once(adapter, post)
+            print(f"{time.strftime('%H:%M:%S')} sent {n} snapshot(s)", flush=True)
+        except Exception as exc:
+            print(f"{time.strftime('%H:%M:%S')} post error (retrying): {exc}", flush=True)
         if a.once:
             return 0
         time.sleep(float(cfg.get("poll_s", 5)))

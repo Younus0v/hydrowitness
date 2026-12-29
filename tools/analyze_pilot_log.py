@@ -261,7 +261,7 @@ def render_markdown(res: dict[str, Any]) -> str:
         f"- **Continuous monitored span:** **{res['monitored_days']:.2f} days** ({res['monitored_hours']:.2f} hours, {res['observations']:,} observations)",
         f"- **Verified motor runtime:** **{res['runtime_hours']:.2f} hours** ({res['estimated_total_kwh']:.2f} kWh est.)",
         f"- **Motor cycling:** {res['total_motor_starts']} starts total (peak **{res['peak_starts_per_hour']} starts/hr**)",
-        f"- **Measured dead-head / low-delivery energy waste:** **{res['wasted_kwh']:.2f} kWh** (${res['wasted_usd']:.2f} observed; **${res['annualized_wasted_usd']:.2f}/yr** annualized)",
+        f"- **Estimated dead-head / low-delivery energy waste (rated kW x observed runtime):** **{res['wasted_kwh']:.2f} kWh** (${res['wasted_usd']:.2f} estimated over log; **${res['annualized_wasted_usd']:.2f}/yr** annualized)",
         f"- **Running vibration drift (start vs end):** {drift_txt}",
         "",
         "## Real Events Captured",

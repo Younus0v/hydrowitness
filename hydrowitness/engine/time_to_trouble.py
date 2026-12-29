@@ -230,13 +230,11 @@ def compute_clock(profile: SiteProfile, now: float, level: Optional[LevelReading
     q_in = sum(c.gpm for c in credits)
     gpf = gal_per_ft_of_level(profile)
 
-    # Inflow is credited only from the moment a witness confirmed it. Before that, during the dark interval,
-    # the pumps are assumed off (worst case) so a late confirmation cannot make the past look better.
-    inflow_from = now
-    if credits:
-        inflow_from = min(max(min(c.confirmed_t for c in credits), level.t), now)
-    dark_no_credit_s = max(0.0, inflow_from - level.t)
-    dark_credit_s = max(0.0, now - inflow_from)
+    # Inflow is credited only from the moment each individual witness confirmed it. Integrate
+    # piecewise across all staggered confirmation times inside [level.t, now] so a late confirmation
+    # never rolls backward onto an earlier pump's interval.
+    clamped_credits = [(min(max(c.confirmed_t, level.t), now), max(0.0, float(c.gpm))) for c in credits]
+    breakpoints = sorted({level.t, now} | {tc for tc, _ in clamped_credits})
 
     # Worst case: peak demand, credited inflow only, level uncertainty subtracted. If the tank readings show the system is
     # already drawing more than the configured peak (main break, fire flow), plan for what is observed instead, with its
@@ -257,23 +255,31 @@ def compute_clock(profile: SiteProfile, now: float, level: Optional[LevelReading
         lmin = max(0.0, profile.critical_point_elev_ft + profile.min_pressure_psi * PSI_TO_FT
                    + profile.headloss_margin_ft * ratio ** C.HEADLOSS_EXPONENT - profile.tank_floor_elev_ft)
     net_w = peak_w - q_in
-    drop_w_ft = (peak_w * dark_no_credit_s + max(net_w, 0.0) * dark_credit_s) / 60.0 / gpf
+    drop_gal = 0.0
+    for a, b in zip(breakpoints, breakpoints[1:]):
+        if b <= a:
+            continue
+        q_seg = sum(gpm for tc, gpm in clamped_credits if tc <= a)
+        drop_gal += max(peak_w - q_seg, 0.0) * (b - a) / 60.0
+    drop_w_ft = drop_gal / gpf
     setup_allowance = profile.setup_uncertainty_ft
     level_w = level.value_ft - drop_w_ft - unc - setup_allowance
     usable_w = max(0.0, (level_w - lmin) * gpf)
-    if net_w <= 0:
-        worst: Optional[float] = None
-    elif usable_w <= 0:
-        worst = 0.0
+    # Always report an already-below-threshold effective level as 0.0 min ("empty"), even if
+    # credited inflow currently exceeds peak demand and the tank is beginning to recover.
+    if usable_w <= 0:
+        worst: Optional[float] = 0.0
+    elif net_w <= 0:
+        worst = None
     else:
         worst = usable_w / net_w
     # What the reading's age costs: the same worst case if the reading were exactly right.
     usable_exact = max(0.0, (level.value_ft - drop_w_ft - lmin) * gpf)
     unc_cost = None if (worst is None or net_w <= 0) else max(0.0, usable_exact / net_w - worst)
 
-    # Expected case: typical hourly demand rolled forward from the reading, then integrated on, with the
+    # Expected case: typical hourly demand rolled forward piecewise from the reading, then integrated on, with the
     # headloss margin scaled to each hour's demand.
-    lvl_now = _roll_expected_level(profile, level.t, now, level.value_ft, q_in, inflow_from)
+    lvl_now = _roll_expected_level_piecewise(profile, level.t, now, level.value_ft, clamped_credits)
     expected = _integrate_expected(profile, now, lvl_now, q_in)
     if worst is not None and expected is not None:
         expected = max(expected, worst)   # the range never inverts
@@ -289,6 +295,8 @@ def compute_clock(profile: SiteProfile, now: float, level: Optional[LevelReading
         notes.append("Inflow credited: " + ", ".join(f"{c.pump_id} {c.gpm:.0f} gpm ({c.reason})" for c in credits))
     else:
         notes.append("No inflow credited: pumps assumed off until a witness shows water moving.")
+    if usable_w <= 0 and net_w <= 0:
+        notes.append("Effective tank level is already at or below the minimum pressure threshold; inflow is recovering the tank, but confirm pressure on site now.")
     if adaptive:
         notes.append(f"The tank is falling faster than the configured peak of {profile.peak_demand_gpm:.0f} gpm allows: the readings imply "
                      f"about {observed_demand:.0f} gpm. The worst case now plans for {peak_w:.0f} gpm. This can mean a main break, fire flow or a wrong peak setting.")
@@ -352,14 +360,23 @@ def _roll_expected_level(profile: SiteProfile, t0: float, now: float, level0: fl
                          inflow_from: float) -> float:
     """Roll the expected-case tank level forward from the reading time to now. Inflow counts only from the
     time a witness confirmed it."""
+    return _roll_expected_level_piecewise(profile, t0, now, level0, [(inflow_from, q_in)] if q_in > 0 else [])
+
+
+def _roll_expected_level_piecewise(profile: SiteProfile, t0: float, now: float, level0: float,
+                                   clamped_credits: list[tuple[float, float]]) -> float:
+    """Roll the expected-case tank level forward across both hourly demand boundaries and staggered credit times."""
     gpf = gal_per_ft_of_level(profile)
     lvl = level0
     t = t0
+    credit_times = sorted({tc for tc, _ in clamped_credits if t0 < tc < now})
     while t < now:
         nxt = min((math.floor(t / 3600.0) + 1) * 3600.0, now)
-        if inflow_from > t:
-            nxt = min(nxt, inflow_from)
-        q = q_in if t >= inflow_from else 0.0
+        for tc in credit_times:
+            if tc > t:
+                nxt = min(nxt, tc)
+                break
+        q = sum(gpm for tc, gpm in clamped_credits if tc <= t)
         lvl = _cap(profile, lvl - (typical_demand(profile, t) - q) * (nxt - t) / 60.0 / gpf)
         t = nxt
     return lvl
