@@ -10,21 +10,21 @@
 <meta property="og:title" content="Product &amp; Pricing · HydroWitness">
 <meta property="og:description" content="How HydroWitness verifies water pumps without touching the PLC, runs an adaptive 20 psi pressure countdown, and fits under $1,000 municipal micro-purchase limits.">
 <meta property="og:url" content="https://hydrowitness.vercel.app/how-it-works.html">
-<meta property="og:image" content="https://hydrowitness.vercel.app/assets/img/share.jpg">
+<meta property="og:image" content="https://hydrowitness.vercel.app/assets/img/share.jpg?v=20261229">
 <meta property="og:image:type" content="image/jpeg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Product &amp; Pricing · HydroWitness">
 <meta name="twitter:description" content="How HydroWitness verifies water pumps without touching the PLC, runs an adaptive 20 psi pressure countdown, and fits under $1,000 municipal micro-purchase limits.">
-<meta name="twitter:image" content="https://hydrowitness.vercel.app/assets/img/share.jpg">
+<meta name="twitter:image" content="https://hydrowitness.vercel.app/assets/img/share.jpg?v=20261229">
 <meta name="twitter:image:alt" content="HydroWitness clamp-on cyber-physical water pump monitor">
 <meta property="og:image:alt" content="HydroWitness clamp-on cyber-physical water pump monitor">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#03101b">
 <link rel="icon" href="assets/img/favicon-64.png?v=20261228c" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="assets/img/logo-mark.png?v=20261228c">
 <link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=20261228b">
+<link rel="stylesheet" href="assets/site.css?v=20261229">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Static Head Labs","url":"https://hydrowitness.vercel.app","sameAs":["https://github.com/Younus0v/hydrowitness","https://www.instagram.com/hydrowitness/"]}</script>
 <script>document.documentElement.className += " js";(function(){function quiet(e){var t=e.viewTransition;if(!t)return;["ready","finished","updateCallbackDone"].forEach(function(k){if(t[k]&&t[k].catch)t[k].catch(function(){})})}addEventListener("pagereveal",function(e){if(e.viewTransition)document.documentElement.classList.add("vt");quiet(e)});addEventListener("pageswap",quiet)})();</script>
 </head>
@@ -73,6 +73,7 @@
   <div class="wrap">
     <button type="button" aria-expanded="false" aria-controls="sections"><span>Jump to section</span><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 5 6 6 6-6"/></svg></button>
     <div id="sections" data-lenis-prevent>
+      <a href="#wired">Wired LAN &amp; PoE</a>
       <a href="#clock">Pressure clock</a>
       <a href="#witnesses">Witnesses &amp; trust</a>
       <a href="#node">Hardware</a>
@@ -83,7 +84,90 @@
   </div>
 </nav>
 
-<section class="sec" id="clock">
+<section class="sec" id="wired" aria-labelledby="wired-title">
+  <div class="wrap">
+    <div class="chapter rv"><span>01</span> Dedicated Ethernet &amp; PoE <i></i> Steel pump-room architecture</div>
+    <div class="head rv">
+      <h2 id="wired-title">One isolated cable back to the operator.</h2>
+      <p>Driven by steel pump-room feedback from rural water CISOs, the wired Witness Node layout sends HMAC-SHA256 telemetry over an isolated local LAN or 802.3af PoE drop. Zero Wi-Fi dependency in shielded pump rooms, and zero command path back to the PLC.</p>
+    </div>
+    <div class="wire-lab rv" data-build="direct">
+      <div class="wire-toolbar">
+        <div class="wire-switch" role="group" aria-label="Power and cable layout">
+          <button type="button" aria-pressed="true" data-build-choice="direct">Direct Ethernet</button>
+          <button type="button" aria-pressed="false" data-build-choice="poe">PoE + battery backup</button>
+        </div>
+        <div class="wire-total" aria-live="polite" aria-atomic="true">
+          <span>Bench prototype parts (commercial sealed target: $299)</span>
+          <b class="only-direct">$126</b><b class="only-poe">$303</b>
+        </div>
+      </div>
+      <div class="wire-drawing">
+        <div class="wire-box">
+          <svg viewBox="0 0 152 100" aria-hidden="true">
+            <path class="fill" d="M12 74h131v12H12zM33 42q0-10 11-10h65q13 0 13 14v16q0 12-13 12H43q-10 0-10-12z"/>
+            <path d="M44 37v32m7-32v32m7-32v32m7-32v32m7-32v32m7-32v32m27-32v32m8-30v28M33 45H10v16h23M15 41v23m108-18h14v15h-14"/>
+            <rect class="face" x="62" y="8" width="45" height="22" rx="5"/>
+            <path class="trace" d="M69 20h6l3-5 4 9 3-4h8m6-1h1"/>
+            <path d="M87 31v42m10-42v42m10-53h9q10 0 10 11v6"/>
+          </svg>
+          <b>Witness Node</b><span>ESP32 + W5500</span><code>192.168.50.11</code>
+        </div>
+        <div class="wire-link only-poe"><span>5 V + data</span></div>
+        <div class="wire-box only-poe">
+          <svg viewBox="0 0 152 100" aria-hidden="true">
+            <path class="fill" d="M40 23h71l8 11v39H32V34z"/>
+            <path d="M32 34h87M11 37h9l12 8m-21 9h9l12 8m87-9h21"/>
+            <path class="face" d="M41 43h34v21H41zM99 53a7 7 0 1 1-14 0 7 7 0 1 1 14 0"/>
+            <path class="trace" d="M47 50v7m5-7v7m5-7v7m5-7v7m5-7v7m24-4h2"/>
+          </svg>
+          <b>Active splitter</b><span>802.3af</span><code>5 V · 2 A</code>
+        </div>
+        <div class="wire-link only-poe"><span>Cat5e PoE</span></div>
+        <div class="wire-box only-poe">
+          <svg viewBox="0 0 152 100" aria-hidden="true">
+            <path class="fill" d="M21 23h110l11 18v30H10V41z"/>
+            <path d="M10 41h132M37 30h10m-4 4h10m-3-4h10"/>
+            <path class="face" d="M17 49h17v15H17zm25 0h17v15H42zm25 0h17v15H67zm25 0h17v15H92zm25 0h17v15h-17z"/>
+            <path class="trace" d="M22 54h7m18 0h7m18 0h7m18 0h7m18 0h7"/>
+          </svg>
+          <b>PoE switch</b><span>Isolated LAN</span><code>UPS backed</code>
+        </div>
+        <div class="wire-link last-link"><span class="only-direct">Cat5e · data only</span><span class="only-poe">Data port</span></div>
+        <div class="wire-box">
+          <svg viewBox="0 0 152 100" aria-hidden="true">
+            <rect class="face" x="22" y="9" width="108" height="65" rx="5"/>
+            <path class="fill" d="M30 17h92v48H30zM66 74h20l5 12H61zM48 86h56v4H48z"/>
+            <path class="blue" d="M38 27h35m9 0h12m-56 9h23m-23 14h12l5-7 6 15 6-7h12l7-11 7 16 6-6h15"/>
+          </svg>
+          <b>Operator PC</b><span>Receiver · TCP 8100</span><code>192.168.50.1</code>
+        </div>
+      </div>
+      <div class="wire-guide">
+        <div class="only-direct">
+          <h3>Power comes from a separate 5 V supply.</h3>
+          <p>A regulated 5 V, 3 A supply feeds a fused buck converter into one 3.3 V rail. A single Cat5e cable connects the node directly to a dedicated interface on the local PC with no default gateway or bridging.</p>
+        </div>
+        <div class="only-poe">
+          <h3>Active 802.3af PoE powers node and data over one Cat5e run.</h3>
+          <p>An active 802.3af splitter separates 5 V power from Ethernet at the pump while a UPS-backed switch keeps the node, receiver PC, and alert path alive through mains power outages.</p>
+        </div>
+        <div>
+          <h3>Download field-ready engineering &amp; response guides.</h3>
+          <div class="wire-files">
+            <a href="assets/guides/wiring.pdf">8-Page Wiring &amp; Commissioning Manual <small>PDF</small></a>
+            <a href="assets/guides/call-sheet.pdf">2-Page Utility Duty Roster &amp; Incident Log <small>PDF</small></a>
+          </div>
+        </div>
+      </div>
+      <div class="wire-bottom">
+        <p><b>Status:</b> EVT-01 wireless bench hardware is verified; this wired Ethernet / PoE bench design and commissioning booklet are ready for dry bench validation and steel pump-room pilots.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="clock">
   <div class="wrap">
     <div class="chapter rv"><span>01</span> Adaptive hydraulic countdown <i></i> Time-to-Trouble clock</div>
     <div class="split">
@@ -444,6 +528,10 @@
       <div>
         <h2>Documentation</h2>
         <ul>
+          <li><a href="how-it-works.html#wired">Wired LAN &amp; PoE build</a></li>
+          <li><a href="assets/guides/wiring.pdf">Wiring &amp; bench manual (PDF)</a></li>
+          <li><a href="assets/guides/call-sheet.pdf">Operator duty roster (PDF)</a></li>
+          <li><a href="assets/guides/HydroWitness-offline.html" download>Offline 7-drill demo (HTML)</a></li>
           <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/TECHNICAL_PAPER.md">Technical preprint</a></li>
           <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/docs/VALIDATION_MATRIX.md">Validation matrix</a></li>
           <li><a href="https://github.com/Younus0v/hydrowitness/blob/main/results/measurements.md">Bench hardware logs</a></li>
@@ -468,8 +556,9 @@
   </div>
 </footer>
 <script src="assets/vendor/lenis.min.js"></script>
-<script src="assets/site.js?v=20261219b"></script>
+<script src="assets/site.js?v=20261229"></script>
 <script src="assets/explorer.js"></script>
 <script src="assets/cutaway.js"></script>
+<script src="assets/wired.js"></script>
 </body>
 </html>

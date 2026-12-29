@@ -10,8 +10,9 @@
   const controls = $(".orbit-nav");
   const caption = $(".gallery-caption");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const motionBtn = $(".motion");
   const views = [
-    ["node-key", "Witness Node", "V3 concept", photo.alt],
+    ["node-key", "Witness Node", "IP65 target · EVT-01 verified", photo.alt],
     ["node-port", "Clamp channel", "Side view", "Side view of the Witness Node showing its central strap channel and grip."],
     ["node-parts", "Inside the node", "Exploded", "Exploded view of the top controls, lid, circuit board and lower housing."]
   ];
@@ -69,7 +70,8 @@
       const forward = index(current + 1) === next;
       const [name, title, description, alt] = views[next];
       const still = load(name);
-      const animate = ctx && !motion.matches && !navigator.connection?.saveData;
+      const motionPaused = motionBtn && motionBtn.classList.contains("paused");
+      const animate = ctx && !motionPaused && !motion.matches && !navigator.connection?.saveData;
       const sheet = animate && load("orbit-" + (1 + (forward ? current : next)));
       const image = await still;
       if (!image) {
@@ -116,12 +118,35 @@
   });
   stage.addEventListener("pointercancel", () => { startX = undefined; });
 
+  // Interactive pump anatomy hotspots synced with accordion topics.
+  const anatomy = $(".pump-layout");
+  if (anatomy) {
+    const pins = Array.from(anatomy.querySelectorAll("[data-spot]"));
+    const topics = Array.from(anatomy.querySelectorAll("[data-topic]"));
+    function inspect(idx) {
+      anatomy.dataset.focus = String(idx);
+      topics.forEach((button, i) => {
+        const selected = idx === i;
+        button.setAttribute("aria-expanded", String(selected));
+        button.setAttribute("aria-disabled", String(selected));
+        const panel = document.getElementById(button.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !selected;
+        if (pins[i]) pins[i].setAttribute("aria-pressed", String(selected));
+      });
+    }
+    topics.forEach((button, i) => {
+      button.addEventListener("click", () => inspect(i));
+      if (pins[i]) pins[i].addEventListener("click", () => inspect(i));
+    });
+    inspect(0);
+  }
+
   // Share a single player between the hero and the inline film section.
   const film = $(".film-dialog");
   const trigger = $(".film-link");
   const video = $(".film-video");
   const inline = $(".film-shell");
-  if (typeof film.showModal === "function") {
+  if (film && typeof film.showModal === "function") {
     trigger.setAttribute("aria-haspopup", "dialog");
     trigger.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -161,9 +186,18 @@
   const sound = $("#pump-sound");
   const heroWatch = $("#hero-watch-attack");
   const scopeTabs = Array.from(document.querySelectorAll("[data-scope-scen]"));
+  const events = Array.from(document.querySelectorAll("[data-time]"));
+  const moments = [
+    "SCADA and the physical Witness Node still agree. Zero warning raised.",
+    "Pump 2 physically stopped while the control screen stayed frozen on Running.",
+    "The Witness Node and control screen disagree. Verify Pump 2 before trusting SCADA.",
+    "Disagreement persisted and SCADA values froze. Screen untrusted; Lockout Playbook active."
+  ];
   let animation = 0;
   if (!D) {
     $(".scope-controls").hidden = true;
+    const fork = $(".fork");
+    if (fork) fork.hidden = true;
     return;
   }
   let scenario = D.SCENARIOS.frozen;
@@ -173,6 +207,7 @@
   let audioRequest = 0;
   let progressAt = 0;
   let audioTime = 0;
+  let currentEvent = -1;
   let lastKey = "";
   function fmtClock(minutesLeft) {
     const mins = Math.max(0, Math.round(minutesLeft));
@@ -187,6 +222,19 @@
     lastKey = key;
     const result = D.stateAt(scenario.id, t);
     const scope = $(".scope");
+
+    if (events.length) {
+      const nextEvent = scenario.id === "frozen"
+        ? events.reduce((reached, button, i) => t >= Number(button.dataset.time) ? i : reached, 0)
+        : (result.trust === "red" ? 3 : result.trust === "amber" ? 2 : result.pumpRunning ? 0 : 1);
+      if (nextEvent !== currentEvent) {
+        currentEvent = nextEvent;
+        events.forEach((button, i) => button.setAttribute("aria-pressed", String(scenario.id === "frozen" && i === nextEvent)));
+        const ctxEl = $(".scope-context");
+        if (ctxEl) ctxEl.textContent = moments[nextEvent];
+      }
+    }
+
     $("#scope-time").textContent = "+" + t + " s";
     const lvl = D.level(scenario, t).toFixed(2);
     const flw = D.flow(scenario, t);
@@ -270,6 +318,7 @@
   function setAudio(on) {
     audioOn = on;
     listen.classList.toggle("on", on);
+    listen.setAttribute("aria-pressed", String(on));
     listen.querySelector("span").textContent = on ? "Mute" : "Audio";
     listen.setAttribute("aria-label", on ? "Mute drill" : "Listen to simulated pump and alerts");
     if (!on) {
@@ -288,7 +337,6 @@
     progressAt = performance.now();
     sound.currentTime = Number(time.value) / 10;
     sound.play().catch(() => {
-      // Keep the timeline usable even if the browser blocks sound or the file fails.
       if (request === audioRequest) noSound();
     });
   }
@@ -310,7 +358,6 @@
           progressAt = now;
         } else if (now - progressAt > 2500) noSound();
       }
-      // Use the audio clock during playback so the chimes and warning agree after a seek.
       const t = useAudio ? (sound.ended ? Number(time.max) : sound.currentTime * 10) : (now - start) / 100;
       time.value = String(Math.min(Number(time.max), Math.floor(t)));
       draw();
@@ -323,6 +370,7 @@
     if (!D.SCENARIOS[id]) return;
     stop();
     scenario = D.SCENARIOS[id];
+    currentEvent = -1;
     scopeTabs.forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.scopeScen === id)));
     time.max = id === "forged" ? "130" : "110";
     if (id !== "frozen" && audioOn) {
@@ -345,6 +393,13 @@
   scopeTabs.forEach(btn => {
     btn.addEventListener("click", () => selectScenario(btn.dataset.scopeScen, true));
   });
+  events.forEach(button => button.addEventListener("click", () => {
+    played = true;
+    if (scenario.id !== "frozen") selectScenario("frozen", false);
+    stop();
+    time.value = button.dataset.time;
+    draw();
+  }));
   if (heroWatch) {
     heroWatch.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

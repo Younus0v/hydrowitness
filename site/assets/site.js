@@ -7,7 +7,12 @@
   // Inertial scrolling for mouse wheels and trackpads (Lenis, MIT licence, kept in assets/vendor/).
   // Touch screens keep their own native scrolling. If the library is missing or fails, the page scrolls natively.
   if (!reduce && typeof window.Lenis === "function") {
-    try { new window.Lenis({ autoRaf: true, lerp: 0.1, anchors: true }); } catch (e) { /* native scrolling */ }
+    try { new window.Lenis({
+      autoRaf: true,
+      lerp: 0.16,
+      anchors: false,
+      prevent: function (el) { return el.matches("dialog, [data-lenis-prevent], .tbl-wrap, .mode-bar"); }
+    }); } catch (e) { /* native scrolling */ }
   }
 
   // Consume only horizontal drags on the product. Otherwise a quick swipe can
@@ -33,6 +38,8 @@
       btn.setAttribute("aria-expanded", String(open));
       btn.querySelector(".sr").textContent = open ? "Close menu" : "Menu";
     };
+    var wide = window.matchMedia("(min-width:1001px)");
+    wide.addEventListener("change", function () { setOpen(false); });
     btn.addEventListener("click", function () { setOpen(!menu.classList.contains("open")); });
     d.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && menu.classList.contains("open")) { setOpen(false); btn.focus(); }
@@ -59,7 +66,7 @@
     }
     function markSection() {
       tick = 0;
-      var line = index.getBoundingClientRect().bottom + 32;
+      var line = index.getBoundingClientRect().bottom + 40;
       var latest = -1;
       sections.forEach(function (section, i) {
         if (section && section.getBoundingClientRect().top <= line) latest = i;
@@ -94,7 +101,7 @@
     markSection();
   }
 
-  // Subtle nav shadow on scroll (no moving progress line)
+  // Give the transparent header a solid backdrop over content.
   var nav = d.querySelector(".nav");
   if (nav) {
     var onScroll = function () {
@@ -104,7 +111,7 @@
     onScroll();
   }
 
-  // Homepage Defense Modes segmented switcher (inspired by deterministic mode verification)
+  // Only the selected scenario is visible, including to assistive technology.
   var modeTabs = d.querySelectorAll("[data-mode-btn]");
   var modePanels = d.querySelectorAll("[data-mode-panel]");
   if (modeTabs.length && modePanels.length) {
@@ -147,7 +154,7 @@
     });
   }
 
-  // Client-side Pilot & Inquiry Form (strictly zero external requests / zero tracking)
+  // Prepare an email locally. No user input goes to the site server.
   var pilotForm = d.getElementById("pilot-form");
   if (pilotForm) {
     var pStatus = d.getElementById("pilot-status");
@@ -168,7 +175,7 @@
         "Pump Stations / Scale: " + (pumps || "Not specified"),
         "",
         "Details:",
-        msg || "Interested in a 90-day read-only shadow pilot or technical walkthrough."
+        msg || "Interested in a walkthrough or supervised, read-only trial."
       ];
       return { subj: subj, body: lines.join("\n") };
     }
@@ -177,7 +184,7 @@
       var q = buildInquiry();
       var email = pilotForm.getAttribute("data-email") || "hydrowitness@gmail.com";
       window.location.href = "mailto:" + email + "?subject=" + encodeURIComponent(q.subj) + "&body=" + encodeURIComponent(q.body);
-      if (pStatus) pStatus.textContent = "Opened your email client with a pre-filled inquiry. You can also copy the summary directly below.";
+      if (pStatus) pStatus.textContent = "If your mail app opened, review the draft there. Otherwise use Copy Inquiry.";
     });
     if (pCopyBtn) {
       pCopyBtn.addEventListener("click", async function () {
