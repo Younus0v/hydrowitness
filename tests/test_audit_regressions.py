@@ -192,3 +192,45 @@ def test_alert_manager_persists_pending_outbox_across_restart(tmp_path):
     assert mgr2.deliver_pending(100.0) == 1
     assert len(delivered) == 1
     assert mgr2.delivery(100.0)["waiting"] == 0
+
+
+def test_pilot_log_html_report_escapes_fields_and_states_estimate(tmp_path):
+    from tools import analyze_pilot_log as apl
+
+    csv_path = tmp_path / "booster.csv"
+    csv_path.write_text(
+        "t,state,confidence,acc_state,mic_state,rms_g,flow_gpm,mains_ok,i2c_errs,mic_errs\n"
+        "0,STOPPED,0.99,STOPPED,STOPPED,0.02,0,1,0,0\n"
+        "60,RUNNING,0.98,RUNNING,RUNNING,0.61,45,1,0,0\n"
+        "420,RUNNING,0.98,RUNNING,RUNNING,0.62,0,1,0,0\n"
+        "780,RUNNING,0.98,RUNNING,RUNNING,0.64,0,1,0,0\n"
+        "1080,STOPPED,0.99,STOPPED,STOPPED,0.02,0,1,0,0\n",
+        encoding="utf-8",
+    )
+    out_stem = tmp_path / "pilot_report"
+    rc = apl.main([
+        "--log", str(csv_path),
+        "--facility", "North <Booster> & Tank",
+        "--pump", "P1",
+        "--quote", "Caught <script>deadhead</script> run.",
+        "--out", str(out_stem),
+        "--html",
+    ])
+    assert rc == 0
+    html_text = out_stem.with_suffix(".html").read_text(encoding="utf-8")
+    assert "North &lt;Booster&gt; &amp; Tank" in html_text
+    assert "<script>" not in html_text
+    assert "modeled estimates (rated kW x observed runtime)" in html_text
+    assert "Attention Recommended" in html_text
+
+
+def test_homepage_and_demo_include_guided_attack_replay_controls():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    idx = (root / "site" / "index.html").read_text(encoding="utf-8")
+    demo = (root / "site" / "demo.html").read_text(encoding="utf-8")
+    assert 'id="hero-watch-attack"' in idx
+    assert 'data-scope-scen="frozen"' in idx and 'data-scope-scen="replay"' in idx and 'data-scope-scen="forged"' in idx
+    assert 'id="scope-clock"' in idx and 'id="scope-alert"' in idx and 'id="wave-sound"' in idx
+    assert 'id="demo-watch-replay"' in demo

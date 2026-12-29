@@ -159,53 +159,118 @@
   const play = $("#run-signal");
   const listen = $("#listen");
   const sound = $("#pump-sound");
+  const heroWatch = $("#hero-watch-attack");
+  const scopeTabs = Array.from(document.querySelectorAll("[data-scope-scen]"));
   let animation = 0;
   if (!D) {
     $(".scope-controls").hidden = true;
     return;
   }
-  const scenario = D.SCENARIOS.frozen;
+  let scenario = D.SCENARIOS.frozen;
   let audioOn = false;
   let played = false;
   let start = 0;
   let audioRequest = 0;
   let progressAt = 0;
   let audioTime = 0;
-  let last = -1;
+  let lastKey = "";
+  function fmtClock(minutesLeft) {
+    const mins = Math.max(0, Math.round(minutesLeft));
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return h + " h " + (m < 10 ? "0" : "") + m + " m";
+  }
   function draw() {
     const t = Number(time.value);
-    if (last === t) return;
-    last = t;
+    const key = scenario.id + ":" + t;
+    if (lastKey === key) return;
+    lastKey = key;
     const result = D.stateAt(scenario.id, t);
     const scope = $(".scope");
     $("#scope-time").textContent = "+" + t + " s";
-    $("#scope-pump").textContent = result.pumpRunning ? "Running" : "Stopped";
+    const lvl = D.level(scenario, t).toFixed(2);
+    const flw = D.flow(scenario, t);
+    const scadaTag = scenario.id === "frozen" ? "Frozen values" : scenario.id === "replay" ? "Looped 30 min old" : "Forged normal";
+    const scadaEl = $("#scope-scada");
+    if (scadaEl) scadaEl.textContent = "Running · " + flw + " gpm · " + lvl + " ft (" + scadaTag + ")";
+    $("#scope-pump").textContent = result.pumpRunning ? "Running · 0.64 g" : "Stopped · 0.02 g";
+    const soundEl = $("#scope-sound");
+    if (soundEl) soundEl.textContent = D.pumpRunning(scenario, t - 1) ? "Active hum" : "Quiet";
+
+    const scadaPts = [];
+    for (let i = 0; i <= 60; i++) {
+      const u = t - 60 + i;
+      const y = 27 - (D.level(scenario, u) - 14.2) * 34;
+      scadaPts.push((i * 500 / 60).toFixed(1) + " " + Math.max(6, Math.min(48, y)).toFixed(1));
+    }
+    const scadaWave = $("#scada-wave");
+    if (scadaWave) scadaWave.setAttribute("d", "M" + scadaPts.join("L"));
+
     const points = [];
+    const soundPts = [];
     for (let i = 0; i <= 120; i++) {
-      const v = D.vibration(scenario, t - 60 + i / 2);
-      points.push((i * 500 / 120).toFixed(1) + " " + (35 + 43 * v).toFixed(2));
+      const u = t - 60 + i / 2;
+      const v = D.vibration(scenario, u);
+      const s = D.sound(scenario, u);
+      points.push((i * 500 / 120).toFixed(1) + " " + (31 + 26 * v).toFixed(2));
+      soundPts.push((i * 500 / 120).toFixed(1) + " " + (27 + 22 * s).toFixed(2));
     }
     $("#wave").setAttribute("d", "M" + points.join("L"));
-    time.setAttribute("aria-valuetext", t + " seconds, " + result.trust);
+    const waveSound = $("#wave-sound");
+    if (waveSound) waveSound.setAttribute("d", "M" + soundPts.join("L"));
+
+    time.setAttribute("aria-valuetext", scenario.label + ", " + t + " seconds, " + result.trust);
     if (scope.dataset.state !== result.trust) {
       scope.dataset.state = result.trust;
       $(".scope-result strong").textContent = result.trust[0].toUpperCase() + result.trust.slice(1);
     }
     const message = $(".scope-result span");
     if (message.textContent !== result.headline) message.textContent = result.headline;
+
+    const clockVal = $("#scope-clock-val");
+    const clockSub = $("#scope-clock-sub");
+    const alertBox = $("#scope-alert");
+    const alertBody = $("#scope-alert-body");
+    const alertTag = $("#scope-alert-tag");
+    const elapsedSinceStop = Math.max(0, t - scenario.pumpStopsAt);
+    const marginMin = 852 - Math.floor(elapsedSinceStop / 20);
+    if (clockVal && clockSub) {
+      if (result.trust === "green") {
+        clockVal.textContent = result.pumpRunning ? "Standby · SCADA & pump agree" : "Motor quiet · verifying threshold";
+        clockSub.textContent = result.pumpRunning
+          ? "Zero false alarms while physical vibration and acoustics match SCADA."
+          : "Witness Node sees Pump 2 silent while SCADA still reports " + flw + " gpm.";
+      } else if (result.trust === "amber") {
+        clockVal.textContent = fmtClock(marginMin) + " conservative margin";
+        clockSub.textContent = "Disagreement flagged. Inspect Pump 2 before trusting SCADA inflow.";
+      } else {
+        clockVal.textContent = fmtClock(marginMin) + " to 20 psi (0 gpm credited)";
+        clockSub.textContent = "Screen untrusted. Unverified SCADA inflow dropped; Lockout Playbook open.";
+      }
+    }
+    if (alertBox && alertBody && alertTag) {
+      alertBox.hidden = result.trust === "green";
+      if (result.trust === "amber") {
+        alertTag.textContent = "AMBER · +" + t + " s";
+        alertBody.textContent = "Witness Node reports Pump 2 stopped while SCADA claims " + flw + " gpm. Operator check requested before trusting screen.";
+      } else if (result.trust === "red") {
+        alertTag.textContent = "RED LATCHED · +" + t + " s";
+        alertBody.textContent = "Do not trust SCADA screen. Pump 2 physically stopped. Conservative margin: " + fmtClock(marginMin) + " to 20 psi. Signed HMAC-SHA256 webhook dispatched.";
+      }
+    }
   }
   function stop() {
     cancelAnimationFrame(animation);
     animation = 0;
     audioRequest++;
     sound.pause();
-    play.setAttribute("aria-label", "Play frozen screen drill at 10 times speed");
+    play.setAttribute("aria-label", "Play " + scenario.label.toLowerCase() + " drill at 10 times speed");
     play.querySelector("path").setAttribute("d", "M6 4v14l12-7Z");
   }
   function setAudio(on) {
     audioOn = on;
     listen.classList.toggle("on", on);
-    listen.querySelector("span").textContent = on ? "Mute" : "Listen";
+    listen.querySelector("span").textContent = on ? "Mute" : "Audio";
     listen.setAttribute("aria-label", on ? "Mute drill" : "Listen to simulated pump and alerts");
     if (!on) {
       audioRequest++;
@@ -228,38 +293,75 @@
     });
   }
   sound.addEventListener("error", noSound);
-  function run() {
-    if (!played || time.value === time.max) time.value = "0";
+  function run(forceStart) {
+    if (forceStart || !played || time.value === time.max) time.value = "0";
     played = true;
     video.pause();
     draw();
     play.setAttribute("aria-label", "Pause drill");
     play.querySelector("path").setAttribute("d", "M5 4h4v14H5zM13 4h4v14h-4Z");
     start = performance.now() - Number(time.value) * 100;
-    if (audioOn) playAudio();
+    if (audioOn && scenario.id === "frozen") playAudio();
     function tick(now) {
-      if (audioOn) {
+      const useAudio = audioOn && scenario.id === "frozen";
+      if (useAudio) {
         if (sound.currentTime !== audioTime) {
           audioTime = sound.currentTime;
           progressAt = now;
         } else if (now - progressAt > 2500) noSound();
       }
       // Use the audio clock during playback so the chimes and warning agree after a seek.
-      const t = audioOn ? (sound.ended ? Number(time.max) : sound.currentTime * 10) : (now - start) / 100;
-      time.value = String(Math.floor(t));
+      const t = useAudio ? (sound.ended ? Number(time.max) : sound.currentTime * 10) : (now - start) / 100;
+      time.value = String(Math.min(Number(time.max), Math.floor(t)));
       draw();
-      if (time.value === time.max) stop();
+      if (Number(time.value) >= Number(time.max)) stop();
       else animation = requestAnimationFrame(tick);
     }
     animation = requestAnimationFrame(tick);
   }
-  play.addEventListener("click", () => animation ? stop() : run());
+  function selectScenario(id, autoplay) {
+    if (!D.SCENARIOS[id]) return;
+    stop();
+    scenario = D.SCENARIOS[id];
+    scopeTabs.forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.scopeScen === id)));
+    time.max = id === "forged" ? "130" : "110";
+    if (id !== "frozen" && audioOn) {
+      setAudio(false);
+      $("#sound-note").textContent = "Audio track is synced to the Frozen screen drill; switched to silent visual replay.";
+    } else {
+      $("#sound-note").textContent = "";
+    }
+    if (motion.matches) {
+      time.value = String(scenario.redAt || 95);
+      draw();
+      return;
+    }
+    if (autoplay) run(true);
+    else {
+      time.value = "0";
+      draw();
+    }
+  }
+  scopeTabs.forEach(btn => {
+    btn.addEventListener("click", () => selectScenario(btn.dataset.scopeScen, true));
+  });
+  if (heroWatch) {
+    heroWatch.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const target = $("#signal");
+      if (target) target.scrollIntoView({ behavior: motion.matches ? "auto" : "smooth", block: "start" });
+      selectScenario("frozen", true);
+    });
+  }
+  play.addEventListener("click", () => animation ? stop() : run(false));
   listen.addEventListener("click", () => {
     $("#sound-note").textContent = "";
+    if (scenario.id !== "frozen") selectScenario("frozen", false);
     setAudio(!audioOn);
     if (!audioOn) return;
     if (animation) playAudio();
-    else run();
+    else run(false);
   });
   time.addEventListener("input", () => { played = true; stop(); draw(); });
   video.addEventListener("play", stop);

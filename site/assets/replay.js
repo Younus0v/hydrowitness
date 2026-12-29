@@ -166,6 +166,17 @@
     new IntersectionObserver(function (entries) { if (!entries[0].isIntersecting && playing) stop(); }, { threshold: 0 }).observe(root);
   }
 
+  var quickBtn = document.getElementById("demo-watch-replay");
+  if (quickBtn) {
+    quickBtn.addEventListener("click", function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      var sec = document.getElementById("quick-replay");
+      if (sec) sec.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      choose("frozen", true);
+    });
+  }
+
   buildGrid();
   choose("frozen", false);
   if (reduce) { t = D.T_MAX; render(); els.play.textContent = "Replay"; }

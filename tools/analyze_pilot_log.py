@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import html
 import json
 import statistics
 import sys
@@ -285,8 +286,115 @@ def render_markdown(res: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def render_html_report(res: dict[str, Any]) -> str:
+    """Render a self-contained, print-ready 1-page Station Pump Health & Electricity Report Card."""
+    esc = html.escape
+    drift = res["vibration_drift_pct"]
+    drift_txt = "n/a (<10 running samples)" if drift is None else f"{drift:+.2f}%"
+    n_short = len(res["short_cycle_events"])
+    n_waste = len(res["energy_waste_events"])
+    has_issue = n_short > 0 or n_waste > 0 or (drift is not None and drift >= 35.0)
+    status_label = "Attention Recommended" if has_issue else "Healthy Operating Profile"
+    status_bg = "#fff1ce" if has_issue else "#dcefe3"
+    status_fg = "#3b2600" if has_issue else "#137349"
+
+    quote_block = ""
+    if res.get("operator_quote"):
+        quote_block = (
+            '<section class="card quote">'
+            "<h2>Operator Feedback</h2>"
+            f'<blockquote>"{esc(str(res["operator_quote"]))}"</blockquote>'
+            f'<p class="attr">{esc(str(res.get("operator_attribution") or "Facility Operator"))}</p>'
+            "</section>"
+        )
+
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HydroWitness Pump Health Report: {esc(str(res["facility_name"]))} ({esc(str(res["pump_id"]))})</title>
+<style>
+  :root{{--ink:#0b1220;--body:#475467;--muted:#667085;--line:#e4e7ec;--brand:#0062d1;--bg:#f5f6f8;--white:#fff}}
+  *{{box-sizing:border-box}}
+  body{{margin:0;padding:24px;background:var(--bg);color:var(--body);font:400 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}}
+  .sheet{{max-width:820px;margin:0 auto;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:28px 32px}}
+  .top{{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:16px;border-bottom:2px solid var(--brand)}}
+  .eyebrow{{font:600 11px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}}
+  h1{{margin:4px 0 2px;font-size:22px;color:var(--ink);letter-spacing:-.02em}}
+  .sub{{margin:0;font-size:13px;color:var(--muted)}}
+  .pill{{padding:6px 12px;border-radius:999px;font-weight:600;font-size:12px;background:{status_bg};color:{status_fg};white-space:nowrap}}
+  .kpis{{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}}
+  .kpi{{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fafbfc}}
+  .kpi small{{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}}
+  .kpi b{{display:block;margin-top:4px;font-size:20px;color:var(--ink)}}
+  .kpi span{{display:block;margin-top:2px;font-size:11px;color:var(--muted)}}
+  .grid{{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}}
+  .card{{border:1px solid var(--line);border-radius:8px;padding:14px 16px}}
+  h2{{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--brand)}}
+  dl{{margin:0;display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:13px}}
+  dt{{color:var(--body)}} dd{{margin:0;font-weight:600;color:var(--ink);text-align:right}}
+  .quote{{margin-top:14px;background:#eef5ff;border-color:#c6d9f7}}
+  blockquote{{margin:0 0 6px;font-size:14px;color:var(--ink);font-style:italic}}
+  .attr{{margin:0;font-size:12px;color:var(--muted);font-weight:600}}
+  footer{{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}}
+  @media print{{body{{padding:0;background:#fff}}.sheet{{border:0;padding:12px}}}}
+  @media(max-width:680px){{.kpis,.grid{{grid-template-columns:1fr 1fr}}}}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="top">
+    <div>
+      <div class="eyebrow">HydroWitness · Read-Only Pump Health &amp; Energy Report</div>
+      <h1>{esc(str(res["facility_name"]))} · Pump {esc(str(res["pump_id"]))}</h1>
+      <p class="sub">{esc(str(res["pump_description"]))} · Assumed {res["rated_kw"]:.1f} kW nameplate · ${res["tariff_usd_per_kwh"]:.2f}/kWh tariff</p>
+    </div>
+    <span class="pill">{esc(status_label)}</span>
+  </header>
+
+  <section class="kpis" aria-label="Key station metrics">
+    <div class="kpi"><small>Monitored Span</small><b>{res["monitored_hours"]:.1f} h</b><span>{res["monitored_days"]:.2f} days · {res["observations"]:,} samples</span></div>
+    <div class="kpi"><small>Verified Runtime</small><b>{res["runtime_hours"]:.2f} h</b><span>{res["estimated_total_kwh"]:.1f} kWh estimated</span></div>
+    <div class="kpi"><small>Motor Cycling</small><b>{res["total_motor_starts"]} starts</b><span>Peak {res["peak_starts_per_hour"]} starts/hr</span></div>
+    <div class="kpi"><small>Est. Dead-Head Waste</small><b>${res["annualized_wasted_usd"]:,.0f}/yr</b><span>{res["wasted_kwh"]:.2f} kWh (${res["wasted_usd"]:.2f}) in log</span></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Health &amp; Events Captured</h2>
+      <dl>
+        <dt>Running vibration drift (start vs end)</dt><dd>{esc(drift_txt)}</dd>
+        <dt>Short-cycling advisories</dt><dd>{n_short}</dd>
+        <dt>Dead-head / low-delivery advisories</dt><dd>{n_waste}</dd>
+        <dt>Mains power-loss events</dt><dd>{res["power_loss_events"]}</dd>
+        <dt>Cyber trust transitions</dt><dd>{len(res["trust_transitions"])}</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>Honest Data Quality Audit</h2>
+      <dl>
+        <dt>RUNNING observations</dt><dd>{res["state_counts"]["RUNNING"]:,}</dd>
+        <dt>STOPPED observations</dt><dd>{res["state_counts"]["STOPPED"]:,}</dd>
+        <dt>UNKNOWN / vetoed windows</dt><dd>{res["state_counts"]["UNKNOWN"]:,} ({res["unknown_rate_pct"]:.2f}%)</dd>
+        <dt>Comms dropouts (&gt;5 min gap)</dt><dd>{res["communication_dropouts"]} (max {res["longest_dropout_min"]:.1f} min)</dd>
+        <dt>Sensor bus errors (I2C / Mic)</dt><dd>{res["max_i2c_errors"]} / {res["max_mic_errors"]}</dd>
+      </dl>
+    </div>
+  </section>
+  {quote_block}
+  <footer>
+    <span>Note: Electricity figures are modeled estimates (rated kW x observed runtime), not electrical meter measurements.</span>
+    <span>Strictly read-only · Zero PLC wiring · Apache 2.0</span>
+  </footer>
+</main>
+</body>
+</html>
+"""
+
+
 def main(argv: Optional[list[str]] = None) -> int:
-    ap = argparse.ArgumentParser(description="Analyze real-pump pilot logs into honest JSON + Markdown reports.")
+    ap = argparse.ArgumentParser(description="Analyze real-pump pilot logs into honest JSON, Markdown, and HTML reports.")
     ap.add_argument("--log", type=Path, required=True, help="Path to CSV or JSONL evidence log")
     ap.add_argument("--pump", default="P1", help="Pump ID (default P1)")
     ap.add_argument("--node", default=None, help="Optional Witness Node ID filter for JSONL logs")
@@ -297,7 +405,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--min-gpm", type=float, default=5.0, help="Minimum flow GPM considered normal delivery")
     ap.add_argument("--quote", default="", help="Optional verbatim operator quote")
     ap.add_argument("--attribution", default="", help="Optional named operator attribution")
-    ap.add_argument("--out", type=Path, default=None, help="Output path stem (writes .json and .md)")
+    ap.add_argument("--out", type=Path, default=None, help="Output path stem (writes .json, .md, and optional .html)")
+    ap.add_argument("--html", action="store_true", help="Also write a self-contained printable 1-page .html report card")
     args = ap.parse_args(argv)
 
     rows = load_pilot_rows(args.log, pump_id=args.pump, node_id=args.node)
@@ -317,9 +426,14 @@ def main(argv: Optional[list[str]] = None) -> int:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.with_suffix(".json").write_text(json.dumps(res, indent=2), encoding="utf-8")
         args.out.with_suffix(".md").write_text(md, encoding="utf-8")
-        print(f"Wrote {args.out.with_suffix('.json')} and {args.out.with_suffix('.md')}")
+        written = [str(args.out.with_suffix(".json")), str(args.out.with_suffix(".md"))]
+        if args.html:
+            html_doc = render_html_report(res)
+            args.out.with_suffix(".html").write_text(html_doc, encoding="utf-8")
+            written.append(str(args.out.with_suffix(".html")))
+        print("Wrote " + ", ".join(written))
     else:
-        print(md)
+        print(render_html_report(res) if args.html else md)
     return 0
 
 
